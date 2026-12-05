@@ -25,6 +25,7 @@ export default defineConfig(() => {
     plugins: [react(), tailwindcss()],
 
     resolve: {
+      dedupe: ['react', 'react-dom'],
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),
         '@app-entry': path.resolve(
@@ -32,6 +33,22 @@ export default defineConfig(() => {
           releaseMode === 'maintenance' ? 'src/MaintenanceApp.tsx' : 'src/App.tsx'
         ),
       },
+    },
+
+    optimizeDeps: {
+      entries: ['index.html', 'src/App.tsx', 'src/components/*.tsx'],
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'lucide-react',
+        'motion/react',
+        'firebase/app',
+        'firebase/auth',
+        'firebase/firestore',
+      ],
     },
 
     build: {

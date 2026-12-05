@@ -17,11 +17,20 @@ function readStoredTheme(): ThemeMode {
 
 export function applyThemeClass(mode: ThemeMode) {
   if (typeof document === 'undefined') return;
-  if (mode === 'dark') {
-    document.documentElement.classList.add('dark');
+  const root = document.documentElement;
+  const wantDark = mode === 'dark';
+  const hasDark = root.classList.contains('dark');
+  if (wantDark === hasDark) return;
+  root.classList.add('theme-switching');
+  if (wantDark) {
+    root.classList.add('dark');
   } else {
-    document.documentElement.classList.remove('dark');
+    root.classList.remove('dark');
   }
+  void root.offsetHeight;
+  requestAnimationFrame(() => {
+    root.classList.remove('theme-switching');
+  });
 }
 
 export function useTheme() {

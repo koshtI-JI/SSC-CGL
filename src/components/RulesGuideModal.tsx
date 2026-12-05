@@ -9,6 +9,7 @@ import {
   Timer,
   X,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import type { ScoringConfig } from '../types/exam';
 import { DEFAULT_SCORING_CONFIG } from '../types/exam';
 
@@ -32,7 +33,10 @@ export const RulesGuideModal: React.FC<RulesGuideModalProps> = ({
   }, [onClose]);
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.16 }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="rules-guide-title"
@@ -41,9 +45,14 @@ export const RulesGuideModal: React.FC<RulesGuideModalProps> = ({
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-3 sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-[2px] p-3 sm:p-5"
     >
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-[#f4f6f9] dark:bg-[#0B1020] text-slate-900 dark:text-slate-100 shadow-2xl">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-[#f4f6f9] dark:bg-[#0B1020] text-slate-900 dark:text-slate-100 shadow-2xl"
+      >
         {/* Header */}
         <div className="flex items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] px-5 py-4 sm:px-6">
           <div>
@@ -216,7 +225,7 @@ export const RulesGuideModal: React.FC<RulesGuideModalProps> = ({
             Got It, Close Rules
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

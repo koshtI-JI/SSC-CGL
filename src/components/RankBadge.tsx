@@ -79,14 +79,16 @@ export const RankBadge: React.FC<RankBadgeProps> = ({ tier, variant = 'hero' }) 
 
       <div className="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-400 font-mono tabular-nums">
         <div className="h-1.5 w-28 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-          <div
-            className={`h-full transition-all duration-300 ${theme.barFill}`}
-            style={{ width: `${Math.max(4, tier.progressPercent)}%` }}
+          <motion.div
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: Math.max(0.04, tier.progressPercent / 100) }}
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className={`h-full w-full origin-left ${theme.barFill}`}
           />
         </div>
-        <span>
+        <span title="Rank Power (XP + Completed Mocks + Active Days + Qs Attempted)">
           {tier.nextLabel && tier.nextStepScore !== null
-            ? `${tier.tierScore}/${tier.nextStepScore} → ${tier.nextLabel}`
+            ? `${tier.tierScore}/${tier.nextStepScore} RP → ${tier.nextLabel}`
             : 'Max Tier Reached'}
         </span>
       </div>

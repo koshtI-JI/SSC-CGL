@@ -13,6 +13,7 @@ import {
   Target,
   Users,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import heroArenaImg from '../assets/images/hero_cgl_studio_1796466044985.jpg';
 import {
   getAdminCredentialsStatus,
@@ -359,7 +360,12 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
 
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-7 sm:px-6 lg:py-10">
         {isAdminRoute ? (
-          <div className="studio-surface relative overflow-hidden mx-auto w-full max-w-md rounded-2xl p-7 sm:p-8">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+            className="studio-surface relative overflow-hidden mx-auto w-full max-w-md rounded-2xl p-7 sm:p-8"
+          >
             <form onSubmit={handleAdminSubmit} className="space-y-5">
               <div className="flex items-start gap-3.5">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-950 dark:bg-blue-500/15 text-white dark:text-blue-400 dark:ring-1 dark:ring-blue-400/25">
@@ -483,7 +489,7 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
               <button
                 type="submit"
                 disabled={busy || adminInitialized === null}
-                className="inline-flex w-full min-h-[44px] items-center justify-center gap-2 rounded-xl bg-slate-950 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.45)] dark:shadow-[0_10px_28px_-10px_rgba(37,99,235,0.55)] active:scale-[0.99] disabled:opacity-50 transition-all cursor-pointer"
+                className="btn-cta-sheen inline-flex w-full min-h-[44px] items-center justify-center gap-2 rounded-xl bg-slate-950 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.45)] dark:shadow-[0_10px_28px_-10px_rgba(37,99,235,0.55)] active:scale-[0.985] disabled:opacity-50 transition-all cursor-pointer"
               >
                 <KeyRound className="h-4 w-4" aria-hidden="true" />
                 <span>
@@ -518,11 +524,16 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                 </button>
               </div>
             </form>
-          </div>
+          </motion.div>
         ) : (
           <div className="grid w-full grid-cols-1 gap-7 lg:grid-cols-12 lg:items-stretch">
             {/* Left Visual & Editorial Showcase */}
-            <section className="studio-surface order-2 lg:order-1 lg:col-span-7 flex flex-col overflow-hidden rounded-2xl">
+            <motion.section
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+              className="studio-surface group order-2 lg:order-1 lg:col-span-7 flex flex-col overflow-hidden rounded-2xl"
+            >
               <div className="relative flex min-h-[264px] sm:min-h-[296px] lg:min-h-[312px] w-full flex-col justify-end overflow-hidden bg-[#080b12]">
                 {!heroImgFailed ? (
                   <img
@@ -530,7 +541,7 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                     alt="Minimalist evening study desk with warm architectural lighting and focused exam workspace"
                     referrerPolicy="no-referrer"
                     onError={() => setHeroImgFailed(true)}
-                    className="absolute inset-0 h-full w-full object-cover object-center"
+                    className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   />
                 ) : (
                   <div className="absolute inset-0 flex h-full w-full items-center justify-center bg-gradient-to-br from-[#080b12] via-[#0f172a] to-[#080b12] p-8 text-center">
@@ -541,7 +552,12 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-[#080b12] via-[#080b12]/65 to-[#080b12]/15" />
                 <div className="absolute inset-0 bg-gradient-to-r from-[#080b12]/70 via-transparent to-transparent" />
-                <div className="relative z-10 p-6 sm:p-8 text-white">
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.38, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative z-10 p-6 sm:p-8 text-white"
+                >
                   <p className="font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-300/95">
                     SSC CGL 2026 · Tier-I &amp; Tier-II · EN / HI
                   </p>
@@ -551,7 +567,7 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                   <p className="mt-2.5 max-w-xl text-xs sm:text-sm leading-relaxed text-slate-200/90">
                     Attempt timed Tier-I and Tier-II simulations with zero-loss resume, bilingual explanations, DEST typing, and live cohort competition.
                   </p>
-                </div>
+                </motion.div>
               </div>
 
               {/* Unboxed Architectural Telemetry Strip */}
@@ -605,8 +621,8 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
               {/* Clean Hairline-Divided Capability Grid (Zero Nested Cards) */}
               <div id="capabilities" className="flex flex-1 flex-col justify-center p-6 sm:p-7">
                 <dl className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-200">
+                  <div className="group/cap flex items-start gap-3 rounded-xl p-2 -m-2 transition-colors hover:bg-slate-50/90 dark:hover:bg-white/[0.025]">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 transition-transform duration-200 group-hover/cap:scale-105">
                       <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     </div>
                     <div>
@@ -618,8 +634,8 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                       </dd>
                     </div>
                   </div>
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400">
+                  <div className="group/cap flex items-start gap-3 rounded-xl p-2 -m-2 transition-colors hover:bg-slate-50/90 dark:hover:bg-white/[0.025]">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 transition-transform duration-200 group-hover/cap:scale-105">
                       <Sparkles className="h-4 w-4" aria-hidden="true" />
                     </div>
                     <div>
@@ -631,8 +647,8 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                       </dd>
                     </div>
                   </div>
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+                  <div className="group/cap flex items-start gap-3 rounded-xl p-2 -m-2 transition-colors hover:bg-slate-50/90 dark:hover:bg-white/[0.025]">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 transition-transform duration-200 group-hover/cap:scale-105">
                       <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                     </div>
                     <div>
@@ -644,8 +660,8 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                       </dd>
                     </div>
                   </div>
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400">
+                  <div className="group/cap flex items-start gap-3 rounded-xl p-2 -m-2 transition-colors hover:bg-slate-50/90 dark:hover:bg-white/[0.025]">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 transition-transform duration-200 group-hover/cap:scale-105">
                       <Target className="h-4 w-4" aria-hidden="true" />
                     </div>
                     <div>
@@ -659,16 +675,19 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                   </div>
                 </dl>
               </div>
-            </section>
+            </motion.section>
 
             {/* Right Student Sign-In Terminal */}
-            <section
+            <motion.section
               id="student-access"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.36, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
               className="studio-surface order-1 lg:order-2 lg:col-span-5 flex flex-col justify-center rounded-2xl p-6 sm:p-8"
             >
               <div className="space-y-6">
                 <div className="flex items-start gap-3.5">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-950 dark:bg-blue-500/15 text-white dark:text-blue-400 dark:ring-1 dark:ring-blue-400/25">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-950 dark:bg-blue-500/15 text-white dark:text-blue-400 dark:ring-1 dark:ring-blue-400/25 shadow-xs">
                     <Lock className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div>
@@ -684,14 +703,21 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                   </div>
                 </div>
 
-                {errorMsg && (
-                  <div
-                    role="alert"
-                    className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-3.5 text-sm text-rose-900 dark:text-rose-200"
-                  >
-                    {errorMsg}
-                  </div>
-                )}
+                <AnimatePresence initial={false}>
+                  {errorMsg && (
+                    <motion.div
+                      key="student-auth-error"
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.18 }}
+                      role="alert"
+                      className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-3.5 text-sm text-rose-900 dark:text-rose-200"
+                    >
+                      {errorMsg}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
                 <form onSubmit={handleStudentSubmit} className="space-y-4">
                   <div>
@@ -743,12 +769,12 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                   <button
                     type="submit"
                     disabled={busy}
-                    className="group inline-flex w-full min-h-[46px] items-center justify-center gap-2 rounded-xl bg-slate-950 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.45)] dark:shadow-[0_10px_28px_-10px_rgba(37,99,235,0.55)] active:scale-[0.99] disabled:opacity-50 transition-all cursor-pointer"
+                    className="btn-cta-sheen group inline-flex w-full min-h-[46px] items-center justify-center gap-2 rounded-xl bg-slate-950 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_28px_-10px_rgba(15,23,42,0.48)] dark:shadow-[0_12px_30px_-10px_rgba(37,99,235,0.58)] active:scale-[0.985] disabled:opacity-50 transition-all cursor-pointer"
                   >
                     <span>{busy ? 'Checking Credentials...' : 'Enter Student Dashboard'}</span>
                     {!busy && (
                       <ArrowRight
-                        className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                        className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
                         aria-hidden="true"
                       />
                     )}
@@ -769,44 +795,53 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                       {showFirebaseAuthForm ? 'Hide Firebase Sign-In' : 'Use Google / Email'}
                     </button>
                   </div>
-                  {showFirebaseAuthForm && (
-                    <div className="space-y-2.5 rounded-xl border border-slate-200/90 dark:border-white/[0.09] bg-slate-50/75 dark:bg-[#0b101b] p-3.5">
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void handleFirebaseGoogleSignIn('student')}
-                        className="w-full min-h-[38px] rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-white/[0.08] disabled:opacity-50 transition-colors cursor-pointer"
+                  <AnimatePresence initial={false}>
+                    {showFirebaseAuthForm && (
+                      <motion.div
+                        key="fb-auth-drawer"
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                        className="space-y-2.5 rounded-xl border border-slate-200/90 dark:border-white/[0.09] bg-slate-50/75 dark:bg-[#0b101b] p-3.5"
                       >
-                        Continue with Google (Mapped UID)
-                      </button>
-                      <form
-                        onSubmit={(e) => void handleFirebaseEmailSignIn(e, 'student')}
-                        className="space-y-2"
-                      >
-                        <input
-                          type="email"
-                          value={fbEmailInput}
-                          onChange={(e) => setFbEmailInput(e.target.value)}
-                          placeholder="Linked Firebase Email"
-                          className="studio-input w-full rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#080b12] px-3 py-2 text-xs text-slate-950 dark:text-slate-100 focus:outline-none"
-                        />
-                        <input
-                          type="password"
-                          value={fbPasswordInput}
-                          onChange={(e) => setFbPasswordInput(e.target.value)}
-                          placeholder="Firebase Password"
-                          className="studio-input w-full rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#080b12] px-3 py-2 text-xs text-slate-950 dark:text-slate-100 focus:outline-none"
-                        />
                         <button
-                          type="submit"
+                          type="button"
                           disabled={busy}
-                          className="w-full min-h-[36px] rounded-lg bg-slate-950 dark:bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-blue-500 disabled:opacity-50 transition-colors cursor-pointer"
+                          onClick={() => void handleFirebaseGoogleSignIn('student')}
+                          className="w-full min-h-[38px] rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-white/[0.08] disabled:opacity-50 transition-colors cursor-pointer"
                         >
-                          Sign In with Firebase Email
+                          Continue with Google (Mapped UID)
                         </button>
-                      </form>
-                    </div>
-                  )}
+                        <form
+                          onSubmit={(e) => void handleFirebaseEmailSignIn(e, 'student')}
+                          className="space-y-2"
+                        >
+                          <input
+                            type="email"
+                            value={fbEmailInput}
+                            onChange={(e) => setFbEmailInput(e.target.value)}
+                            placeholder="Linked Firebase Email"
+                            className="studio-input w-full rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#080b12] px-3 py-2 text-xs text-slate-950 dark:text-slate-100 focus:outline-none"
+                          />
+                          <input
+                            type="password"
+                            value={fbPasswordInput}
+                            onChange={(e) => setFbPasswordInput(e.target.value)}
+                            placeholder="Firebase Password"
+                            className="studio-input w-full rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#080b12] px-3 py-2 text-xs text-slate-950 dark:text-slate-100 focus:outline-none"
+                          />
+                          <button
+                            type="submit"
+                            disabled={busy}
+                            className="w-full min-h-[36px] rounded-lg bg-slate-950 dark:bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-blue-500 disabled:opacity-50 transition-colors cursor-pointer"
+                          >
+                            Sign In with Firebase Email
+                          </button>
+                        </form>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 {/* One-Time Temporary Guest Join for Group Exams (No Signup / No Persistent Account) */}
@@ -830,66 +865,73 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                       </button>
                     </div>
 
-                    {showGuestJoinForm && (
-                      <form
-                        onSubmit={(e) => void handleGuestGroupJoinSubmit(e)}
-                        className="space-y-3 rounded-xl border border-emerald-200/90 dark:border-emerald-500/25 bg-emerald-50/50 dark:bg-emerald-500/[0.07] p-3.5"
-                        data-testid="guest-join-form"
-                      >
-                        <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
-                          No account or signup required. Enter your <strong>Display Name</strong> and room code for single-use access to this Group Exam room only.
-                        </p>
-                        {guestErrorMsg && (
-                          <div
-                            role="alert"
-                            className="rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-2.5 py-2 text-xs text-rose-800 dark:text-rose-200"
-                          >
-                            {guestErrorMsg}
-                          </div>
-                        )}
-                        <div>
-                          <label
-                            htmlFor="guest-room-code"
-                            className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
-                          >
-                            Group Room Code
-                          </label>
-                          <input
-                            id="guest-room-code"
-                            type="text"
-                            value={guestRoomCodeInput}
-                            onChange={(e) => setGuestRoomCodeInput(e.target.value.toUpperCase())}
-                            placeholder="e.g., K7M2-P9Q4"
-                            className="studio-input mt-1 w-full rounded-lg border border-slate-200/90 dark:border-white/[0.12] bg-white dark:bg-[#080b12] px-3 py-2 font-mono text-xs uppercase tracking-wider text-slate-950 dark:text-slate-100 focus:outline-none"
-                          />
-                        </div>
-                        <div>
-                          <label
-                            htmlFor="guest-display-name"
-                            className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
-                          >
-                            Your Display Name
-                          </label>
-                          <input
-                            id="guest-display-name"
-                            type="text"
-                            value={guestNameInput}
-                            onChange={(e) => setGuestNameInput(e.target.value)}
-                            placeholder="e.g., Rohan Sharma"
-                            maxLength={32}
-                            className="studio-input mt-1 w-full rounded-lg border border-slate-200/90 dark:border-white/[0.12] bg-white dark:bg-[#080b12] px-3 py-2 text-xs text-slate-950 dark:text-slate-100 focus:outline-none"
-                          />
-                        </div>
-                        <button
-                          type="submit"
-                          disabled={guestBusy}
-                          data-testid="guest-join-submit-btn"
-                          className="w-full min-h-[38px] rounded-lg bg-emerald-700 hover:bg-emerald-800 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 transition-colors cursor-pointer"
+                    <AnimatePresence initial={false}>
+                      {showGuestJoinForm && (
+                        <motion.form
+                          key="guest-join-drawer"
+                          initial={{ opacity: 0, y: -6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -6 }}
+                          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                          onSubmit={(e) => void handleGuestGroupJoinSubmit(e)}
+                          className="space-y-3 rounded-xl border border-emerald-200/90 dark:border-emerald-500/25 bg-emerald-50/50 dark:bg-emerald-500/[0.07] p-3.5"
+                          data-testid="guest-join-form"
                         >
-                          {guestBusy ? 'Joining Room...' : 'Join Group Exam Lobby'}
-                        </button>
-                      </form>
-                    )}
+                          <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                            No account or signup required. Enter your <strong>Display Name</strong> and room code for single-use access to this Group Exam room only.
+                          </p>
+                          {guestErrorMsg && (
+                            <div
+                              role="alert"
+                              className="rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-2.5 py-2 text-xs text-rose-800 dark:text-rose-200"
+                            >
+                              {guestErrorMsg}
+                            </div>
+                          )}
+                          <div>
+                            <label
+                              htmlFor="guest-room-code"
+                              className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                            >
+                              Group Room Code
+                            </label>
+                            <input
+                              id="guest-room-code"
+                              type="text"
+                              value={guestRoomCodeInput}
+                              onChange={(e) => setGuestRoomCodeInput(e.target.value.toUpperCase())}
+                              placeholder="e.g., K7M2-P9Q4"
+                              className="studio-input mt-1 w-full rounded-lg border border-slate-200/90 dark:border-white/[0.12] bg-white dark:bg-[#080b12] px-3 py-2 font-mono text-xs uppercase tracking-wider text-slate-950 dark:text-slate-100 focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor="guest-display-name"
+                              className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                            >
+                              Your Display Name
+                            </label>
+                            <input
+                              id="guest-display-name"
+                              type="text"
+                              value={guestNameInput}
+                              onChange={(e) => setGuestNameInput(e.target.value)}
+                              placeholder="e.g., Rohan Sharma"
+                              maxLength={32}
+                              className="studio-input mt-1 w-full rounded-lg border border-slate-200/90 dark:border-white/[0.12] bg-white dark:bg-[#080b12] px-3 py-2 text-xs text-slate-950 dark:text-slate-100 focus:outline-none"
+                            />
+                          </div>
+                          <button
+                            type="submit"
+                            disabled={guestBusy}
+                            data-testid="guest-join-submit-btn"
+                            className="w-full min-h-[38px] rounded-lg bg-emerald-700 hover:bg-emerald-800 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 transition-colors cursor-pointer"
+                          >
+                            {guestBusy ? 'Joining Room...' : 'Join Group Exam Lobby'}
+                          </button>
+                        </motion.form>
+                      )}
+                    </AnimatePresence>
                   </div>
                 )}
 
@@ -907,7 +949,7 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                   </button>
                 </div>
               </div>
-            </section>
+            </motion.section>
           </div>
         )}
       </main>

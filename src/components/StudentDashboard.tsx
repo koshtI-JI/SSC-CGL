@@ -31,7 +31,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   buildRichStimulusPracticeTest,
   RICH_STIMULUS_GROUPS,
@@ -1184,8 +1184,17 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           </div>
         )}
         {/* Personal Arena Header: Exam Countdown, Study Tools & Core Signals */}
-        <section className="studio-surface relative overflow-hidden rounded-2xl p-6 sm:p-7">
-          <div className="flex flex-col gap-6">
+        <motion.section
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          className="studio-surface relative overflow-hidden rounded-2xl p-6 sm:p-7"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-blue-600/90 via-indigo-500/70 to-transparent"
+          />
+          <div className="relative flex flex-col gap-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div className="flex items-start gap-4 min-w-0">
                 {student.avatarDataUrl ? (
@@ -1263,7 +1272,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowCalcSpeed(true)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 px-4 py-2 text-xs font-semibold text-white shadow-xs active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer transition-all"
+                className="btn-cta-sheen inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-slate-950/15 dark:shadow-blue-600/20 active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer transition-all"
               >
                 <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>5-Min Speed Drill</span>
@@ -1271,7 +1280,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowVocabDeck(true)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.08] active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer transition-all"
+                className="studio-interactive inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.08] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <BookOpenCheck className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
                 <span>Vocab Cards ({vocabSummary.dueCount} due)</span>
@@ -1279,7 +1288,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowLastMinuteRevision(true)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.08] active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer transition-all"
+                className="studio-interactive inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.08] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Star className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" aria-hidden="true" />
                 <span>Last-Minute ★</span>
@@ -1288,7 +1297,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 <button
                   type="button"
                   onClick={onOpenDestSimulator}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.08] active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer transition-all"
+                  className="studio-interactive inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.08] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Keyboard className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                   <span>DEST &amp; Computer</span>
@@ -1297,7 +1306,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowCustomMockBuilder(true)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.08] active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer transition-all"
+                className="studio-interactive inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.08] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                 <span>Custom Blueprint</span>
@@ -1306,7 +1315,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => navigateTab('pending')}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-amber-300/80 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 dark:hover:bg-amber-500/20 active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer transition-all"
+                  className="studio-interactive inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-amber-300/80 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 dark:hover:bg-amber-500/20 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Clock className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                   <span>Pending ({pendingTestsCount})</span>
@@ -1486,8 +1495,16 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               </div>
             </>
           )}
-        </section>
+        </motion.section>
 
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          >
         {activeTab === 'syllabus' && (
           <SyllabusTrackerPanel
             student={student}
@@ -1717,8 +1734,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               });
 
               return (
-                <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#131924] p-5 sm:p-6 space-y-4 shadow-[0_4px_16px_-6px_rgba(15,23,42,0.06)]">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+                <section className="studio-surface rounded-2xl p-5 sm:p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-white/[0.08] pb-3">
                     <div>
                       <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                         Continue Learning &amp; Adaptive Today Plan
@@ -1731,7 +1748,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                       <button
                         type="button"
                         onClick={() => onStartTest(activeDraftTest.test!)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 px-3.5 py-2 text-xs font-semibold text-white cursor-pointer shrink-0"
+                        className="btn-cta-sheen inline-flex items-center gap-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 px-3.5 py-2 text-xs font-semibold text-white cursor-pointer shrink-0 transition-colors"
                       >
                         <Play className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Resume Paused: {activeDraftTest.test.title.slice(0, 28)}</span>
@@ -1743,10 +1760,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     {adaptivePlan.map((step) => (
                       <div
                         key={step.id}
-                        className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0f141d] p-4"
+                        className="studio-interactive flex flex-col justify-between gap-3 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/70 dark:bg-white/[0.025] p-4 hover:border-blue-300/80 dark:hover:border-blue-500/35 hover:bg-white dark:hover:bg-[#172133]"
                       >
                         <div className="space-y-1.5">
-                          <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-blue-700 dark:text-blue-400">
+                          <div className="flex items-center justify-between gap-2 text-[11px] font-mono font-semibold text-blue-700 dark:text-blue-400 tabular-nums">
                             <span>~{step.targetMinutes} min</span>
                           </div>
                           <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug">
@@ -1769,7 +1786,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                               navigateTab('syllabus');
                             }
                           }}
-                          className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#161b24] px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-blue-500 cursor-pointer disabled:opacity-50"
+                          className="w-full rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-blue-500 dark:hover:border-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer disabled:opacity-50 transition-colors"
                         >
                           {step.actionLabel} →
                         </button>
@@ -1784,11 +1801,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               {/* Left Card: Exam & Daily Mock Center (Daily Mock | Tier-I / Tier-II CBT Engine) */}
               <section
-                className={`rounded-2xl border border-slate-200/90 dark:border-slate-800 border-t-2 ${
+                className={`studio-surface rounded-2xl border-t-2 ${
                   overviewExamTab === 'simulator' && selectedTier === 'tier2'
                     ? 'border-t-emerald-600 dark:border-t-emerald-500'
                     : 'border-t-blue-700 dark:border-t-blue-500'
-                } bg-white dark:bg-[#131924] p-6 space-y-4 lg:col-span-6 shadow-[0_4px_16px_-6px_rgba(15,23,42,0.06)]`}
+                } p-6 space-y-4 lg:col-span-6`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
@@ -3286,6 +3303,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             </div>
           </div>
         )}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       {rankPromotion && (
