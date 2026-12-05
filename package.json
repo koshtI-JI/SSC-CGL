@@ -1,0 +1,57 @@
+{
+  "name": "get-to-cgl",
+  "homepage": "https://koshti-ji.github.io/SSC-CGL/",
+  "private": true,
+  "version": "2.5.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx server.ts",
+    "start": "tsx server.ts",
+    "privacy:check": "node scripts/check-public-privacy.mjs",
+    "build": "node scripts/check-public-privacy.mjs public && vite build && node scripts/check-public-privacy.mjs dist",
+    "build:maintenance": "node scripts/check-public-privacy.mjs public && APP_RELEASE_MODE=maintenance BASE_PATH=/SSC-CGL/ vite build --outDir dist-maintenance && node scripts/check-public-privacy.mjs dist-maintenance",
+    "build:sw-cleanup": "node scripts/build-sw-cleanup.mjs",
+    "predeploy": "BASE_PATH=/SSC-CGL/ npm run build",
+    "deploy": "gh-pages -d dist",
+    "deploy:sw-cleanup:dry-run": "node scripts/deploy-sw-cleanup.mjs --mode=standard --dry-run",
+    "deploy:sw-cleanup": "node scripts/deploy-sw-cleanup.mjs --mode=standard --publish",
+    "deploy:maintenance:dry-run": "node scripts/deploy-sw-cleanup.mjs --mode=maintenance --dry-run",
+    "deploy:maintenance": "node scripts/deploy-sw-cleanup.mjs --mode=maintenance --publish",
+    "preview": "vite preview --host 0.0.0.0 --port 3000",
+    "clean": "node -e \"const fs=require('node:fs');for(const d of ['dist','dist-maintenance','dist-sw-cleanup','dist-sw-cleanup-release','dev-dist'])fs.rmSync(d,{recursive:true,force:true});\"",
+    "lint": "tsc --noEmit",
+    "test": "node scripts/run-all-tests.mjs",
+    "test:rules": "npx -y firebase-tools@latest emulators:exec --only firestore \"node node_modules/tsx/dist/cli.mjs --test tests/firestore.rules.test.ts\""
+  },
+  "dependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/express": "^5.0.6",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.1.1",
+    "express": "^5.3.0",
+    "firebase": "^13.3.0",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "vite": "^8.3.0",
+    "ws": "^8.23.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "eslint": "^10.14.0",
+    "gh-pages": "^6.3.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2"
+  }
+}

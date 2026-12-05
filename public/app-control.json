@@ -1,0 +1,12 @@
+{
+  "status": "ACTIVE",
+  "message": "",
+  "minimumAppVersion": "",
+  "latestAppVersion": "2.5.0",
+  "updatedAt": "2026-11-20T00:00:00.000Z",
+  "policyVersion": 1,
+  "strictOnlineLease": {
+    "enabled": false,
+    "maxOfflineHours": 72
+  }
+}

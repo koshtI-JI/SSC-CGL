@@ -1,0 +1,162 @@
+name: Path to CGL — Owner Remote App Control
+
+on:
+  workflow_dispatch:
+    inputs:
+      status:
+        description: 'Target application control state'
+        required: true
+        type: choice
+        default: 'MAINTENANCE'
+        options:
+          - ACTIVE
+          - MAINTENANCE
+          - DISABLED
+      message:
+        description: 'User-facing maintenance or disabled message (max 300 chars)'
+        required: false
+        type: string
+        default: 'Path to CGL is temporarily unavailable for scheduled maintenance. Your locally saved study progress is safe.'
+      minimum_app_version:
+        description: 'Optional minimum supported app version (e.g. 2.4.0)'
+        required: false
+        type: string
+        default: ''
+      latest_app_version:
+        description: 'Optional latest published app version (e.g. 2.4.0)'
+        required: false
+        type: string
+        default: '2.4.0'
+      target_branch:
+        description: 'Development branch to update (main/master are protected and rejected)'
+        required: true
+        type: string
+        default: 'repair/path-to-cgl'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: path-to-cgl-app-control
+  cancel-in-progress: false
+
+jobs:
+  update-remote-control:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce protected branch safety gate
+        env:
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+        run: |
+          if [ "$TARGET_BRANCH" = "main" ] || [ "$TARGET_BRANCH" = "master" ] || [ "$TARGET_BRANCH" = "gh-pages" ]; then
+            echo "::error::Refusing to write directly to protected branch '$TARGET_BRANCH'. Update a development branch and review via PR before owner-approved publishing."
+            exit 1
+          fi
+
+      - name: Checkout target branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_branch }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate and generate public/app-control.json
+        env:
+          CONTROL_STATUS: ${{ inputs.status }}
+          CONTROL_MESSAGE: ${{ inputs.message }}
+          CONTROL_MIN_VERSION: ${{ inputs.minimum_app_version }}
+          CONTROL_LATEST_VERSION: ${{ inputs.latest_app_version }}
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const status = String(process.env.CONTROL_STATUS || '').trim().toUpperCase();
+          const valid = ['ACTIVE', 'MAINTENANCE', 'DISABLED'];
+          if (!valid.includes(status)) {
+            console.error('Invalid status:', status);
+            process.exit(1);
+          }
+          const cleanText = (s, max) =>
+            String(s || '')
+              .replace(/[\u0000-\u001F\u007F]/g, ' ')
+              .replace(/[<>]/g, '')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .slice(0, max);
+
+          const message = cleanText(process.env.CONTROL_MESSAGE, 300);
+          if ((status === 'MAINTENANCE' || status === 'DISABLED') && !message) {
+            console.error('A non-empty message is required for MAINTENANCE or DISABLED.');
+            process.exit(1);
+          }
+
+          const minVersion = cleanText(process.env.CONTROL_MIN_VERSION, 40);
+          const latestVersion = cleanText(process.env.CONTROL_LATEST_VERSION, 40);
+          const semverRe = /^v?\d+\.\d+(?:\.\d+)?(?:-[A-Za-z0-9._-]+)?$/;
+          if (minVersion && !semverRe.test(minVersion)) {
+            console.error('Invalid minimum_app_version:', minVersion);
+            process.exit(1);
+          }
+          if (latestVersion && !semverRe.test(latestVersion)) {
+            console.error('Invalid latest_app_version:', latestVersion);
+            process.exit(1);
+          }
+
+          let prevPolicyVersion = 1;
+          try {
+            const existing = JSON.parse(fs.readFileSync('public/app-control.json', 'utf8'));
+            if (Number.isInteger(existing.policyVersion) && existing.policyVersion >= 1) {
+              prevPolicyVersion = existing.policyVersion;
+            }
+          } catch {}
+
+          const nextDoc = {
+            status,
+            message: status === 'ACTIVE' ? '' : message,
+            minimumAppVersion: minVersion,
+            latestAppVersion: latestVersion || '2.4.0',
+            updatedAt: new Date().toISOString(),
+            policyVersion: prevPolicyVersion + 1,
+            strictOnlineLease: {
+              enabled: false,
+              maxOfflineHours: 72,
+            },
+          };
+
+          fs.writeFileSync('public/app-control.json', JSON.stringify(nextDoc, null, 2) + '\n', 'utf8');
+          console.log('Validated app-control.json:\n' + JSON.stringify(nextDoc, null, 2));
+          NODE
+
+      - name: Commit validated control document to development branch
+        env:
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+          CONTROL_STATUS: ${{ inputs.status }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet public/app-control.json; then
+            echo "No changes to public/app-control.json."
+          else
+            git add public/app-control.json
+            git commit -m "chore(app-control): set status to ${CONTROL_STATUS} on ${TARGET_BRANCH}"
+            git push origin "HEAD:${TARGET_BRANCH}"
+          fi
+
+      - name: Upload control snapshot artifact (never auto-deploys production Pages)
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-control-snapshot-${{ github.run_id }}
+          path: public/app-control.json
+          retention-days: 14
+
+      - name: Write honest governance summary
+        run: |
+          {
+            echo "## Path to CGL — Remote Control Update"
+            echo "- **Target Branch**: \`${{ inputs.target_branch }}\`"
+            echo "- **Status**: \`${{ inputs.status }}\`"
+            echo "- **Production Pages**: **NOT auto-deployed** (requires separate owner-approved release when GitHub Pages is enabled)."
+          } >> "$GITHUB_STEP_SUMMARY"

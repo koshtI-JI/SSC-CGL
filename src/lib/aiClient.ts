@@ -1,0 +1,2731 @@
+import type { AiProviderConfig, AiProviderPreset, QuestionInput, SubjectKey } from '../types/exam';
+import {
+  buildPdfExtractionPrompt,
+  parseAiPdfQuestionsJson,
+  type IngestedQuestionDraft,
+  type PdfPageChunk,
+  type StrictIngestSubjectName,
+} from '../utils/pdfIngestor';
+import {
+  buildRawTextMcqExtractionPrompt,
+  parseExtractedMcqJson,
+  type ExtractedPdfQuestionRow,
+} from '../utils/pdfQuestionExtractor';
+import {
+  fetchStaticGKQuestions,
+  isGeneralAwarenessSubjectOrTopic,
+} from '../utils/staticGkBank';
+import { getExamPatternConfig, validateQuestionBatch } from '../utils/sscExamIntelligence';
+import { buildSscSyllabusPromptContext } from '../utils/syllabusTaxonomy';
+
+export interface AiSessionTelemetry {
+  callsCount: number;
+  estimatedPromptChars: number;
+  estimatedCompletionChars: number;
+  reportedTotalTokens: number;
+  lastCallAtMs: number | null;
+}
+
+const aiSessionTelemetry: AiSessionTelemetry = {
+  callsCount: 0,
+  estimatedPromptChars: 0,
+  estimatedCompletionChars: 0,
+  reportedTotalTokens: 0,
+  lastCallAtMs: null,
+};
+
+export function getAiSessionTelemetry(): AiSessionTelemetry {
+  return { ...aiSessionTelemetry };
+}
+
+export interface AiClientEnvLike {
+  VITE_GROQ_API_KEY?: unknown;
+  VITE_GEMINI_API_KEY?: unknown;
+  VITE_GOOGLE_API_KEY?: unknown;
+  VITE_AI_API_KEY?: unknown;
+  VITE_AI_API_URL?: unknown;
+  VITE_AI_MODEL?: unknown;
+}
+
+const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+
+export const AI_PROVIDER_PRESETS: Record<
+  AiProviderPreset,
+  { label: string; baseUrl: string; defaultModel: string; placeholderKey: string }
+> = {
+  groq: {
+    label: 'Groq Cloud (Fast Inference)',
+    baseUrl: 'https://api.groq.com/openai/v1/chat/completions',
+    defaultModel: 'openai/gpt-oss-120b',
+    placeholderKey: 'gsk_... (Groq API key)',
+  },
+  openai: {
+    label: 'OpenAI (GPT-4o / o-series)',
+    baseUrl: 'https://api.openai.com/v1/chat/completions',
+    defaultModel: 'gpt-4o-mini',
+    placeholderKey: 'sk-... (OpenAI API key)',
+  },
+  gemini: {
+    label: 'Google Gemini',
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+    defaultModel: 'gemini-3.5-flash-lite',
+    placeholderKey: 'AIza... or AQ.... (Gemini API key)',
+  },
+  openrouter: {
+    label: 'OpenRouter (Multi-Model Gateway)',
+    baseUrl: 'https://openrouter.ai/api/v1/chat/completions',
+    defaultModel: 'openai/gpt-4o-mini',
+    placeholderKey: 'sk-or-v1-... (OpenRouter key)',
+  },
+  together: {
+    label: 'Together AI',
+    baseUrl: 'https://api.together.xyz/v1/chat/completions',
+    defaultModel: 'meta-llama/Llama-3.3-70B-Instruct-Turbo',
+    placeholderKey: 'Paste Together API key',
+  },
+  custom: {
+    label: 'Custom OpenAI-Compatible Endpoint',
+    baseUrl: 'https://api.groq.com/openai/v1/chat/completions',
+    defaultModel: 'openai/gpt-oss-120b',
+    placeholderKey: 'Bearer token / API key',
+  },
+};
+
+/**
+ * Ordered fallback list of Groq models. The first model is tried first; if the
+ * request fails (e.g. HTTP 404/400 because a model was decommissioned), the next
+ * model is attempted automatically until one succeeds.
+ */
+export const GROQ_MODELS = [
+  'openai/gpt-oss-120b',
+  'openai/gpt-oss-20b',
+  'llama-3.3-70b-versatile',
+  'meta-llama/llama-4-scout-17b-16e-instruct',
+  'llama-3.1-8b-instant',
+];
+
+/**
+ * Ordered fallback list of Google Gemini models (OpenAI-compatible endpoint).
+ */
+export const GEMINI_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-flash-latest',
+  'gemini-flash-lite-latest',
+  'gemini-3-flash-preview',
+  'gemini-3.1-flash-lite',
+  'gemini-2.5-flash-lite',
+];
+
+const AI_CACHE_STORAGE_KEY = 'getcgl_ai_cache_v1';
+export const RUNTIME_GROQ_KEY_STORAGE_KEY = 'getcgl_runtime_groq_key_v1';
+export const RUNTIME_AI_CONFIG_STORAGE_KEY = 'getcgl_runtime_ai_config_v1';
+const MAX_AI_CACHE_ENTRIES = 100;
+const AI_EXPLAIN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const AI_FORMULA_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const AI_TRANSLATION_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+const AI_POSTMORTEM_TTL_MS = 24 * 60 * 60 * 1000;
+const DEFAULT_RATE_LIMIT_COOLDOWN_MS = 45 * 1000;
+
+export interface AiEngineStatus {
+  hasKey: boolean;
+  keySource: 'ui' | 'env' | 'server' | 'none';
+  maskedKey: string | null;
+  provider: AiProviderPreset;
+  baseUrl: string;
+  configuredModel: string;
+  rateLimitedUntilMs: number | null;
+  rateLimitRemainingSec: number;
+  lastError: string | null;
+  lastUsedModel: string | null;
+  cacheEntries: number;
+  serverProxyConfigured?: boolean;
+  serverProxyModel?: string | null;
+}
+
+type AiStatusListener = (status: AiEngineStatus) => void;
+const aiStatusListeners = new Set<AiStatusListener>();
+const modelCooldownUntilMs = new Map<string, number>();
+let globalRateLimitedUntilMs: number | null = null;
+let lastAiErrorMessage: string | null = null;
+let lastUsedAiModel: string | null = null;
+let memoryRuntimeGroqKey: string | null = null;
+let memoryRuntimeAiConfig: Partial<AiProviderConfig> | null = null;
+let serverProxyConfigured = false;
+let serverProxyModel: string | null = null;
+let serverProxyProvider: AiProviderPreset = 'groq';
+
+interface CachedAiEntry {
+  value: unknown;
+  savedAtMs: number;
+  ttlMs: number;
+}
+
+const memoryAiCache = new Map<string, CachedAiEntry>();
+const inFlightRequests = new Map<string, Promise<unknown>>();
+
+function hashCacheKey(raw: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i += 1) {
+    h ^= raw.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return `k_${h.toString(36)}_${raw.length}`;
+}
+
+function readAiCacheMap(): Record<string, CachedAiEntry> {
+  const result: Record<string, CachedAiEntry> = {};
+  if (typeof localStorage !== 'undefined') {
+    try {
+      const raw = localStorage.getItem(AI_CACHE_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Record<string, CachedAiEntry>;
+        if (parsed && typeof parsed === 'object') {
+          Object.assign(result, parsed);
+        }
+      }
+    } catch {
+      // Ignore malformed cache
+    }
+  }
+  for (const [k, v] of memoryAiCache.entries()) {
+    result[k] = v;
+  }
+  return result;
+}
+
+function getCachedAiValue<T>(key: string): T | null {
+  const now = Date.now();
+  const mem = memoryAiCache.get(key);
+  if (mem && now - mem.savedAtMs <= mem.ttlMs) {
+    return mem.value as T;
+  }
+  if (typeof localStorage !== 'undefined') {
+    const map = readAiCacheMap();
+    const hit = map[key];
+    if (hit && typeof hit.savedAtMs === 'number' && typeof hit.ttlMs === 'number' && now - hit.savedAtMs <= hit.ttlMs) {
+      memoryAiCache.set(key, hit);
+      return hit.value as T;
+    }
+  }
+  return null;
+}
+
+function setCachedAiValue(key: string, value: unknown, ttlMs: number): void {
+  const entry: CachedAiEntry = { value, savedAtMs: Date.now(), ttlMs };
+  memoryAiCache.set(key, entry);
+  if (memoryAiCache.size > MAX_AI_CACHE_ENTRIES) {
+    const oldest = Array.from(memoryAiCache.entries()).sort((a, b) => a[1].savedAtMs - b[1].savedAtMs);
+    for (const [oldKey] of oldest.slice(0, memoryAiCache.size - MAX_AI_CACHE_ENTRIES)) {
+      memoryAiCache.delete(oldKey);
+    }
+  }
+  if (typeof localStorage !== 'undefined') {
+    try {
+      const map = readAiCacheMap();
+      map[key] = entry;
+      const entries = Object.entries(map)
+        .filter(([, v]) => v && typeof v.savedAtMs === 'number')
+        .sort((a, b) => b[1].savedAtMs - a[1].savedAtMs)
+        .slice(0, MAX_AI_CACHE_ENTRIES);
+      localStorage.setItem(AI_CACHE_STORAGE_KEY, JSON.stringify(Object.fromEntries(entries)));
+    } catch {
+      // Ignore storage quota issues
+    }
+  }
+  notifyAiStatusListeners();
+}
+
+export function clearAiCacheForTests(): void {
+  memoryAiCache.clear();
+  inFlightRequests.clear();
+  modelCooldownUntilMs.clear();
+  globalRateLimitedUntilMs = null;
+  lastAiErrorMessage = null;
+  lastUsedAiModel = null;
+  memoryRuntimeGroqKey = null;
+  memoryRuntimeAiConfig = null;
+  serverProxyConfigured = false;
+  serverProxyModel = null;
+  serverProxyProvider = 'groq';
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.removeItem(AI_CACHE_STORAGE_KEY);
+      localStorage.removeItem(RUNTIME_GROQ_KEY_STORAGE_KEY);
+      localStorage.removeItem(RUNTIME_AI_CONFIG_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+  }
+  notifyAiStatusListeners();
+}
+
+async function runDeduplicated<T>(key: string, task: () => Promise<T>): Promise<T> {
+  const existing = inFlightRequests.get(key) as Promise<T> | undefined;
+  if (existing) return existing;
+  const p = task().finally(() => {
+    inFlightRequests.delete(key);
+  });
+  inFlightRequests.set(key, p);
+  return p;
+}
+
+function sanitizeKeyString(raw: unknown): string | null {
+  const trimmed = typeof raw === 'string' ? raw.trim() : '';
+  if (!trimmed || trimmed === 'MY_GROQ_API_KEY') return null;
+  return trimmed;
+}
+
+function sanitizeBaseUrl(raw: unknown): string | null {
+  const trimmed = typeof raw === 'string' ? raw.trim() : '';
+  if (!trimmed) return null;
+  if (/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(trimmed)) return trimmed;
+  return null;
+}
+
+function inferProviderPreset(baseUrl: string): AiProviderPreset {
+  const low = baseUrl.toLowerCase();
+  if (low.includes('api.groq.com')) return 'groq';
+  if (low.includes('api.openai.com')) return 'openai';
+  if (low.includes('generativelanguage.googleapis.com')) return 'gemini';
+  if (low.includes('openrouter.ai')) return 'openrouter';
+  if (low.includes('api.together.xyz')) return 'together';
+  return 'custom';
+}
+
+/**
+ * Infers the most likely AI provider directly from an API key prefix so pasting
+ * a single key (`gsk_...`, `AIza...`, `sk-or-v1-...`, `sk-...`) automatically
+ * configures the right endpoint and default model without manual trial and error.
+ */
+export function inferProviderPresetFromKey(rawKey: unknown): AiProviderPreset | null {
+  const key = sanitizeKeyString(rawKey);
+  if (!key) return null;
+  if (/^(?:AIza[0-9A-Za-z_-]{10,}|AQ\.[0-9A-Za-z._-]{10,})/.test(key)) return 'gemini';
+  if (/^gsk_[0-9A-Za-z_-]{10,}/.test(key)) return 'groq';
+  if (/^sk-or-(?:v1-)?[0-9A-Za-z_-]{10,}/.test(key)) return 'openrouter';
+  if (/^sk-(?:proj-)?[0-9A-Za-z_-]{10,}/.test(key) && !key.startsWith('sk-ant-')) return 'openai';
+  return null;
+}
+
+function isStandardPresetUrl(url: string | null | undefined): boolean {
+  if (!url) return true;
+  const normalized = url.trim().replace(/\/+$/, '').toLowerCase();
+  return Object.values(AI_PROVIDER_PRESETS).some(
+    (p) => p.baseUrl.trim().replace(/\/+$/, '').toLowerCase() === normalized
+  );
+}
+
+export function getRuntimeAiConfig(): Partial<AiProviderConfig> | null {
+  if (typeof localStorage !== 'undefined') {
+    try {
+      const raw = localStorage.getItem(RUNTIME_AI_CONFIG_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<AiProviderConfig>;
+        if (parsed && typeof parsed === 'object') {
+          memoryRuntimeAiConfig = parsed;
+          return parsed;
+        }
+      }
+    } catch {
+      // Ignore malformed config
+    }
+  }
+  return memoryRuntimeAiConfig;
+}
+
+export function setRuntimeAiConfig(config: {
+  provider?: AiProviderPreset;
+  baseUrl?: string;
+  model?: string;
+  apiKey?: string;
+}): AiProviderConfig {
+  const existing = getRuntimeAiConfig();
+  const cleanKey = sanitizeKeyString(config.apiKey) ?? getRuntimeGroqApiKey();
+  if (!cleanKey || cleanKey.length < 8) {
+    throw new Error('Please enter a valid API key (minimum 8 characters).');
+  }
+
+  const keyDetectedPreset = inferProviderPresetFromKey(cleanKey);
+  const requestedPreset: AiProviderPreset | null =
+    config.provider && config.provider in AI_PROVIDER_PRESETS ? config.provider : null;
+  const existingPreset: AiProviderPreset | null =
+    existing?.provider && existing.provider in AI_PROVIDER_PRESETS ? existing.provider : null;
+
+  let preset: AiProviderPreset =
+    requestedPreset ?? keyDetectedPreset ?? existingPreset ?? 'groq';
+
+  const cleanInputUrl = sanitizeBaseUrl(config.baseUrl);
+  const usingCustomEndpoint =
+    preset === 'custom' || (Boolean(cleanInputUrl) && !isStandardPresetUrl(cleanInputUrl));
+
+  // If user pasted a clearly recognizable key (e.g. AIza... Gemini or gsk_... Groq) while
+  // leaving another standard preset selected by mistake, auto-align preset + URL + model.
+  const autoAlignedFromKey =
+    !usingCustomEndpoint &&
+    Boolean(keyDetectedPreset) &&
+    keyDetectedPreset !== preset &&
+    (!cleanInputUrl || isStandardPresetUrl(cleanInputUrl));
+  if (autoAlignedFromKey && keyDetectedPreset) {
+    preset = keyDetectedPreset;
+  }
+
+  const baseUrl = autoAlignedFromKey
+    ? AI_PROVIDER_PRESETS[preset].baseUrl
+    : (cleanInputUrl ??
+      (requestedPreset && requestedPreset !== existingPreset
+        ? AI_PROVIDER_PRESETS[preset].baseUrl
+        : sanitizeBaseUrl(existing?.baseUrl)) ??
+      AI_PROVIDER_PRESETS[preset].baseUrl);
+
+  const requestedModel = typeof config.model === 'string' && config.model.trim() ? config.model.trim() : null;
+  const existingModel =
+    typeof existing?.model === 'string' && existing.model.trim() ? existing.model.trim() : null;
+  const model = autoAlignedFromKey
+    ? AI_PROVIDER_PRESETS[preset].defaultModel
+    : (requestedModel ??
+      (requestedPreset && requestedPreset !== existingPreset
+        ? AI_PROVIDER_PRESETS[preset].defaultModel
+        : existingModel) ??
+      AI_PROVIDER_PRESETS[preset].defaultModel);
+
+  const next: AiProviderConfig = {
+    provider: preset,
+    baseUrl,
+    model,
+    apiKey: cleanKey,
+  };
+  memoryRuntimeAiConfig = next;
+  memoryRuntimeGroqKey = cleanKey;
+  modelCooldownUntilMs.clear();
+  globalRateLimitedUntilMs = null;
+  lastAiErrorMessage = null;
+
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(RUNTIME_AI_CONFIG_STORAGE_KEY, JSON.stringify(next));
+      localStorage.setItem(RUNTIME_GROQ_KEY_STORAGE_KEY, cleanKey);
+    } catch {
+      // Ignore storage quota issues
+    }
+  }
+  notifyAiStatusListeners();
+  return next;
+}
+
+export function clearRuntimeAiConfig(): void {
+  memoryRuntimeAiConfig = null;
+  clearRuntimeGroqApiKey();
+}
+
+export function getRuntimeGroqApiKey(): string | null {
+  if (typeof localStorage !== 'undefined') {
+    try {
+      const storedCfg = localStorage.getItem(RUNTIME_AI_CONFIG_STORAGE_KEY);
+      if (storedCfg) {
+        const parsed = JSON.parse(storedCfg) as Partial<AiProviderConfig>;
+        const cfgKey = sanitizeKeyString(parsed?.apiKey);
+        if (cfgKey) {
+          memoryRuntimeGroqKey = cfgKey;
+          return cfgKey;
+        }
+      }
+      const stored = sanitizeKeyString(localStorage.getItem(RUNTIME_GROQ_KEY_STORAGE_KEY));
+      if (stored) {
+        memoryRuntimeGroqKey = stored;
+        return stored;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+  return memoryRuntimeGroqKey ?? sanitizeKeyString(memoryRuntimeAiConfig?.apiKey);
+}
+
+export function setRuntimeGroqApiKey(rawKey: string): string {
+  const clean = sanitizeKeyString(rawKey);
+  if (!clean || clean.length < 8) {
+    throw new Error('Please enter a valid Groq / Gemini / OpenAI-compatible API key (min 8 characters).');
+  }
+  const detectedPreset = inferProviderPresetFromKey(clean);
+  if (detectedPreset && (!memoryRuntimeAiConfig || isStandardPresetUrl(memoryRuntimeAiConfig.baseUrl))) {
+    setRuntimeAiConfig({
+      provider: detectedPreset,
+      baseUrl: AI_PROVIDER_PRESETS[detectedPreset].baseUrl,
+      model: AI_PROVIDER_PRESETS[detectedPreset].defaultModel,
+      apiKey: clean,
+    });
+    return clean;
+  }
+  memoryRuntimeGroqKey = clean;
+  if (memoryRuntimeAiConfig) {
+    memoryRuntimeAiConfig = { ...memoryRuntimeAiConfig, apiKey: clean };
+  }
+  modelCooldownUntilMs.clear();
+  globalRateLimitedUntilMs = null;
+  lastAiErrorMessage = null;
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(RUNTIME_GROQ_KEY_STORAGE_KEY, clean);
+      if (memoryRuntimeAiConfig) {
+        localStorage.setItem(RUNTIME_AI_CONFIG_STORAGE_KEY, JSON.stringify(memoryRuntimeAiConfig));
+      }
+    } catch {
+      // Ignore quota issues
+    }
+  }
+  notifyAiStatusListeners();
+  return clean;
+}
+
+export function clearRuntimeGroqApiKey(): void {
+  memoryRuntimeGroqKey = null;
+  if (memoryRuntimeAiConfig) {
+    memoryRuntimeAiConfig = { ...memoryRuntimeAiConfig, apiKey: '' };
+  }
+  lastAiErrorMessage = null;
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.removeItem(RUNTIME_GROQ_KEY_STORAGE_KEY);
+      localStorage.removeItem(RUNTIME_AI_CONFIG_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+  }
+  notifyAiStatusListeners();
+}
+
+export function maskApiKey(key: string | null): string | null {
+  if (!key) return null;
+  if (key.length <= 10) return `${key.slice(0, 3)}••••`;
+  return `${key.slice(0, 6)}••••••${key.slice(-4)}`;
+}
+
+/**
+ * Strictly reads `import.meta.env.VITE_AI_API_KEY`, `VITE_GROQ_API_KEY`,
+ * `VITE_GEMINI_API_KEY`, or `VITE_GOOGLE_API_KEY` (or injected env) for deterministic tests.
+ */
+export function resolveViteGroqApiKey(env?: AiClientEnvLike): string | null {
+  const source =
+    env ??
+    (typeof import.meta !== 'undefined' && import.meta.env
+      ? (import.meta.env as AiClientEnvLike)
+      : undefined);
+  return (
+    sanitizeKeyString(source?.VITE_AI_API_KEY) ??
+    sanitizeKeyString(source?.VITE_GROQ_API_KEY) ??
+    sanitizeKeyString(source?.VITE_GEMINI_API_KEY) ??
+    sanitizeKeyString(source?.VITE_GOOGLE_API_KEY)
+  );
+}
+
+/**
+ * Resolves the active API key strictly from `.env` first:
+ * 1) Explicit env override (unit tests),
+ * 2) `.env` (`VITE_AI_API_KEY` / `VITE_GROQ_API_KEY` / `VITE_GEMINI_API_KEY`),
+ * 3) Internal test-only runtime fallback when no `.env` key is set.
+ */
+export function resolveEffectiveGroqApiKey(env?: AiClientEnvLike): {
+  key: string | null;
+  source: 'ui' | 'env' | 'none';
+} {
+  if (env) {
+    const k = resolveViteGroqApiKey(env);
+    if (k) return { key: k, source: 'env' };
+  }
+  const envKey = resolveViteGroqApiKey();
+  if (envKey) return { key: envKey, source: 'env' };
+  const uiKey = getRuntimeGroqApiKey();
+  if (uiKey) return { key: uiKey, source: 'ui' };
+  return { key: null, source: 'none' };
+}
+
+export function resolveEffectiveAiConfig(env?: AiClientEnvLike): {
+  provider: AiProviderPreset;
+  baseUrl: string;
+  model: string;
+  key: string | null;
+  source: 'ui' | 'env' | 'none';
+} {
+  const keyInfo = resolveEffectiveGroqApiKey(env);
+  const envSource =
+    env ??
+    (typeof import.meta !== 'undefined' && import.meta.env
+      ? (import.meta.env as AiClientEnvLike)
+      : undefined);
+  const runtimeCfg = env ? null : getRuntimeAiConfig();
+  const envUrl = sanitizeBaseUrl(envSource?.VITE_AI_API_URL);
+  const uiUrl = sanitizeBaseUrl(runtimeCfg?.baseUrl);
+  const keyPreset = inferProviderPresetFromKey(keyInfo.key);
+  const inferredUrlFromKey = keyPreset ? AI_PROVIDER_PRESETS[keyPreset].baseUrl : null;
+  const baseUrl = uiUrl ?? envUrl ?? inferredUrlFromKey ?? GROQ_API_URL;
+  const provider: AiProviderPreset =
+    runtimeCfg?.provider && runtimeCfg.provider in AI_PROVIDER_PRESETS
+      ? runtimeCfg.provider
+      : !envUrl && keyPreset
+        ? keyPreset
+        : inferProviderPreset(baseUrl);
+  const uiModel = typeof runtimeCfg?.model === 'string' && runtimeCfg.model.trim() ? runtimeCfg.model.trim() : null;
+  const envModel = typeof envSource?.VITE_AI_MODEL === 'string' && envSource.VITE_AI_MODEL.trim() ? envSource.VITE_AI_MODEL.trim() : null;
+  const model = uiModel ?? envModel ?? AI_PROVIDER_PRESETS[provider].defaultModel ?? GROQ_MODELS[0];
+
+  return {
+    provider,
+    baseUrl,
+    model,
+    key: keyInfo.key,
+    source: keyInfo.source,
+  };
+}
+
+function getGatewayBaseUrlForAi(): string {
+  try {
+    const envBase =
+      (typeof import.meta !== 'undefined' &&
+        (import.meta as unknown as { env?: Record<string, string | undefined> }).env
+          ?.VITE_GATEWAY_BASE_URL) ||
+      '';
+    return envBase.replace(/\/+$/, '');
+  } catch {
+    return '';
+  }
+}
+
+function getGatewayAuthTokenForAi(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return (
+      window.sessionStorage.getItem('getcgl_repo_gateway_session_v1') ||
+      window.localStorage.getItem('getcgl_repo_gateway_session_v1') ||
+      window.sessionStorage.getItem('path_to_cgl_gateway_token_v1') ||
+      window.localStorage.getItem('path_to_cgl_gateway_token_v1')
+    );
+  } catch {
+    return null;
+  }
+}
+
+function canAttemptAiCall(env?: AiClientEnvLike): boolean {
+  if (resolveEffectiveGroqApiKey(env).key) return true;
+  if (env || typeof window === 'undefined') return false;
+  return serverProxyConfigured || Boolean(getGatewayAuthTokenForAi());
+}
+
+export async function refreshServerAiStatus(): Promise<boolean> {
+  if (typeof window === 'undefined') return false;
+  const baseUrl = getGatewayBaseUrlForAi();
+  const token = getGatewayAuthTokenForAi();
+  try {
+    if (token) {
+      const res = await fetch(`${baseUrl}/api/ai/status`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          configured?: boolean;
+          model?: string;
+          apiUrl?: string;
+        };
+        serverProxyConfigured = Boolean(data.configured);
+        serverProxyModel = typeof data.model === 'string' && data.model.trim() ? data.model.trim() : null;
+        if (typeof data.apiUrl === 'string' && data.apiUrl.trim()) {
+          serverProxyProvider = inferProviderPreset(data.apiUrl);
+        }
+        notifyAiStatusListeners();
+        return serverProxyConfigured;
+      }
+    }
+    const healthRes = await fetch(`${baseUrl}/api/health`);
+    if (healthRes.ok) {
+      const data = (await healthRes.json()) as { serverAiConfigured?: boolean };
+      serverProxyConfigured = Boolean(data.serverAiConfigured);
+      notifyAiStatusListeners();
+      return serverProxyConfigured;
+    }
+  } catch {
+    // Ignore offline/static-host probe errors
+  }
+  return serverProxyConfigured;
+}
+
+export function getAiEngineStatus(env?: AiClientEnvLike): AiEngineStatus {
+  const resolved = resolveEffectiveAiConfig(env);
+  const usingServerProxy = !env && resolved.source === 'none' && serverProxyConfigured;
+  const now = Date.now();
+  const rateLimitedUntilMs =
+    globalRateLimitedUntilMs && globalRateLimitedUntilMs > now ? globalRateLimitedUntilMs : null;
+  const cacheMap = readAiCacheMap();
+  return {
+    hasKey: Boolean(resolved.key) || usingServerProxy,
+    keySource: usingServerProxy ? 'server' : resolved.source,
+    maskedKey: maskApiKey(resolved.key),
+    provider: usingServerProxy ? serverProxyProvider : resolved.provider,
+    baseUrl: resolved.baseUrl,
+    configuredModel: usingServerProxy && serverProxyModel ? serverProxyModel : resolved.model,
+    rateLimitedUntilMs,
+    rateLimitRemainingSec: rateLimitedUntilMs ? Math.max(1, Math.ceil((rateLimitedUntilMs - now) / 1000)) : 0,
+    lastError: lastAiErrorMessage,
+    lastUsedModel: lastUsedAiModel,
+    cacheEntries: Object.keys(cacheMap).length,
+    serverProxyConfigured,
+    serverProxyModel,
+  };
+}
+
+function notifyAiStatusListeners(): void {
+  const snap = getAiEngineStatus();
+  for (const listener of aiStatusListeners) {
+    try {
+      listener(snap);
+    } catch {
+      // Ignore subscriber errors
+    }
+  }
+}
+
+export function subscribeAiEngineStatus(listener: AiStatusListener): () => void {
+  aiStatusListeners.add(listener);
+  listener(getAiEngineStatus());
+  return () => {
+    aiStatusListeners.delete(listener);
+  };
+}
+
+export function getMissingGroqKeyMessage(): string {
+  return 'AI service is running in Offline Diagnostic mode because VITE_GROQ_API_KEY / GROQ_API_KEY is not configured in .env.';
+}
+
+interface GroqChatMessage {
+  role: 'system' | 'user' | 'assistant';
+  content: string;
+}
+
+function parseRetryAfterMs(res: Response): number {
+  const header = res.headers.get('retry-after');
+  if (!header) return DEFAULT_RATE_LIMIT_COOLDOWN_MS;
+  const sec = Number(header);
+  if (Number.isFinite(sec) && sec > 0) {
+    return Math.min(180_000, Math.max(5_000, Math.round(sec * 1000)));
+  }
+  return DEFAULT_RATE_LIMIT_COOLDOWN_MS;
+}
+
+/**
+ * Shared OpenAI-compatible chat completion call supporting Groq, OpenAI, OpenRouter,
+ * Together AI, or any custom OpenAI-compatible endpoint. Returns trimmed assistant
+ * content and honors per-model 429 cooldowns.
+ */
+async function tryServerAiProxy(params: {
+  messages: GroqChatMessage[];
+  temperature?: number;
+  maxTokens?: number;
+  jsonMode?: boolean;
+}): Promise<{ content: string | null; error?: string; notConfigured?: boolean }> {
+  const token = getGatewayAuthTokenForAi();
+  if (!token) return { content: null, notConfigured: true };
+  const baseUrl = getGatewayBaseUrlForAi();
+  try {
+    const res = await fetch(`${baseUrl}/api/ai/chat`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        messages: params.messages,
+        temperature: params.temperature ?? 0.35,
+        max_tokens: params.maxTokens ?? 2048,
+        jsonMode: params.jsonMode === true,
+      }),
+    });
+    if (res.status === 503) {
+      serverProxyConfigured = false;
+      notifyAiStatusListeners();
+      return { content: null, notConfigured: true };
+    }
+    if (!res.ok) {
+      const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+      const msg = errBody?.error || `Server .env AI proxy returned HTTP ${res.status}.`;
+      lastAiErrorMessage = msg;
+      notifyAiStatusListeners();
+      return { content: null, error: msg };
+    }
+    const data = (await res.json()) as { ok?: boolean; content?: string; model?: string };
+    if (data?.ok && typeof data.content === 'string' && data.content.trim()) {
+      serverProxyConfigured = true;
+      if (data.model) {
+        lastUsedAiModel = data.model;
+        serverProxyModel = data.model;
+      }
+      lastAiErrorMessage = null;
+      notifyAiStatusListeners();
+      return { content: data.content.trim() };
+    }
+    return { content: null, error: 'Server .env AI proxy returned an empty completion.' };
+  } catch {
+    return { content: null, notConfigured: true };
+  }
+}
+
+async function callGroqChat(params: {
+  messages: GroqChatMessage[];
+  jsonMode?: boolean;
+  temperature?: number;
+  maxTokens?: number;
+  env?: AiClientEnvLike;
+  overrideApiKey?: string;
+  overrideBaseUrl?: string;
+  overrideModel?: string;
+}): Promise<string> {
+  const effectiveCfg = resolveEffectiveAiConfig(params.env);
+  const apiKey = sanitizeKeyString(params.overrideApiKey) ?? effectiveCfg.key;
+
+  // Use server-side .env AI proxy whenever no client-side env key override is active
+  if (!apiKey) {
+    const proxied = await tryServerAiProxy({
+      messages: params.messages,
+      temperature: params.temperature,
+      maxTokens: params.maxTokens,
+      jsonMode: params.jsonMode,
+    });
+    if (proxied.content) return proxied.content;
+    if (proxied.error && !proxied.notConfigured) {
+      throw new Error(proxied.error);
+    }
+    throw new Error(getMissingGroqKeyMessage());
+  }
+
+  const overrideKeyPreset = params.overrideApiKey
+    ? inferProviderPresetFromKey(params.overrideApiKey)
+    : null;
+  const endpointUrl =
+    sanitizeBaseUrl(params.overrideBaseUrl) ??
+    (overrideKeyPreset && !params.overrideBaseUrl
+      ? AI_PROVIDER_PRESETS[overrideKeyPreset].baseUrl
+      : effectiveCfg.baseUrl) ??
+    GROQ_API_URL;
+  const isDefaultGroqEndpoint = endpointUrl.toLowerCase().includes('api.groq.com');
+  const isDefaultGeminiEndpoint = endpointUrl.toLowerCase().includes('generativelanguage.googleapis.com');
+  const inferredPresetForUrl = inferProviderPreset(endpointUrl);
+  const defaultModelForEndpoint =
+    inferredPresetForUrl !== 'custom' ? AI_PROVIDER_PRESETS[inferredPresetForUrl].defaultModel : effectiveCfg.model;
+  const preferredModel =
+    (params.overrideModel && params.overrideModel.trim()) ||
+    (overrideKeyPreset && overrideKeyPreset !== effectiveCfg.provider
+      ? AI_PROVIDER_PRESETS[overrideKeyPreset].defaultModel
+      : inferredPresetForUrl !== effectiveCfg.provider
+        ? defaultModelForEndpoint
+        : effectiveCfg.model);
+
+  const modelCandidates = isDefaultGroqEndpoint
+    ? Array.from(new Set([preferredModel, ...GROQ_MODELS]))
+    : isDefaultGeminiEndpoint
+      ? Array.from(new Set([preferredModel, ...GEMINI_MODELS]))
+      : [preferredModel];
+
+  const hasExplicitOverride = Boolean(params.overrideApiKey || params.overrideBaseUrl || params.overrideModel);
+  const now = Date.now();
+  if (globalRateLimitedUntilMs && globalRateLimitedUntilMs > now && !hasExplicitOverride) {
+    const waitSec = Math.ceil((globalRateLimitedUntilMs - now) / 1000);
+    throw new Error(`AI rate limit active — cooling down for ${waitSec}s (offline fallback active).`);
+  }
+
+  const failures: string[] = [];
+  let rateLimitHits = 0;
+
+  for (const model of modelCandidates) {
+    const cooldownKey = `${endpointUrl}::${model}`;
+    const cooldownUntil = modelCooldownUntilMs.get(cooldownKey) ?? 0;
+    if (cooldownUntil > Date.now() && !hasExplicitOverride) {
+      failures.push(`${model}: cooling down (429)`);
+      continue;
+    }
+
+    const runAttempt = async (withJsonResponseFormat: boolean): Promise<Response> => {
+      const body: Record<string, unknown> = {
+        model,
+        messages: params.messages,
+        temperature: params.temperature ?? 0.5,
+        max_tokens: params.maxTokens ?? 4096,
+      };
+      if (withJsonResponseFormat) {
+        body.response_format = { type: 'json_object' };
+      }
+      return fetch(endpointUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify(body),
+      });
+    };
+
+    let res: Response;
+    try {
+      res = await runAttempt(Boolean(params.jsonMode));
+      if (res.status === 400 && params.jsonMode) {
+        // Some OpenAI-compatible gateways/models (e.g. certain Gemini/OpenRouter routes) reject
+        // `response_format: { type: 'json_object' }` with HTTP 400 even though prompts ask for JSON.
+        res = await runAttempt(false);
+      }
+    } catch (err) {
+      failures.push(`${model}: ${err instanceof Error ? err.message : 'network error'}`);
+      continue;
+    }
+
+    if (!res.ok) {
+      let detail = '';
+      try {
+        const errPayload = (await res.json()) as { error?: { message?: string } };
+        if (errPayload?.error?.message) detail = `: ${errPayload.error.message}`;
+      } catch {
+        // Ignore non-JSON error bodies
+      }
+      if (res.status === 429) {
+        rateLimitHits += 1;
+        const retryMs = parseRetryAfterMs(res);
+        modelCooldownUntilMs.set(cooldownKey, Date.now() + retryMs);
+      }
+      if (res.status === 401 || res.status === 403) {
+        const authErr = `Invalid or unauthorized AI API key (HTTP ${res.status}${detail}).`;
+        lastAiErrorMessage = authErr;
+        notifyAiStatusListeners();
+        throw new Error(authErr);
+      }
+      failures.push(`${model}: HTTP ${res.status}${detail}`);
+      continue;
+    }
+
+    const data = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+      usage?: { total_tokens?: number; prompt_tokens?: number; completion_tokens?: number };
+    };
+    const content = data?.choices?.[0]?.message?.content;
+    const trimmed = typeof content === 'string' ? content.trim() : '';
+    if (!trimmed) {
+      failures.push(`${model}: empty completion content`);
+      continue;
+    }
+    aiSessionTelemetry.callsCount += 1;
+    aiSessionTelemetry.estimatedPromptChars += params.messages.reduce(
+      (sum, m) => sum + (m.content?.length ?? 0),
+      0
+    );
+    aiSessionTelemetry.estimatedCompletionChars += trimmed.length;
+    if (typeof data?.usage?.total_tokens === 'number' && Number.isFinite(data.usage.total_tokens)) {
+      aiSessionTelemetry.reportedTotalTokens += data.usage.total_tokens;
+    }
+    aiSessionTelemetry.lastCallAtMs = Date.now();
+    lastUsedAiModel = model;
+    lastAiErrorMessage = null;
+    globalRateLimitedUntilMs = null;
+    notifyAiStatusListeners();
+    return trimmed;
+  }
+
+  if (rateLimitHits > 0) {
+    globalRateLimitedUntilMs = Date.now() + 30_000;
+  }
+  const msg = `AI API request failed for configured model(s) (${modelCandidates.join(', ')}). ${failures.join(' | ')}`;
+  lastAiErrorMessage = msg;
+  notifyAiStatusListeners();
+  throw new Error(msg);
+}
+
+export async function testAiConnection(candidate?: {
+  apiKey?: string;
+  baseUrl?: string;
+  model?: string;
+}): Promise<{
+  ok: boolean;
+  model?: string;
+  message: string;
+}> {
+  const effective = resolveEffectiveAiConfig();
+  const keyToTest = sanitizeKeyString(candidate?.apiKey) ?? effective.key;
+  if (!keyToTest) {
+    if (!sanitizeKeyString(candidate?.apiKey) && (serverProxyConfigured || Boolean(getGatewayAuthTokenForAi()))) {
+      const proxied = await tryServerAiProxy({
+        messages: [{ role: 'user', content: 'Reply with single word: OK' }],
+        maxTokens: 16,
+        temperature: 0,
+      });
+      if (proxied.content) {
+        return {
+          ok: true,
+          model: lastUsedAiModel ?? serverProxyModel ?? effective.model,
+          message: `Connected cleanly via Server .env Proxy (${lastUsedAiModel ?? serverProxyModel ?? effective.model}).`,
+        };
+      }
+    }
+    return {
+      ok: false,
+      message: 'No API key provided. Enter an API key or configure GROQ_API_KEY / AI_API_KEY in .env.',
+    };
+  }
+  const baseUrl = sanitizeBaseUrl(candidate?.baseUrl) ?? effective.baseUrl;
+  const model = (candidate?.model && candidate.model.trim()) || effective.model;
+  try {
+    await callGroqChat({
+      messages: [{ role: 'user', content: 'Reply with single word: OK' }],
+      maxTokens: 16,
+      temperature: 0,
+      overrideApiKey: keyToTest,
+      overrideBaseUrl: baseUrl,
+      overrideModel: model,
+    });
+    return {
+      ok: true,
+      model: lastUsedAiModel ?? model,
+      message: `Connected cleanly via ${lastUsedAiModel ?? model}.`,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      message: err instanceof Error ? err.message : 'Connection verification failed.',
+    };
+  }
+}
+
+export async function testGroqApiKey(candidateKey?: string): Promise<{
+  ok: boolean;
+  model?: string;
+  message: string;
+}> {
+  return testAiConnection({ apiKey: candidateKey });
+}
+
+function stripJsonCodeFences(raw: string): string {
+  const text = (raw || '').trim();
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  return fenced ? fenced[1].trim() : text;
+}
+
+function parseLooseJson(raw: string): unknown {
+  const text = stripJsonCodeFences(raw);
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    const start = text.search(/[[{]/);
+    const end = Math.max(text.lastIndexOf('}'), text.lastIndexOf(']'));
+    if (start !== -1 && end > start) {
+      try {
+        return JSON.parse(text.slice(start, end + 1));
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+}
+
+/**
+ * Groq JSON mode can only return a JSON object, so array responses are wrapped
+ * (e.g. `{"questions": [...]}`). This unwraps the first usable array.
+ */
+function coerceJsonArray(raw: string, preferredKeys: string[] = []): unknown[] {
+  const parsed = parseLooseJson(raw);
+  if (Array.isArray(parsed)) return parsed;
+  if (parsed && typeof parsed === 'object') {
+    const obj = parsed as Record<string, unknown>;
+    const keys = [...preferredKeys, 'items', 'data', 'results', 'questions', 'list'];
+    for (const key of keys) {
+      if (Array.isArray(obj[key])) return obj[key] as unknown[];
+    }
+    for (const val of Object.values(obj)) {
+      if (Array.isArray(val)) return val;
+    }
+  }
+  return [];
+}
+
+function buildOfflineExplanationFallback(params: {
+  questionEn: string;
+  optionsEn: string[];
+  correctIndex: number;
+  selectedIndex: number;
+  subject?: string;
+  topic?: string;
+}): string {
+  const letters = ['A', 'B', 'C', 'D'];
+  const correctLetter = letters[params.correctIndex] ?? 'A';
+  const correctText = params.optionsEn[params.correctIndex] ?? '';
+  const pickedValid = params.selectedIndex >= 0 && params.selectedIndex <= 3 && params.selectedIndex !== params.correctIndex;
+  const pickedPartEn = pickedValid
+    ? `Option ${letters[params.selectedIndex]} (${params.optionsEn[params.selectedIndex]}) is a distractor — verify key values/conditions before marking to avoid negative marking.`
+    : 'Review the core rule and time-saving elimination check before attempting under timed pressure.';
+  const pickedPartHi = pickedValid
+    ? `विकल्प ${letters[params.selectedIndex]} (${params.optionsEn[params.selectedIndex]}) भ्रामक विकल्प है — नेगेटिव मार्किंग से बचने के लिए मुख्य शर्तें दोबारा जाँचें।`
+    : 'नेगेटिव मार्किंग से बचने के लिए मुख्य नियम और विकल्प-उन्मूलन (Option Elimination) का अभ्यास करें।';
+
+  return [
+    `1. Concept & Exam Shortcut (English · ${params.subject || 'SSC CGL'} — ${params.topic || 'Core'})`,
+    `Correct Answer: Option ${correctLetter}) ${correctText}.`,
+    pickedPartEn,
+    'Revision Tip: Mark this pattern and re-verify using unit/approximation checks in <35 seconds.',
+    '',
+    '2. अवधारणा और शॉर्टकट (Hindi)',
+    `सही उत्तर: विकल्प ${correctLetter}) ${correctText}।`,
+    pickedPartHi,
+  ].join('\n');
+}
+
+export async function aiExplainQuestion(params: {
+  questionEn: string;
+  optionsEn: string[];
+  correctIndex: number;
+  selectedIndex: number;
+  subject?: string;
+  topic?: string;
+}): Promise<{ explanation: string }> {
+  const cacheKey = hashCacheKey(
+    `explain|${params.subject || ''}|${params.topic || ''}|${params.questionEn}|${params.correctIndex}|${params.selectedIndex}`
+  );
+  const cached = getCachedAiValue<string>(cacheKey);
+  if (cached) {
+    return { explanation: cached };
+  }
+
+  return runDeduplicated(cacheKey, async () => {
+    const letters = ['A', 'B', 'C', 'D'];
+    const prompt = [
+      `You are an elite SSC CGL mentor. Provide a crisp, high-yield bilingual explanation for this ${params.subject || 'SSC CGL'} (${params.topic || 'General'}) question.`,
+      `Question: ${params.questionEn}`,
+      `Options: ${params.optionsEn.map((o, i) => `${letters[i]}) ${o}`).join(' | ')}`,
+      `Correct Option: ${letters[params.correctIndex] ?? 'A'} (${params.optionsEn[params.correctIndex] ?? ''})`,
+      params.selectedIndex >= 0 && params.selectedIndex <= 3
+        ? `Student Selected: ${letters[params.selectedIndex]} (${params.optionsEn[params.selectedIndex]}) — explain briefly why that trap option is wrong.`
+        : 'Student skipped this question.',
+      'Format clearly with:',
+      '1. Concept & Exam Shortcut (English)',
+      '2. अवधारणा और शॉर्टकट (Hindi)',
+      'Keep it concise, accurate, and directly useful for SSC CGL revision.',
+    ].join('\n');
+
+    try {
+      const explanation = await callGroqChat({
+        messages: [{ role: 'user', content: prompt }],
+      });
+      setCachedAiValue(cacheKey, explanation, AI_EXPLAIN_TTL_MS);
+      return { explanation };
+    } catch {
+      const fallback = buildOfflineExplanationFallback(params);
+      return { explanation: fallback };
+    }
+  });
+}
+
+export interface FormulaCardOutput {
+  subject: SubjectKey;
+  topic: string;
+  title: string;
+  content: string;
+  examTip: string;
+  example: string;
+}
+
+function buildOfflineFormulaFallback(params: {
+  query: string;
+  subject: string;
+  lang: 'en' | 'hi';
+}): FormulaCardOutput[] {
+  const q = params.query.trim();
+  const lower = q.toLowerCase();
+  const guessedSubject: SubjectKey =
+    params.subject !== 'all'
+      ? (params.subject as SubjectKey)
+      : /vocab|grammar|tense|idiom|voice|narration|error/.test(lower)
+        ? 'english'
+        : /syllogism|series|coding|mirror|dice|blood|analogy/.test(lower)
+          ? 'reasoning'
+          : /article|polity|history|science|vitamin|river|constitution|gk|ga/.test(lower)
+            ? 'ga'
+            : 'quant';
+
+  if (params.lang === 'hi') {
+    return [
+      {
+        subject: guessedSubject,
+        topic: q || 'SSC CGL Quick Sheet',
+        title: `${q || 'त्वरित सूत्र'} — मुख्य परीक्षा नियम`,
+        content:
+          guessedSubject === 'quant'
+            ? 'प्रतिशत वृद्धि/कमी: नेट परिवर्तन = a + b + (ab/100)% | लाभ% = (लाभ / क्रय मूल्य) × 100 | समय = दूरी / सापेक्ष चाल'
+            : guessedSubject === 'english'
+              ? 'Subject-Verb Agreement: Each/Every/Neither + एकवचन क्रिया; No sooner...than; Hardly/Scarcely...when'
+              : 'मुख्य तथ्य: मूल अवधारणा, अपवाद और पिछले वर्षों के SSC CGL पैटर्न को पहले दोहराएँ।',
+        examTip: 'इकाई अंक (Unit Digit), 100 मानकर हल करने की विधि या विकल्प-उन्मूलन से 20 सेकंड बचाएँ।',
+        example: `उदाहरण: यदि किसी मान में +20% और फिर -20% परिवर्तन हो, तो नेट परिवर्तन = 20 - 20 - (400/100) = -4% होगा।`,
+      },
+    ];
+  }
+
+  return [
+    {
+      subject: guessedSubject,
+      topic: q || 'SSC CGL Quick Sheet',
+      title: `${q || 'High-Yield Rule'} — Rapid Exam Formula Sheet`,
+      content:
+        guessedSubject === 'quant'
+          ? 'Successive % Change = a + b + (ab/100) | Ratio Link: scale common variable via LCM | Trig Identity: sin²θ + cos²θ = 1, sec²θ − tan²θ = 1'
+          : guessedSubject === 'english'
+            ? 'Subject-Verb Core: Each/Every/Either/Neither takes Singular Verb; Lest takes Should; Hardly/Scarcely pairs with When.'
+            : guessedSubject === 'reasoning'
+              ? 'Coding/Series Check: Difference -> Double Difference -> Squares/Cubes (±n) -> Opposite letter sum (27).'
+              : 'GS Anchor: Focus on Constitutional Articles (14–32, 352–360), Five-Year Plans, SI Units, Vitamins & Amendments.',
+      examTip: 'Use unit-digit verification, symmetry, or 100-base substitution before full calculation.',
+      example: 'Quick Check: +20% then −20% yields 20 − 20 − (20×20)/100 = −4% net loss.',
+    },
+  ];
+}
+
+export async function aiFormulaLookup(params: {
+  query: string;
+  subject: string;
+  lang: 'en' | 'hi';
+}): Promise<{ cards: FormulaCardOutput[]; cached: boolean }> {
+  const cacheKey = hashCacheKey(`formula|${params.lang}|${params.subject}|${params.query.trim().toLowerCase()}`);
+  const cachedCards = getCachedAiValue<FormulaCardOutput[]>(cacheKey);
+  if (cachedCards && cachedCards.length > 0) {
+    return { cards: cachedCards, cached: true };
+  }
+
+  return runDeduplicated(cacheKey, async () => {
+    const langInstruction =
+      params.lang === 'hi'
+        ? 'MANDATORY LANGUAGE: Output title, content, examTip, and example STRICTLY in Hindi (Devanagari script / हिंदी), NOT pure English. Keep only mathematical symbols/variables (P, R, T, x, %, ₹) and brief exam terms if needed.'
+        : 'Write crisp, concise exam-oriented English with standard math symbols.';
+
+    const prompt = [
+      `SSC CGL Tier-I/II Formula Pocket Sheet lookup for: "${params.query}".`,
+      params.subject !== 'all'
+        ? `Subject: ${params.subject}.`
+        : 'Pick best subject: quant | reasoning | english | ga.',
+      langInstruction,
+      'Return 2 to 3 compact, high-yield cards: exact formula/rule in content, fast exam trick in examTip, and 1 short solved example.',
+      'Respond with a JSON object of the exact shape {"cards": [{"subject": "...", "topic": "...", "title": "...", "content": "...", "examTip": "...", "example": "..."}]}.',
+    ].join('\n');
+
+    try {
+      const rawText = await callGroqChat({
+        messages: [{ role: 'user', content: prompt }],
+        jsonMode: true,
+      });
+
+      const parsed = coerceJsonArray(rawText, ['cards']) as Array<Record<string, unknown>>;
+      const validSubjects = new Set(['quant', 'reasoning', 'english', 'ga']);
+      const cards: FormulaCardOutput[] = parsed
+        .filter((c) => c && typeof c.title === 'string' && typeof c.content === 'string')
+        .slice(0, 4)
+        .map((c) => ({
+          subject: (validSubjects.has(String(c.subject).toLowerCase())
+            ? String(c.subject).toLowerCase()
+            : params.subject !== 'all'
+              ? params.subject
+              : 'quant') as SubjectKey,
+          topic: String(c.topic || params.query).trim().slice(0, 60),
+          title: String(c.title).trim().slice(0, 120),
+          content: String(c.content).trim().slice(0, 800),
+          examTip: String(c.examTip || '').trim().slice(0, 400),
+          example: String(c.example || '').trim().slice(0, 320),
+        }));
+
+      if (cards.length > 0) {
+        setCachedAiValue(cacheKey, cards, AI_FORMULA_TTL_MS);
+        return { cards, cached: false };
+      }
+    } catch {
+      // Fall back cleanly below
+    }
+
+    const fallbackCards = buildOfflineFormulaFallback(params);
+    return { cards: fallbackCards, cached: true };
+  });
+}
+
+export interface TranslationBatchItem {
+  index: number;
+  questionHi: string;
+  optionsHi: string[];
+  explanationHi: string;
+}
+
+export async function aiTranslateBatch(params: {
+  questions: Array<{
+    subject: string;
+    questionEn: string;
+    optionsEn: string[];
+    explanationEn?: string;
+  }>;
+}): Promise<{ translations: TranslationBatchItem[] }> {
+  const slice = params.questions.slice(0, 15).map((q, index) => ({
+    index,
+    subject: q.subject || 'quant',
+    questionEn: q.questionEn,
+    optionsEn: q.optionsEn,
+    explanationEn: q.explanationEn || '',
+  }));
+
+  const cachedHits: TranslationBatchItem[] = [];
+  const missingSlice: typeof slice = [];
+
+  for (const item of slice) {
+    const itemKey = hashCacheKey(`tr|${item.subject}|${item.questionEn}`);
+    const hit = getCachedAiValue<Omit<TranslationBatchItem, 'index'>>(itemKey);
+    if (hit) {
+      cachedHits.push({ index: item.index, ...hit });
+    } else {
+      missingSlice.push(item);
+    }
+  }
+
+  if (missingSlice.length === 0) {
+    return { translations: cachedHits };
+  }
+
+  if (!canAttemptAiCall()) {
+    return { translations: cachedHits };
+  }
+
+  const batchKey = hashCacheKey(`tr_batch|${missingSlice.map((s) => s.questionEn).join('||')}`);
+  let fetched: TranslationBatchItem[] = [];
+  try {
+    fetched = await runDeduplicated(batchKey, async () => {
+      const response = await callGroqChat({
+        messages: [
+          {
+            role: 'user',
+            content:
+              'Translate each SSC CGL question into natural exam-grade Hindi (Devanagari). Keep numbers, math formulas, symbols, and proper nouns intact. If subject is "english", translate the instruction and explanation into Hindi while keeping the target English phrase readable. Return exactly 4 items in optionsHi matching optionsEn order. Respond with a JSON object of the exact shape {"translations": [{"index": 0, "questionHi": "...", "optionsHi": ["...", "...", "...", "..."], "explanationHi": "..."}]}.\n\nInput:\n' +
+              JSON.stringify(missingSlice),
+          },
+        ],
+        jsonMode: true,
+      });
+
+      const parsed = coerceJsonArray(response, ['translations']) as Array<Record<string, unknown>>;
+      const sourceByIdx = new Map(missingSlice.map((m) => [m.index, m]));
+      const items: TranslationBatchItem[] = [];
+
+      for (const rawItem of parsed) {
+        if (!rawItem || typeof rawItem.index !== 'number') continue;
+        const idx = Number(rawItem.index);
+        const src = sourceByIdx.get(idx);
+        if (!src) continue;
+        const rawOpts = (Array.isArray(rawItem.optionsHi) ? rawItem.optionsHi : []) as unknown[];
+        const normalized: Omit<TranslationBatchItem, 'index'> = {
+          questionHi:
+            typeof rawItem.questionHi === 'string' && rawItem.questionHi.trim()
+              ? rawItem.questionHi.trim()
+              : src.questionEn,
+          optionsHi: [0, 1, 2, 3].map((i) => {
+            const c = typeof rawOpts[i] === 'string' ? (rawOpts[i] as string).trim() : '';
+            return c || src.optionsEn[i] || '';
+          }),
+          explanationHi:
+            typeof rawItem.explanationHi === 'string'
+              ? rawItem.explanationHi.trim()
+              : src.explanationEn || '',
+        };
+        setCachedAiValue(hashCacheKey(`tr|${src.subject}|${src.questionEn}`), normalized, AI_TRANSLATION_TTL_MS);
+        items.push({ index: idx, ...normalized });
+      }
+      return items;
+    });
+  } catch {
+    // Graceful fallback: return cached translations without crashing live exam UI
+    fetched = [];
+  }
+
+  const combined = [...cachedHits, ...fetched].sort((a, b) => a.index - b.index);
+  return { translations: combined };
+}
+
+function buildOfflineMentorFallback(params: {
+  message: string;
+  studentName: string;
+  targetPost: string;
+}): string {
+  const lower = params.message.toLowerCase();
+  const target = params.targetPost || 'SSC CGL Officer';
+  if (/xp|rule|80%|pending|leaderboard|rank/.test(lower)) {
+    return `Platform Rules (${target}): Complete >80% of questions in a live mock to qualify for XP and Leaderboard rank. Tests submitted under 80% save into your Pending Folder (0 XP) so you can resume or retry without losing progress. Wrong and skipped items auto-sync into Smart Revision Vault 2.0.`;
+  }
+  if (/quant|math|trig|algebra|geom|percent/.test(lower)) {
+    return `Quant Strategy (${target}): Aim for <45s per Quant question. Lock core identities (sin²θ+cos²θ=1, a³+b³=(a+b)(a²−ab+b²), Net %=a+b+ab/100) and clear your Quant micro-topic clusters in Revision Vault 2.0 before your next Tier-I/II mock.`;
+  }
+  if (/vocab|english|grammar|idiom|cloze/.test(lower)) {
+    return `English Strategy: Target 88%+ accuracy in <12 mins total. Review one-word substitutions, fixed prepositions, and error-spotting pairs daily in the Formula & Grammar Pocket Sheet.`;
+  }
+  return `Offline Mentor Active (${params.studentName} · Target: ${target}): Live AI tutoring activates automatically once configured by your Admin. Meanwhile, use Smart Revision Vault 2.0 micro-topic drills and Formula Pocket Sheet for instant zero-latency prep!`;
+}
+
+export interface MentorGroundingContext {
+  weakSubjects?: string[];
+  pendingRevisionCount?: number;
+  recentAccuracy?: number;
+}
+
+export async function aiChatMentor(params: {
+  message: string;
+  history: Array<{ role: string; text: string }>;
+  studentName: string;
+  targetPost: string;
+  context?: MentorGroundingContext;
+}): Promise<{ reply: string }> {
+  const cleanHistory: GroqChatMessage[] = params.history
+    .slice(-12)
+    .map((m): GroqChatMessage => ({
+      role: m.role === 'model' || m.role === 'assistant' ? 'assistant' : 'user',
+      content: String(m.text || '').trim().slice(0, 1500),
+    }))
+    .filter((m) => m.content.length > 0);
+
+  if (cleanHistory.length === 0) {
+    cleanHistory.push({ role: 'user', content: params.message });
+  }
+
+  const pattern = getExamPatternConfig('2026');
+  const ctxLines: string[] = [
+    `Official Pattern Reference (${pattern.examYear}): Tier-I ${pattern.tier1.totalQuestions} Qs (${pattern.tier1.maxMarks} marks, +${pattern.tier1.positiveMarks}/-${pattern.tier1.negativeMarks}, qualifying); Tier-II Paper-I ${pattern.tier2.paper1MeritQuestions} merit Qs (+${pattern.tier2.positiveMarksPaper1}/-${pattern.tier2.negativeMarksPaper1}) + ${pattern.tier2.paper1ComputerQuestions} Computer Qualifying Qs + DEST (${pattern.tier2.destKeyDepressions} key depressions / ${pattern.tier2.destDurationMinutes}m).`,
+  ];
+  if (params.context?.weakSubjects?.length) {
+    ctxLines.push(`Student's current weak areas: ${params.context.weakSubjects.join(', ')}.`);
+  }
+  if (typeof params.context?.recentAccuracy === 'number') {
+    ctxLines.push(`Recent average mock accuracy: ${Math.round(params.context.recentAccuracy)}%.`);
+  }
+  if (typeof params.context?.pendingRevisionCount === 'number') {
+    ctxLines.push(`Pending Revision Vault mistakes to clear: ${params.context.pendingRevisionCount}.`);
+  }
+
+  const systemInstruction = [
+    `You are the Path to CGL Cohort AI Study Mentor & Platform Guide helping ${params.studentName.slice(0, 60)} (Target Post: ${params.targetPost.slice(0, 60)}).`,
+    ...ctxLines,
+    buildSscSyllabusPromptContext({ subject: 'all', tier: 'both' }),
+    'Answer concisely, encouragingly, and accurately about SSC CGL Tier-I & Tier-II syllabus, Quant shortcuts, Reasoning, English, GS/GA, and platform workflows (Study & Syllabus, Revision Vault, DEST Simulator, Cohort Mocks).',
+    'STRICT HONESTY GUARDRAIL: If an obscure historical date, exact statutory figure, or latest current-affairs statistic is uncertain, clearly state that you cannot verify it from memory instead of guessing. Never claim guaranteed selection or rank.',
+    'Keep responses practical and under 180 words unless solving a step-by-step problem.',
+  ].join('\n');
+
+  try {
+    const reply = await callGroqChat({
+      messages: [{ role: 'system', content: systemInstruction }, ...cleanHistory],
+      temperature: 0.55,
+      maxTokens: 2048,
+    });
+    if (reply) return { reply };
+  } catch {
+    // Graceful fallback below
+  }
+  const weakHint =
+    params.context?.weakSubjects && params.context.weakSubjects.length > 0
+      ? ` Focus priority: ${params.context.weakSubjects.join(', ')}.`
+      : '';
+  const vaultHint =
+    params.context?.pendingRevisionCount && params.context.pendingRevisionCount > 0
+      ? ` You have ${params.context.pendingRevisionCount} mistake(s) due in Revision Vault.`
+      : '';
+  return { reply: `${buildOfflineMentorFallback(params)}${weakHint}${vaultHint}` };
+}
+
+export async function aiGenerateQuestions(params: {
+  subject: SubjectKey;
+  topic: string;
+  difficulty?: 'easy' | 'medium' | 'hard';
+  count: number;
+  timeoutMs?: number;
+}): Promise<{ questions: QuestionInput[] }> {
+  const safeCount = Math.min(25, Math.max(1, Number(params.count) || 5));
+  const safeDiff = params.difficulty ?? 'medium';
+  const cleanTopic = String(params.topic || 'General').trim().slice(0, 80);
+
+  // Protect factual accuracy: NEVER invoke Groq AI for General Awareness / GK / History / Polity / Geography / Science
+  if (isGeneralAwarenessSubjectOrTopic(params.subject, cleanTopic)) {
+    return {
+      questions: fetchStaticGKQuestions(cleanTopic || 'General Awareness', safeCount, {
+        difficulty: safeDiff,
+      }),
+    };
+  }
+
+  const syllabusCtx = buildSscSyllabusPromptContext({
+    subject: params.subject,
+    topic: cleanTopic,
+    tier: 'both',
+  });
+
+  const prompt = [
+    syllabusCtx,
+    '',
+    `Generate ${safeCount} authentic, exam-grade SSC CGL Tier-I/II multiple-choice questions strictly from:`,
+    `- Subject: ${params.subject}`,
+    `- Syllabus Chapter / Topic: ${cleanTopic}`,
+    `- Difficulty: ${safeDiff}`,
+    'Requirements:',
+    '1. Double-check every calculation, grammar rule, reasoning pattern, or factual detail before setting correctIndex (0 to 3).',
+    '2. Provide thorough explanationEn and explanationHi, plus shortTrick where helpful.',
+    '3. Exactly 4 distinct options per question.',
+    'Respond with a JSON object of the exact shape {"questions": [{"topic": "...", "difficulty": "...", "questionEn": "...", "questionHi": "...", "optionsEn": ["a","b","c","d"], "optionsHi": ["a","b","c","d"], "correctIndex": 0, "explanationEn": "...", "explanationHi": "...", "shortTrick": "..."}]}.',
+  ].join('\n');
+
+  const response = await callGroqChat({
+    messages: [{ role: 'user', content: prompt }],
+    jsonMode: true,
+    maxTokens: 8192,
+  });
+
+  const raw = coerceJsonArray(response, ['questions']) as Array<Record<string, unknown>>;
+  const candidates: QuestionInput[] = raw.flatMap((item) => {
+    if (!item || !item.questionEn || !Array.isArray(item.optionsEn) || item.optionsEn.length !== 4) {
+      return [];
+    }
+    const cleanOptions = item.optionsEn.map((o: unknown) => String(o ?? '').trim().slice(0, 500));
+    if (cleanOptions.some((o) => !o) || new Set(cleanOptions.map((o) => o.toLowerCase())).size !== 4) {
+      return [];
+    }
+    // Strictly reject invalid or missing correctIndex — NEVER silently default to Option A (0)
+    const idx = typeof item.correctIndex === 'number' ? item.correctIndex : Number(item.correctIndex);
+    if (!Number.isInteger(idx) || idx < 0 || idx > 3) {
+      return [];
+    }
+    const correctIndex = idx as 0 | 1 | 2 | 3;
+    const optionsHi =
+      Array.isArray(item.optionsHi) && item.optionsHi.length === 4
+        ? (item.optionsHi.map((o: unknown) => String(o).slice(0, 500)) as [
+            string,
+            string,
+            string,
+            string,
+          ])
+        : undefined;
+    return [
+      {
+        subject: params.subject,
+        topic: cleanTopic || String(item.topic || 'General').slice(0, 80),
+        difficulty: safeDiff,
+        yearTag: 'AI Practice (Unverified)',
+        source: 'AI Practice Generator',
+        verificationStatus: 'ai_generated_unverified',
+        schemaVersion: 2,
+        questionEn: String(item.questionEn).slice(0, 2000),
+        ...(item.questionHi ? { questionHi: String(item.questionHi).slice(0, 2000) } : {}),
+        optionsEn: cleanOptions as [string, string, string, string],
+        ...(optionsHi ? { optionsHi } : {}),
+        correctIndex,
+        ...(item.explanationEn
+          ? { explanationEn: String(item.explanationEn).slice(0, 3000) }
+          : {}),
+        ...(item.explanationHi
+          ? { explanationHi: String(item.explanationHi).slice(0, 3000) }
+          : {}),
+        ...(item.shortTrick ? { shortTrick: String(item.shortTrick).slice(0, 1500) } : {}),
+      },
+    ];
+  });
+
+  const { accepted: questions } = validateQuestionBatch(candidates);
+  return { questions };
+}
+
+export async function aiGenerateDailyPack(params: {
+  dateKey: string;
+  avoidTopics?: string[];
+  perSubject?: number;
+  timeoutMs?: number;
+  env?: AiClientEnvLike;
+}): Promise<{ questions: QuestionInput[] }> {
+  const safePerSub = Math.min(5, Math.max(1, Number(params.perSubject) || 3));
+  // Route GA strictly to the verified static GK bank; Groq generates only Quant, Reasoning, and English
+  const totalAiNeeded = safePerSub * 3;
+  const avoidStr = Array.isArray(params.avoidTopics)
+    ? params.avoidTopics.slice(0, 12).map(String).join(', ')
+    : '';
+
+  const staticGaQuestions = fetchStaticGKQuestions('General Awareness', safePerSub);
+  const dailySyllabusCtx = buildSscSyllabusPromptContext({ subject: 'all', tier: 'both' });
+
+  const prompt = [
+    dailySyllabusCtx,
+    '',
+    `Generate exactly ${totalAiNeeded} brand-new, authentic SSC CGL Tier-I & Tier-II multiple-choice questions for today's Daily Live Mock (${params.dateKey || 'Today'}).`,
+    `Distribution: exactly ${safePerSub} questions for EACH of these 3 subjects ONLY: "quant", "reasoning", "english". Do NOT generate General Awareness ("ga") questions.`,
+    avoidStr ? `Prefer fresh sub-topics and avoid repeating: ${avoidStr}.` : '',
+    'Provide natural English AND Hindi (Devanagari) for question, 4 options, and explanation.',
+    'Respond with a JSON object of the exact shape {"questions": [{"subject": "quant" | "reasoning" | "english", "topic": "...", "difficulty": "easy" | "medium" | "hard", "questionEn": "...", "questionHi": "...", "optionsEn": ["a","b","c","d"], "optionsHi": ["a","b","c","d"], "correctIndex": 0, "explanationEn": "...", "explanationHi": "..."}]}.',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const response = await callGroqChat({
+    messages: [{ role: 'user', content: prompt }],
+    jsonMode: true,
+    maxTokens: 8192,
+    env: params.env,
+  });
+
+  const raw = coerceJsonArray(response, ['questions']) as Array<Record<string, unknown>>;
+  const aiCandidates: QuestionInput[] = raw.flatMap((item) => {
+    if (!item || !item.questionEn || !Array.isArray(item.optionsEn) || item.optionsEn.length !== 4) {
+      return [];
+    }
+    const subRaw = String(item.subject || '').toLowerCase();
+    // Filter out any accidental AI-hallucinated GA item; GA comes exclusively from staticGkBank
+    if (!['quant', 'reasoning', 'english'].includes(subRaw)) {
+      return [];
+    }
+    const cleanOptions = item.optionsEn.map((o: unknown) => String(o ?? '').trim().slice(0, 500));
+    if (cleanOptions.some((o) => !o) || new Set(cleanOptions.map((o) => o.toLowerCase())).size !== 4) {
+      return [];
+    }
+    const idx = typeof item.correctIndex === 'number' ? item.correctIndex : Number(item.correctIndex);
+    if (!Number.isInteger(idx) || idx < 0 || idx > 3) {
+      return [];
+    }
+    const correctIndex = idx as 0 | 1 | 2 | 3;
+    const subject = subRaw as SubjectKey;
+    const diffRaw = String(item.difficulty || 'medium').toLowerCase();
+    const difficulty = ['easy', 'medium', 'hard'].includes(diffRaw)
+      ? (diffRaw as 'easy' | 'medium' | 'hard')
+      : 'medium';
+    const optionsHi =
+      Array.isArray(item.optionsHi) && item.optionsHi.length === 4
+        ? (item.optionsHi.map((o: unknown) => String(o).slice(0, 500)) as [
+            string,
+            string,
+            string,
+            string,
+          ])
+        : undefined;
+    return [
+      {
+        subject,
+        topic: String(item.topic || 'Mixed Daily').slice(0, 80),
+        difficulty,
+        yearTag: `Daily ${String(params.dateKey || 'Mock').slice(0, 12)}`.slice(0, 40),
+        source: 'Auto Daily Engine',
+        verificationStatus: 'ai_generated_unverified',
+        schemaVersion: 2,
+        questionEn: String(item.questionEn).slice(0, 2000),
+        ...(item.questionHi ? { questionHi: String(item.questionHi).slice(0, 2000) } : {}),
+        optionsEn: cleanOptions as [string, string, string, string],
+        ...(optionsHi ? { optionsHi } : {}),
+        correctIndex,
+        ...(item.explanationEn
+          ? { explanationEn: String(item.explanationEn).slice(0, 3000) }
+          : {}),
+        ...(item.explanationHi
+          ? { explanationHi: String(item.explanationHi).slice(0, 3000) }
+          : {}),
+      },
+    ];
+  });
+
+  const { accepted: aiQuestions } = validateQuestionBatch(aiCandidates);
+  return { questions: [...aiQuestions, ...staticGaQuestions] };
+}
+
+export async function aiIngestPdfChunk(params: {
+  shiftExamName: string;
+  subjectMode: 'auto' | StrictIngestSubjectName;
+  chunk: PdfPageChunk;
+  timeoutMs?: number;
+}): Promise<{
+  items: IngestedQuestionDraft[];
+  skippedCount: number;
+  errors: Array<{ row: number; message: string }>;
+}> {
+  const textPages = params.chunk.pages.filter((page) => Boolean(page.text && page.text.trim()));
+  if (textPages.length === 0) {
+    return {
+      items: [],
+      skippedCount: 0,
+      errors: [
+        {
+          row: 0,
+          message: `${params.chunk.pageRangeLabel}: Scanned image-only pages contain no selectable text for AI extraction. Upload a text-searchable PDF or import via Strict JSON.`,
+        },
+      ],
+    };
+  }
+
+  const prompt = buildPdfExtractionPrompt({
+    shiftExamName: params.shiftExamName,
+    subjectMode: params.subjectMode,
+    pageRangeLabel: params.chunk.pageRangeLabel,
+  });
+
+  const contentParts = [prompt];
+  for (const page of textPages) {
+    contentParts.push(
+      `--- PAGE ${page.pageNumber} TEXT ---\n${page.text.trim().slice(0, 16000)}`
+    );
+  }
+  contentParts.push(
+    'Respond with a single JSON object of the exact shape {"questions": [ ... ]} containing every extracted question.'
+  );
+
+  const response = await callGroqChat({
+    messages: [{ role: 'user', content: contentParts.join('\n\n') }],
+    jsonMode: true,
+    maxTokens: 8192,
+  });
+
+  const extracted = coerceJsonArray(response, ['questions']);
+  const payload = extracted.length > 0 ? JSON.stringify(extracted) : response;
+
+  return parseAiPdfQuestionsJson(payload, {
+    shiftExamName: params.shiftExamName,
+    subjectMode: params.subjectMode,
+    pageRangeLabel: params.chunk.pageRangeLabel,
+    chunkIndex: params.chunk.chunkIndex,
+  });
+}
+
+export async function aiExtractQuestionsFromRawPdfText(params: {
+  rawTextChunk: string;
+  timeoutMs?: number;
+}): Promise<{ rows: ExtractedPdfQuestionRow[]; skippedCount: number }> {
+  const prompt = buildRawTextMcqExtractionPrompt(params.rawTextChunk);
+
+  const response = await callGroqChat({
+    messages: [
+      {
+        role: 'user',
+        content:
+          prompt +
+          '\nRespond with a single JSON object of the exact shape {"questions": [ ... ]} containing every extracted multiple-choice question.',
+      },
+    ],
+    jsonMode: true,
+    maxTokens: 8192,
+  });
+
+  const extracted = coerceJsonArray(response, ['questions']);
+  return parseExtractedMcqJson(extracted.length > 0 ? JSON.stringify(extracted) : response);
+}
+
+export interface SscUpdateFeedItem {
+  id: string;
+  title: string;
+  summary: string;
+  category: 'Exam Notice' | 'Calendar' | 'Pattern / Syllabus' | 'Preparation';
+  url?: string;
+}
+
+const SSC_UPDATES_STORAGE_KEY = 'getcgl_ssc_updates_cache_v1';
+const SSC_UPDATES_TTL_MS = 6 * 60 * 60 * 1000;
+
+export async function aiFetchSscUpdates(forceRefresh = false): Promise<{
+  updates: SscUpdateFeedItem[];
+  source: 'live_grounded' | 'offline';
+}> {
+  const now = Date.now();
+  if (!forceRefresh && typeof localStorage !== 'undefined') {
+    try {
+      const raw = localStorage.getItem(SSC_UPDATES_STORAGE_KEY);
+      if (raw) {
+        const cached = JSON.parse(raw) as {
+          fetchedAtMs?: number;
+          updates?: SscUpdateFeedItem[];
+        };
+        if (
+          Array.isArray(cached.updates) &&
+          cached.updates.length > 0 &&
+          typeof cached.fetchedAtMs === 'number' &&
+          now - cached.fetchedAtMs < SSC_UPDATES_TTL_MS
+        ) {
+          return { updates: cached.updates, source: 'live_grounded' };
+        }
+      }
+    } catch {
+      // Ignore malformed cache
+    }
+  }
+
+  if (!canAttemptAiCall()) {
+    return { updates: [], source: 'offline' };
+  }
+
+  try {
+    const prompt = [
+      'List the most recent genuine SSC CGL notifications, exam calendar updates, Tier-I / Tier-II schedules, admit card / result notices, or pattern/syllabus announcements from the official Staff Selection Commission (ssc.gov.in).',
+      'Return 4 to 6 concise updates.',
+      'Keep each summary under 160 characters and include exact dates or year numbers where known.',
+      'Respond with a JSON object of the exact shape {"updates": [{"title": "...", "summary": "...", "category": "Exam Notice" | "Calendar" | "Pattern / Syllabus" | "Preparation"}]}.',
+    ].join('\n');
+
+    const rawText = await callGroqChat({
+      messages: [{ role: 'user', content: prompt }],
+      jsonMode: true,
+    });
+
+    const parsedItems = coerceJsonArray(rawText, ['updates']) as Array<{
+      title?: string;
+      summary?: string;
+      category?: string;
+    }>;
+
+    const validCats = new Set(['Exam Notice', 'Calendar', 'Pattern / Syllabus', 'Preparation']);
+    const updates: SscUpdateFeedItem[] = parsedItems
+      .filter((it) => it && typeof it.title === 'string' && typeof it.summary === 'string')
+      .slice(0, 6)
+      .map((it, idx) => ({
+        id: `ssc_upd_${idx}_${String(it.title).slice(0, 20).replace(/[^a-zA-Z0-9]/g, '')}`,
+        title: String(it.title).trim().slice(0, 110),
+        summary: String(it.summary).trim().slice(0, 220),
+        category: (validCats.has(String(it.category))
+          ? String(it.category)
+          : 'Exam Notice') as SscUpdateFeedItem['category'],
+      }));
+
+    if (updates.length > 0 && typeof localStorage !== 'undefined') {
+      try {
+        localStorage.setItem(
+          SSC_UPDATES_STORAGE_KEY,
+          JSON.stringify({ fetchedAtMs: now, updates })
+        );
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+
+    return {
+      updates,
+      source: updates.length > 0 ? 'live_grounded' : 'offline',
+    };
+  } catch {
+    return { updates: [], source: 'offline' };
+  }
+}
+
+export function decodeHtmlEntitiesClient(text: string): string {
+  if (!text) return '';
+  if (typeof DOMParser !== 'undefined') {
+    try {
+      const parsed = new DOMParser().parseFromString(text, 'text/html');
+      const decoded = parsed.documentElement.textContent;
+      if (typeof decoded === 'string') return decoded;
+    } catch {
+      // Fall back to deterministic entity map below
+    }
+  }
+  return text
+    .replace(/&#(\d+);/g, (_m, dec) => String.fromCodePoint(Number(dec)))
+    .replace(/&#x([0-9a-f]+);/gi, (_m, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;|&#039;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&');
+}
+
+function shuffleOptionsWithCorrect(
+  correct: string,
+  wrong: string[]
+): { options: [string, string, string, string]; correctIndex: 0 | 1 | 2 | 3 } {
+  const tagged = [
+    { text: correct, isCorrect: true },
+    ...wrong.slice(0, 3).map((w) => ({ text: w, isCorrect: false })),
+  ];
+  while (tagged.length < 4) {
+    tagged.push({ text: 'None of the above', isCorrect: false });
+  }
+  for (let i = tagged.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+  }
+  const idx = tagged.findIndex((t) => t.isCorrect);
+  return {
+    options: tagged.map((t) => t.text) as [string, string, string, string],
+    correctIndex: (idx >= 0 && idx <= 3 ? idx : 0) as 0 | 1 | 2 | 3,
+  };
+}
+
+export async function fetchExternalQuestionsClient(params: {
+  provider: 'opentdb' | 'custom_url';
+  amount: number;
+  subject: SubjectKey;
+  category?: string;
+  customUrl?: string;
+  customApiKey?: string;
+  customHeaderName?: string;
+}): Promise<{ questions: QuestionInput[]; fetchedFrom: string }> {
+  if (params.provider === 'custom_url') {
+    const rawUrl = (params.customUrl || '').trim();
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(rawUrl);
+    } catch {
+      throw new Error('Please enter a valid public https:// External Question API URL.');
+    }
+    if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
+      throw new Error('External Question API URL must use http:// or https://.');
+    }
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (params.customApiKey && params.customApiKey.trim()) {
+      const hName = (params.customHeaderName || 'Authorization').trim() || 'Authorization';
+      const val = params.customApiKey.trim();
+      headers[hName] =
+        hName.toLowerCase() === 'authorization' && !val.startsWith('Bearer ')
+          ? `Bearer ${val}`
+          : val;
+    }
+    const resp = await fetch(parsedUrl.toString(), { headers });
+    if (!resp.ok) {
+      throw new Error(`External API returned HTTP ${resp.status}`);
+    }
+    const payload = await resp.json();
+    const rawArray: unknown[] = Array.isArray(payload)
+      ? payload
+      : Array.isArray(payload?.results)
+        ? payload.results
+        : Array.isArray(payload?.questions)
+          ? payload.questions
+          : Array.isArray(payload?.data)
+            ? payload.data
+            : [];
+
+    const normalized: QuestionInput[] = rawArray.slice(0, 50).flatMap((row) => {
+      if (!row || typeof row !== 'object') return [];
+      const r = row as Record<string, unknown>;
+      const qText = decodeHtmlEntitiesClient(
+        String(r.questionEn ?? r.question ?? r.prompt ?? '')
+      ).trim();
+      if (!qText) return [];
+
+      let opts: string[] = [];
+      let correctIdx = 0;
+
+      if (Array.isArray(r.optionsEn) && r.optionsEn.length === 4) {
+        opts = r.optionsEn.map((o) => decodeHtmlEntitiesClient(String(o)));
+        correctIdx = Number(r.correctIndex ?? 0);
+      } else if (Array.isArray(r.options) && r.options.length === 4) {
+        opts = r.options.map((o) => decodeHtmlEntitiesClient(String(o)));
+        correctIdx = Number(r.correctIndex ?? r.answerIndex ?? 0);
+      } else if (
+        r.correct_answer &&
+        Array.isArray(r.incorrect_answers) &&
+        r.incorrect_answers.length >= 3
+      ) {
+        const correct = decodeHtmlEntitiesClient(String(r.correct_answer));
+        const wrong = (r.incorrect_answers as unknown[])
+          .slice(0, 3)
+          .map((w) => decodeHtmlEntitiesClient(String(w)));
+        const shuffled = shuffleOptionsWithCorrect(correct, wrong);
+        opts = shuffled.options;
+        correctIdx = shuffled.correctIndex;
+      } else {
+        return [];
+      }
+
+      if (!Number.isInteger(correctIdx) || correctIdx < 0 || correctIdx > 3) {
+        return [];
+      }
+      const subj = ['quant', 'reasoning', 'english', 'ga'].includes(String(r.subject ?? params.subject))
+        ? (String(r.subject ?? params.subject) as SubjectKey)
+        : params.subject;
+
+      return [
+        {
+          subject: subj,
+          topic: String(r.topic ?? r.category ?? 'External Feed').slice(0, 80),
+          difficulty: ['easy', 'medium', 'hard'].includes(String(r.difficulty))
+            ? (String(r.difficulty) as 'easy' | 'medium' | 'hard')
+            : 'medium',
+          source: parsedUrl.hostname.slice(0, 64),
+          verificationStatus: 'pending_review',
+          schemaVersion: 2,
+          questionEn: qText.slice(0, 2000),
+          optionsEn: opts.map((o) => o.slice(0, 500)) as [string, string, string, string],
+          correctIndex: correctIdx as 0 | 1 | 2 | 3,
+          ...(r.questionHi ? { questionHi: String(r.questionHi).slice(0, 2000) } : {}),
+          ...(r.explanationEn
+            ? { explanationEn: String(r.explanationEn).slice(0, 3000) }
+            : {}),
+        },
+      ];
+    });
+
+    const { accepted } = validateQuestionBatch(normalized);
+    return { questions: accepted, fetchedFrom: parsedUrl.hostname };
+  }
+
+  // Open Trivia DB direct CORS fetch
+  const count = Math.min(25, Math.max(1, Number(params.amount) || 10));
+  const catParam =
+    params.category && params.category !== 'any'
+      ? `&category=${encodeURIComponent(String(params.category))}`
+      : '';
+  const apiRes = await fetch(`https://opentdb.com/api.php?amount=${count}&type=multiple${catParam}`);
+  if (!apiRes.ok) {
+    throw new Error(`OpenTDB API returned HTTP ${apiRes.status}`);
+  }
+  const data = (await apiRes.json()) as {
+    response_code: number;
+    results?: Array<{
+      category: string;
+      difficulty: string;
+      question: string;
+      correct_answer: string;
+      incorrect_answers: string[];
+    }>;
+  };
+
+  if (!data.results || data.results.length === 0) {
+    throw new Error('External API returned 0 questions for the selected category.');
+  }
+
+  const questions: QuestionInput[] = data.results.map((item) => {
+    const correct = decodeHtmlEntitiesClient(item.correct_answer);
+    const incorrect = item.incorrect_answers.slice(0, 3).map(decodeHtmlEntitiesClient);
+    const { options, correctIndex } = shuffleOptionsWithCorrect(correct, incorrect);
+    const diff = ['easy', 'medium', 'hard'].includes(item.difficulty)
+      ? (item.difficulty as 'easy' | 'medium' | 'hard')
+      : 'medium';
+
+    return {
+      subject: params.subject,
+      topic: String(item.category || 'General Awareness').slice(0, 80),
+      difficulty: diff,
+      source: 'OpenTDB Live API',
+      questionEn: decodeHtmlEntitiesClient(item.question).slice(0, 2000),
+      optionsEn: options.map((o) => o.slice(0, 500)) as [string, string, string, string],
+      correctIndex,
+      explanationEn: `Verified answer from OpenTDB (${item.category}): ${correct}.`,
+    };
+  });
+
+  return { questions, fetchedFrom: 'opentdb.com' };
+}
+
+export interface ExamPostMortemReport {
+  headline: string;
+  marksLostToNegative: number;
+  scenarioWrongCount: number;
+  marksSavedBySkippingScenario: number;
+  potentialScoreSwingIfCorrected: number;
+  /** @deprecated Alias for potentialScoreSwingIfCorrected; retained for backward compatibility */
+  potentialBoostMarks: number;
+  attemptedAccuracyPct: number;
+  overallCorrectnessPct: number;
+  solvedRatePct: number;
+  actionChecklist: string[];
+  hindiTakeaway: string;
+  source: 'groq_ai' | 'local_diagnostic';
+}
+
+export interface PostMortemParams {
+  testTitle: string;
+  targetPost: string;
+  score: number;
+  maxScore: number;
+  accuracy: number;
+  correctCount: number;
+  wrongCount: number;
+  skippedCount: number;
+  negativeMarks: number;
+  positiveMarks: number;
+  weakTopics: string[];
+  slowestSection?: string;
+}
+
+const MISLEADING_SKIP_SWING_RE =
+  /(?:swing|boost|gain|improve(?:ment)?|recover(?:able)?)\s+by\s+skipping|\+?\d+(?:\.\d+)?\s*(?:marks?\s*)?(?:swing|boost)\s*(?:just\s*)?(?:by|from)\s+skipping/i;
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+function round1(n: number): number {
+  return Math.round(n * 10) / 10;
+}
+
+function sanitizeWholeNonNegative(n: number): number {
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.floor(n);
+}
+
+function sanitizeRateNonNegative(n: number): number {
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return n;
+}
+
+export function computePostMortemMetrics(params: {
+  correctCount: number;
+  wrongCount: number;
+  skippedCount: number;
+  positiveMarks: number;
+  negativeMarks: number;
+}): {
+  correctCount: number;
+  wrongCount: number;
+  skippedCount: number;
+  totalQuestions: number;
+  attemptedCount: number;
+  positiveMarks: number;
+  negativeMarks: number;
+  correctMarks: number;
+  marksLostToNegative: number;
+  netScore: number;
+  maxScore: number;
+  scenarioWrongCount: number;
+  marksSavedBySkippingScenario: number;
+  potentialScoreSwingIfCorrected: number;
+  attemptedAccuracyPct: number;
+  overallCorrectnessPct: number;
+  solvedRatePct: number;
+} {
+  const correctCount = sanitizeWholeNonNegative(params.correctCount);
+  const wrongCount = sanitizeWholeNonNegative(params.wrongCount);
+  const skippedCount = sanitizeWholeNonNegative(params.skippedCount);
+  const positiveMarks = sanitizeRateNonNegative(params.positiveMarks);
+  const negativeMarks = sanitizeRateNonNegative(params.negativeMarks);
+
+  const totalQuestions = correctCount + wrongCount + skippedCount;
+  const attemptedCount = correctCount + wrongCount;
+  const correctMarks = round2(correctCount * positiveMarks);
+  const marksLostToNegative = round2(wrongCount * negativeMarks);
+  const netScore = round2(correctMarks - marksLostToNegative);
+  const maxScore = round2(totalQuestions * positiveMarks);
+
+  // Explicit whole-question scenario: for >= 2 wrong use floor(wrong/2) (e.g. 8 wrong -> 4 questions); for 1 wrong use 1; for 0 use 0.
+  const scenarioWrongCount =
+    wrongCount <= 0 ? 0 : wrongCount === 1 ? 1 : Math.floor(wrongCount / 2);
+  const marksSavedBySkippingScenario = round2(scenarioWrongCount * negativeMarks);
+  const potentialScoreSwingIfCorrected = round2(
+    scenarioWrongCount * (positiveMarks + negativeMarks)
+  );
+
+  const attemptedAccuracyPct =
+    attemptedCount > 0 ? round1((correctCount / attemptedCount) * 100) : 0;
+  const overallCorrectnessPct =
+    totalQuestions > 0 ? round1((correctCount / totalQuestions) * 100) : 0;
+  const solvedRatePct =
+    totalQuestions > 0 ? round1((attemptedCount / totalQuestions) * 100) : 0;
+
+  return {
+    correctCount,
+    wrongCount,
+    skippedCount,
+    totalQuestions,
+    attemptedCount,
+    positiveMarks,
+    negativeMarks,
+    correctMarks,
+    marksLostToNegative,
+    netScore,
+    maxScore,
+    scenarioWrongCount,
+    marksSavedBySkippingScenario,
+    potentialScoreSwingIfCorrected,
+    attemptedAccuracyPct,
+    overallCorrectnessPct,
+    solvedRatePct,
+  };
+}
+
+function isValidCachedPostMortem(report: ExamPostMortemReport | null): report is ExamPostMortemReport {
+  if (!report || typeof report !== 'object') return false;
+  if (
+    typeof report.marksLostToNegative !== 'number' ||
+    typeof report.scenarioWrongCount !== 'number' ||
+    typeof report.marksSavedBySkippingScenario !== 'number' ||
+    typeof report.potentialScoreSwingIfCorrected !== 'number' ||
+    typeof report.attemptedAccuracyPct !== 'number' ||
+    typeof report.overallCorrectnessPct !== 'number' ||
+    typeof report.solvedRatePct !== 'number'
+  ) {
+    return false;
+  }
+  const texts = [
+    report.headline || '',
+    report.hindiTakeaway || '',
+    ...(Array.isArray(report.actionChecklist) ? report.actionChecklist : []),
+  ];
+  return !texts.some((t) => MISLEADING_SKIP_SWING_RE.test(String(t)));
+}
+
+export function buildDeterministicPostMortem(params: PostMortemParams): ExamPostMortemReport {
+  const m = computePostMortemMetrics({
+    correctCount: params.correctCount,
+    wrongCount: params.wrongCount,
+    skippedCount: params.skippedCount,
+    positiveMarks: params.positiveMarks,
+    negativeMarks: params.negativeMarks,
+  });
+  const weakList = params.weakTopics.slice(0, 3).join(', ') || 'mixed accuracy traps';
+  const safeTarget = (params.targetPost || 'your target post').trim() || 'your target post';
+  const safeTitle = (params.testTitle || 'this test').trim() || 'this test';
+
+  const headline =
+    m.totalQuestions === 0
+      ? `No graded questions found for ${safeTitle} — check question selection before submitting.`
+      : m.marksLostToNegative >= Math.max(2, m.positiveMarks * 4)
+        ? `Negative-mark leak cost ${m.marksLostToNegative} marks across ${m.wrongCount} wrong answers — tighten elimination before marking uncertain guesses.`
+        : m.attemptedAccuracyPct >= 85 && m.solvedRatePct >= 80
+          ? `Strong ${m.attemptedAccuracyPct}% attempted accuracy (${m.overallCorrectnessPct}% overall) on ${safeTitle} — defend precision while lifting solve pace.`
+          : `Prioritize clearing ${weakList} in your Revision Vault to convert wrong attempts into clean marks.`;
+
+  const negChecklistItem = (() => {
+    if (m.wrongCount === 0) {
+      return `Zero negative penalty (0 wrong, 0 marks deducted) — maintain this clean elimination standard.`;
+    }
+    const qLabel = `${m.scenarioWrongCount} wrong ${m.scenarioWrongCount === 1 ? 'answer' : 'answers'}`;
+    if (m.negativeMarks <= 0) {
+      return `0 negative marks deducted across ${m.wrongCount} incorrect answers (no negative marking). Converting ${qLabel} to correct adds +${m.potentialScoreSwingIfCorrected} marks.`;
+    }
+    return `${m.wrongCount} wrong ${m.wrongCount === 1 ? 'answer' : 'answers'} deducted ${m.marksLostToNegative} marks. Skipping ${qLabel} would have saved +${m.marksSavedBySkippingScenario} marks; turning ${qLabel} into correct adds +${m.potentialScoreSwingIfCorrected} marks.`;
+  })();
+
+  const actionChecklist: string[] = [
+    negChecklistItem,
+    params.slowestSection
+      ? `Trim ${params.slowestSection} solve time: use 2-pass scanning (attempt <35s sitters first, flag lengthy items for Pass-2).`
+      : `Adopt a strict 2-pass timer rule: finish easy GA/English/Reasoning first so Quant gets full clean minutes.`,
+    params.weakTopics.length > 0
+      ? `Targeted recovery: run a focused Revision Drill on ${weakList} before your next mock.`
+      : `Consolidate gains: re-attempt your skipped items in Revision Vault to sharpen ${safeTarget} readiness.`,
+  ];
+
+  const hindiTakeaway =
+    m.marksLostToNegative > 0
+      ? `नेगेटिव मार्किंग से ${m.marksLostToNegative} अंक कटे (${m.wrongCount} गलत प्रश्न)। यदि इनमें से ${m.scenarioWrongCount} गलत प्रश्न छोड़े जाते तो +${m.marksSavedBySkippingScenario} अंक बचते, और यही ${m.scenarioWrongCount} प्रश्न सही होने पर +${m.potentialScoreSwingIfCorrected} अंकों का अंतर आता। ${weakList} का अभ्यास दोहराएँ।`
+      : m.wrongCount > 0
+        ? `इस टेस्ट में नेगेटिव मार्किंग नहीं थी (0 अंक कटे), लेकिन ${m.wrongCount} गलत प्रश्नों में से ${m.scenarioWrongCount} सही होने पर +${m.potentialScoreSwingIfCorrected} अंक बढ़ सकते थे। ${weakList} दोहराएँ।`
+        : `शानदार सटीकता (${m.attemptedAccuracyPct}% प्रयास सटीकता, ${m.overallCorrectnessPct}% कुल सही)! ${safeTitle} में 0 नेगेटिव नुकसान रहा — अब गति और सही प्रयास संख्या बढ़ाएँ।`;
+
+  return {
+    headline,
+    marksLostToNegative: m.marksLostToNegative,
+    scenarioWrongCount: m.scenarioWrongCount,
+    marksSavedBySkippingScenario: m.marksSavedBySkippingScenario,
+    potentialScoreSwingIfCorrected: m.potentialScoreSwingIfCorrected,
+    potentialBoostMarks: m.potentialScoreSwingIfCorrected,
+    attemptedAccuracyPct: m.attemptedAccuracyPct,
+    overallCorrectnessPct: m.overallCorrectnessPct,
+    solvedRatePct: m.solvedRatePct,
+    actionChecklist,
+    hindiTakeaway,
+    source: 'local_diagnostic',
+  };
+}
+
+export async function aiPostMortemAnalysis(params: PostMortemParams): Promise<ExamPostMortemReport> {
+  const baseline = buildDeterministicPostMortem(params);
+  const cacheKey = hashCacheKey(
+    `pm_v2|${params.testTitle}|${params.score}|${params.maxScore}|${params.correctCount}|${params.wrongCount}|${params.skippedCount}|${params.positiveMarks}|${params.negativeMarks}|${baseline.attemptedAccuracyPct}|${params.weakTopics.join(',')}`
+  );
+  const cached = getCachedAiValue<ExamPostMortemReport>(cacheKey);
+  if (isValidCachedPostMortem(cached)) {
+    // Re-anchor numeric fields to deterministic calculation even if reading cached narrative
+    return {
+      ...baseline,
+      headline: cached.headline,
+      actionChecklist: cached.actionChecklist,
+      hindiTakeaway: cached.hindiTakeaway,
+      source: cached.source,
+    };
+  }
+
+  return runDeduplicated(cacheKey, async () => {
+    if (!canAttemptAiCall()) {
+      return baseline;
+    }
+    try {
+      const prompt = [
+        `Analyze this SSC CGL practice performance for an aspirant targeting "${params.targetPost}":`,
+        `Test: ${params.testTitle} | Deterministic Score: ${params.score}/${params.maxScore}`,
+        `Rates: Attempted accuracy ${baseline.attemptedAccuracyPct}%, Overall correctness ${baseline.overallCorrectnessPct}%, Solved rate ${baseline.solvedRatePct}%.`,
+        `Breakdown: ${params.correctCount} correct (+${params.positiveMarks}), ${params.wrongCount} wrong (-${params.negativeMarks}, lost ${baseline.marksLostToNegative}), ${params.skippedCount} skipped (0 penalty).`,
+        baseline.scenarioWrongCount > 0
+          ? `Hypothetical reference (do not confuse these two): skipping ${baseline.scenarioWrongCount} wrong guesses saves +${baseline.marksSavedBySkippingScenario} marks; converting ${baseline.scenarioWrongCount} wrong answers to correct yields a +${baseline.potentialScoreSwingIfCorrected} mark swing.`
+          : '',
+        params.slowestSection ? `Slowest section: ${params.slowestSection}.` : '',
+        params.weakTopics.length > 0 ? `Weak/error topics: ${params.weakTopics.slice(0, 5).join(', ')}.` : '',
+        'Return a JSON object of shape {"headline": "...", "actionChecklist": ["...", "...", "..."], "hindiTakeaway": "..."} with concise narrative advice only. NEVER claim the correction swing figure is achieved by skipping, and NEVER alter the score or claim official SSC selection.',
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      const rawText = await callGroqChat({
+        messages: [{ role: 'user', content: prompt }],
+        jsonMode: true,
+        maxTokens: 1200,
+      });
+      const parsed = parseLooseJson(rawText) as Record<string, unknown> | null;
+      if (parsed && typeof parsed.headline === 'string' && Array.isArray(parsed.actionChecklist)) {
+        const cleanHeadlineRaw = parsed.headline.trim().slice(0, 240);
+        const cleanHeadline =
+          cleanHeadlineRaw && !MISLEADING_SKIP_SWING_RE.test(cleanHeadlineRaw)
+            ? cleanHeadlineRaw
+            : baseline.headline;
+
+        const cleanChecklist = parsed.actionChecklist
+          .map((item) => String(item).trim().slice(0, 280))
+          .filter((item) => Boolean(item) && !MISLEADING_SKIP_SWING_RE.test(item))
+          .slice(0, 4);
+
+        const rawHindi =
+          typeof parsed.hindiTakeaway === 'string' ? parsed.hindiTakeaway.trim().slice(0, 340) : '';
+        const cleanHindi =
+          rawHindi && !MISLEADING_SKIP_SWING_RE.test(rawHindi)
+            ? rawHindi
+            : baseline.hindiTakeaway;
+
+        // Authoritative numbers always copied from deterministic baseline
+        const report: ExamPostMortemReport = {
+          ...baseline,
+          headline: cleanHeadline,
+          actionChecklist: cleanChecklist.length > 0 ? cleanChecklist : baseline.actionChecklist,
+          hindiTakeaway: cleanHindi,
+          source: 'groq_ai',
+        };
+        setCachedAiValue(cacheKey, report, AI_POSTMORTEM_TTL_MS);
+        return report;
+      }
+    } catch {
+      // Fall back cleanly to deterministic diagnostic
+    }
+    return baseline;
+  });
+}
+
+export interface AiDevAssistantPromptResult {
+  content: string;
+  model: string;
+  provider: AiProviderPreset;
+  latencyMs: number;
+  approxTokens: number;
+}
+
+/**
+ * Shared provider wrapper for Admin Dev Studio bounded assistant workflows.
+ * Uses configured OpenAI-compatible provider (Groq/OpenAI/OpenRouter/Together/Custom)
+ * without duplicating fetch/cooldown logic or logging any credentials.
+ */
+export async function aiRunDevAssistantPrompt(params: {
+  systemPrompt: string;
+  userPrompt: string;
+  maxTokens?: number;
+  temperature?: number;
+  jsonMode?: boolean;
+  env?: AiClientEnvLike;
+}): Promise<AiDevAssistantPromptResult> {
+  const effective = resolveEffectiveAiConfig(params.env);
+  if (!canAttemptAiCall(params.env)) {
+    throw new Error(getMissingGroqKeyMessage());
+  }
+  const startedAt = Date.now();
+  const content = await callGroqChat({
+    messages: [
+      { role: 'system', content: params.systemPrompt },
+      { role: 'user', content: params.userPrompt },
+    ],
+    maxTokens: params.maxTokens ?? 1600,
+    temperature: params.temperature ?? 0.25,
+    jsonMode: params.jsonMode ?? false,
+    env: params.env,
+  });
+  const latencyMs = Math.max(1, Date.now() - startedAt);
+  const approxTokens = Math.max(
+    1,
+    Math.ceil((params.systemPrompt.length + params.userPrompt.length + content.length) / 4)
+  );
+  return {
+    content,
+    model: lastUsedAiModel || effective.model,
+    provider: effective.provider,
+    latencyMs,
+    approxTokens,
+  };
+}
+
+export interface TopicSolvedExample {
+  problem: string;
+  solution: string;
+}
+
+export interface TopicQuickPracticeItem {
+  question: string;
+  answer: string;
+}
+
+export interface TopicQuickRevisionSummary {
+  microTopicId: string;
+  titleEn: string;
+  titleHi: string;
+  overview: string;
+  importantFormulas: string[];
+  shortTricks: string[];
+  solvedExamples: TopicSolvedExample[];
+  importantDatesAndEvents: string[];
+  importantFacts: string[];
+  frequentlyTestedConcepts: string[];
+  oneLineRevisionPoints: string[];
+  importantTerminology: string[];
+  commonMistakes: string[];
+  possibleSscQuestionAreas: string[];
+  practiceQuestions: TopicQuickPracticeItem[];
+  shortHindiRevision: string;
+  shortEnglishRevision: string;
+  source: 'ai_generated_unverified' | 'deterministic_study_framework';
+  disclaimer: string;
+  generatedAtMs: number;
+}
+
+export function buildDeterministicTopicRevision(params: {
+  microTopicId: string;
+  titleEn: string;
+  titleHi: string;
+  subjectTitleEn: string;
+  subSectionTitleEn: string;
+  descriptionEn?: string;
+  descriptionHi?: string;
+}): TopicQuickRevisionSummary {
+  const subjLower = `${params.subjectTitleEn} ${params.subSectionTitleEn}`.toLowerCase();
+  const isQuant = subjLower.includes('quant') || subjLower.includes('math') || subjLower.includes('stat');
+  const isEnglish = subjLower.includes('english') || subjLower.includes('vocab') || subjLower.includes('grammar');
+  const isReasoning = subjLower.includes('reason');
+
+  const importantFormulas = isQuant
+    ? [
+        `List the core identities, standard fraction-to-percentage / ratio equivalents, and boundary constraints for ${params.titleEn}.`,
+        'Write down special-case shortcut relations (e.g. successive change, symmetry, or unit-digit invariance) beside each standard formula.',
+      ]
+    : isEnglish
+      ? [
+          `Master the primary grammar / usage / root-word rule governing ${params.titleEn}.`,
+          'Track the top 3 SSC-tested exceptions (fixed prepositions, irregular forms, or inversion triggers).',
+        ]
+      : isReasoning
+        ? [
+            `Check the primary pattern ladder for ${params.titleEn}: difference/product order, opposite-pair ASCII sum (27 rule), or Venn/syllogism conversion.`,
+            'Apply reverse-verification on the final step before clicking Save & Next.',
+          ]
+        : [
+            `Map key constitutional Articles, Schedules, Amendments, Scientific Units, or Historical Chronology linked directly to ${params.titleEn}.`,
+            'Pair each static fact with its location, founding year, or institutional head.',
+          ];
+
+  const shortTricks = isQuant
+    ? [
+        'Use option elimination via unit digit, digital sum, or divisibility (3, 9, 11) before full long calculation.',
+        'Test extreme/symmetrical variable substitutions where expressions hold identically.',
+      ]
+    : isEnglish
+      ? [
+          'Check subject-verb agreement and tense timeline anchor words first to eliminate 2 wrong options quickly.',
+          'For idioms/one-word terms, identify positive vs negative root connotation.',
+        ]
+      : [
+          'Eliminate chronologically or factually impossible options first to raise 2-choice accuracy.',
+          'Group overlapping terms inside 1 comparison table to avoid swap confusion in Tier-II statements.',
+        ];
+
+  return {
+    microTopicId: params.microTopicId,
+    titleEn: params.titleEn,
+    titleHi: params.titleHi,
+    overview:
+      params.descriptionEn ||
+      `${params.titleEn} (${params.titleHi}) sits under ${params.subjectTitleEn} > ${params.subSectionTitleEn}. Use this structured revision sheet to review concept rules, SSC CGL traps, and bilingual key points before taking an exact micro-topic test.`,
+    importantFormulas,
+    shortTricks,
+    solvedExamples: [
+      {
+        problem: `Representative SSC CGL Check (${params.titleEn}): Identify the core rule or relationship tested inside ${params.subSectionTitleEn} and verify units/sign/grammar constraints.`,
+        solution: `Step 1: State the exact definition/rule of ${params.titleEn}. Step 2: Check boundary conditions or common distractors. Step 3: Cross-check the result against admin-verified notes or exact-topic MCQs.`,
+      },
+    ],
+    importantDatesAndEvents: [
+      `Review chronological milestones and official notification-relevant eras for ${params.titleEn} from standard NCERT/admin notes.`,
+      'Highlight cause-and-effect timelines rather than memorizing isolated dates.',
+    ],
+    importantFacts: [
+      `Focus on foundational definitions, classifications, and institutional facts directly tied to ${params.titleEn}.`,
+      'Cross-verify constitutional articles, historical figures, formulas, or scientific units against admin-verified chapter notes.',
+    ],
+    frequentlyTestedConcepts: [
+      `Direct factual recall and statement-elimination MCQs from ${params.titleEn}.`,
+      `Pair-matching questions distinguishing ${params.titleEn} from adjacent chapters inside ${params.subSectionTitleEn}.`,
+    ],
+    oneLineRevisionPoints: [
+      `Topic Scope: ${params.subjectTitleEn} > ${params.subSectionTitleEn} > ${params.titleEn}.`,
+      'After revising your notes, check "Mark as Read / Padh Liya" and attempt the exact micro-topic test to earn Mastery (>=80% accuracy).',
+    ],
+    importantTerminology: [
+      `${params.titleEn} (${params.titleHi})`,
+      `${params.subSectionTitleEn} core terms & standard SSC nomenclature`,
+    ],
+    commonMistakes: [
+      'Confusing closely related terms or formulas from neighboring chapters under exam time pressure.',
+      'Skipping negative-marking sanity checks (+2/-0.5 in Tier-I, +3/-1 in Tier-II) on borderline guesses.',
+    ],
+    possibleSscQuestionAreas: [
+      'Tier-I 1-liner conceptual & factual MCQs (+2 / -0.5)',
+      'Tier-II analytical statement-based & match-the-following MCQs (+3 / -1)',
+    ],
+    practiceQuestions: [
+      {
+        question: `Self-Check 1: Can you recall the 2 highest-yield rules/facts of ${params.titleEn} without looking at notes?`,
+        answer: 'Write them down from memory first, then verify using the Key Facts & Formulas section and launch an Exact Topic Test.',
+      },
+    ],
+    shortHindiRevision:
+      params.descriptionHi ||
+      `${params.titleHi} (${params.titleEn}) के मुख्य सिद्धांतों, महत्वपूर्ण तथ्यों और संभावित SSC CGL प्रश्नों का संक्षिप्त अभ्यास करें। प्रमाणित नोट्स अपलोड न होने पर यह संरचित पुनरीक्षण ढाँचा उपयोग करें।`,
+    shortEnglishRevision: `Revise core definitions, high-yield distinctions, and verified facts for ${params.titleEn} (${params.subSectionTitleEn}), then validate recall via an exact micro-topic test.`,
+    source: 'deterministic_study_framework',
+    disclaimer:
+      'Structured study framework (.env AI service currently offline). It does not invent unverified historical or constitutional facts; upload Admin-Verified Notes for chapter-specific content.',
+    generatedAtMs: Date.now(),
+  };
+}
+
+export async function aiGenerateTopicQuickRevision(params: {
+  microTopicId: string;
+  titleEn: string;
+  titleHi: string;
+  subjectTitleEn: string;
+  subSectionTitleEn: string;
+  descriptionEn?: string;
+  descriptionHi?: string;
+  env?: AiClientEnvLike;
+}): Promise<TopicQuickRevisionSummary> {
+  const cacheKey = hashCacheKey(`topic_rev_v2|${params.microTopicId}|${params.titleEn}`);
+  const cached = getCachedAiValue<TopicQuickRevisionSummary>(cacheKey);
+  if (cached) return cached;
+
+  const fallback = buildDeterministicTopicRevision(params);
+  if (!canAttemptAiCall(params.env)) {
+    return fallback;
+  }
+
+  return runDeduplicated(cacheKey, async () => {
+    try {
+      const microCtx = buildSscSyllabusPromptContext({ microTopicId: params.microTopicId });
+      const prompt = `${microCtx}
+
+You are an SSC CGL study tutor. Return STRICT JSON ONLY for the exact chapter "${params.titleEn}" (Hindi: "${params.titleHi}") under "${params.subjectTitleEn} > ${params.subSectionTitleEn}".
+Do NOT invent obscure dates or fabricated constitutional articles; stick strictly to well-established standard textbook facts.
+JSON keys required:
+{
+  "overview": "2-3 sentence chapter overview & SSC CGL Tier-I/II relevance",
+  "importantFormulas": ["3-5 core formulas, grammar rules, or constitutional/science rules"],
+  "shortTricks": ["2-4 fast SSC exam tricks or option-elimination tips"],
+  "solvedExamples": [{"problem": "1 realistic solved SSC problem", "solution": "clear step-by-step solution"}],
+  "importantDatesAndEvents": ["3-5 concise bullets"],
+  "importantFacts": ["4-6 high-yield SSC CGL facts"],
+  "frequentlyTestedConcepts": ["3-4 tested concepts"],
+  "oneLineRevisionPoints": ["4-6 crisp one-liners"],
+  "importantTerminology": ["3-5 key terms with short meanings"],
+  "commonMistakes": ["2-3 traps aspirants frequently fall into"],
+  "possibleSscQuestionAreas": ["3-4 exam question patterns"],
+  "practiceQuestions": [{"question": "short recall check question", "answer": "concise verified answer"}],
+  "shortHindiRevision": "3-4 sentence concise Hindi revision summary",
+  "shortEnglishRevision": "3-4 sentence concise English revision summary"
+}`;
+      const raw = await callGroqChat({
+        messages: [{ role: 'user', content: prompt }],
+        jsonMode: true,
+        maxTokens: 1700,
+        temperature: 0.25,
+        env: params.env,
+      });
+      const parsed = parseLooseJson(raw) as Record<string, unknown> | null;
+      if (parsed && typeof parsed.overview === 'string' && parsed.overview.trim().length > 12) {
+        const toList = (v: unknown, def: string[]) =>
+          Array.isArray(v)
+            ? v
+                .map((x) => String(x || '').trim())
+                .filter(Boolean)
+                .slice(0, 8)
+            : def;
+
+        const solvedExamples = Array.isArray(parsed.solvedExamples)
+          ? parsed.solvedExamples
+              .map((ex) => {
+                const rec = ex as Record<string, unknown>;
+                const problem = typeof rec?.problem === 'string' ? rec.problem.trim() : '';
+                const solution = typeof rec?.solution === 'string' ? rec.solution.trim() : '';
+                return problem && solution ? { problem, solution } : null;
+              })
+              .filter((x): x is TopicSolvedExample => Boolean(x))
+              .slice(0, 4)
+          : fallback.solvedExamples;
+
+        const practiceQuestions = Array.isArray(parsed.practiceQuestions)
+          ? parsed.practiceQuestions
+              .map((pq) => {
+                const rec = pq as Record<string, unknown>;
+                const question = typeof rec?.question === 'string' ? rec.question.trim() : '';
+                const answer = typeof rec?.answer === 'string' ? rec.answer.trim() : '';
+                return question && answer ? { question, answer } : null;
+              })
+              .filter((x): x is TopicQuickPracticeItem => Boolean(x))
+              .slice(0, 4)
+          : fallback.practiceQuestions;
+
+        const summary: TopicQuickRevisionSummary = {
+          microTopicId: params.microTopicId,
+          titleEn: params.titleEn,
+          titleHi: params.titleHi,
+          overview: parsed.overview.trim(),
+          importantFormulas: toList(parsed.importantFormulas, fallback.importantFormulas),
+          shortTricks: toList(parsed.shortTricks, fallback.shortTricks),
+          solvedExamples: solvedExamples.length > 0 ? solvedExamples : fallback.solvedExamples,
+          importantDatesAndEvents: toList(parsed.importantDatesAndEvents, fallback.importantDatesAndEvents),
+          importantFacts: toList(parsed.importantFacts, fallback.importantFacts),
+          frequentlyTestedConcepts: toList(parsed.frequentlyTestedConcepts, fallback.frequentlyTestedConcepts),
+          oneLineRevisionPoints: toList(parsed.oneLineRevisionPoints, fallback.oneLineRevisionPoints),
+          importantTerminology: toList(parsed.importantTerminology, fallback.importantTerminology),
+          commonMistakes: toList(parsed.commonMistakes, fallback.commonMistakes),
+          possibleSscQuestionAreas: toList(parsed.possibleSscQuestionAreas, fallback.possibleSscQuestionAreas),
+          practiceQuestions: practiceQuestions.length > 0 ? practiceQuestions : fallback.practiceQuestions,
+          shortHindiRevision:
+            typeof parsed.shortHindiRevision === 'string' && parsed.shortHindiRevision.trim()
+              ? parsed.shortHindiRevision.trim()
+              : fallback.shortHindiRevision,
+          shortEnglishRevision:
+            typeof parsed.shortEnglishRevision === 'string' && parsed.shortEnglishRevision.trim()
+              ? parsed.shortEnglishRevision.trim()
+              : fallback.shortEnglishRevision,
+          source: 'ai_generated_unverified',
+          disclaimer:
+            'AI-Generated Quick Revision Summary (Unverified). Verify key dates, articles, and figures against official NCERT or Admin-Verified notes.',
+          generatedAtMs: Date.now(),
+        };
+        setCachedAiValue(cacheKey, summary, AI_EXPLAIN_TTL_MS);
+        return summary;
+      }
+    } catch {
+      // Fall back cleanly to deterministic revision guide
+    }
+    return fallback;
+  });
+}
+
+export async function aiGenerateExactMicroTopicQuestions(params: {
+  examSubjectKey: SubjectKey;
+  subjectId: string;
+  subSectionId: string;
+  microTopicId: string;
+  titleEn: string;
+  titleHi: string;
+  count: number;
+  existingStems?: string[];
+  env?: AiClientEnvLike;
+}): Promise<{ ok: boolean; questions: QuestionInput[]; error?: string }> {
+  if (!canAttemptAiCall(params.env)) {
+    return {
+      ok: false,
+      questions: [],
+      error: 'No AI API key configured. You can still launch a shorter exact-topic test with available bank questions or add questions in Admin.',
+    };
+  }
+  const safeCount = Math.max(1, Math.min(10, Math.floor(params.count)));
+  try {
+    const microCtx = buildSscSyllabusPromptContext({
+      subject: params.examSubjectKey,
+      topic: params.titleEn,
+      microTopicId: params.microTopicId,
+    });
+    const prompt = `${microCtx}
+
+Generate ${safeCount} SSC CGL level bilingual (English + Hindi) 4-option MCQs strictly about ONLY the micro-topic "${params.titleEn}" (${params.titleHi}).
+Do NOT include questions from sibling topics or broader parent subjects.
+Return STRICT JSON ONLY:
+{
+  "questions": [
+    {
+      "questionEn": "Clear unambiguous English question",
+      "questionHi": "Clear Hindi translation",
+      "optionsEn": ["Opt A", "Opt B", "Opt C", "Opt D"],
+      "optionsHi": ["विकल्प A", "विकल्प B", "विकल्प C", "विकल्प D"],
+      "correctIndex": 0,
+      "difficulty": "medium",
+      "explanationEn": "Concise explanation",
+      "explanationHi": "संक्षिप्त व्याख्या"
+    }
+  ]
+}`;
+    const raw = await callGroqChat({
+      messages: [{ role: 'user', content: prompt }],
+      jsonMode: true,
+      maxTokens: 2200,
+      temperature: 0.3,
+      env: params.env,
+    });
+    const parsed = parseLooseJson(raw) as { questions?: unknown[] } | null;
+    const rawList = Array.isArray(parsed?.questions) ? parsed.questions : [];
+    const seen = new Set(
+      (params.existingStems || []).map((s) => s.trim().toLowerCase().replace(/\s+/g, ' '))
+    );
+    const validated: QuestionInput[] = [];
+
+    for (const item of rawList) {
+      if (!item || typeof item !== 'object') continue;
+      const r = item as Record<string, unknown>;
+      const qEn = String(r.questionEn || '').trim();
+      const optsEn = Array.isArray(r.optionsEn)
+        ? r.optionsEn.map((o) => String(o || '').trim()).filter(Boolean)
+        : [];
+      const corr = Number(r.correctIndex);
+      if (qEn.length < 10 || optsEn.length !== 4 || ![0, 1, 2, 3].includes(corr)) continue;
+      const normStem = qEn.toLowerCase().replace(/\s+/g, ' ');
+      if (seen.has(normStem)) continue;
+      seen.add(normStem);
+
+      const optsHiRaw = Array.isArray(r.optionsHi)
+        ? r.optionsHi.map((o) => String(o || '').trim())
+        : [];
+      const optsHi: [string, string, string, string] | undefined =
+        optsHiRaw.length === 4 && optsHiRaw.every(Boolean)
+          ? [optsHiRaw[0], optsHiRaw[1], optsHiRaw[2], optsHiRaw[3]]
+          : undefined;
+
+      validated.push({
+        subject: params.examSubjectKey,
+        topic: params.titleEn,
+        subjectId: params.subjectId,
+        subSectionId: params.subSectionId,
+        microTopicId: params.microTopicId,
+        difficulty: r.difficulty === 'easy' || r.difficulty === 'hard' ? r.difficulty : 'medium',
+        language: optsHi ? 'bilingual' : 'en',
+        source: 'AI Practice Generator (Unverified)',
+        sourceReference: `ai_practice:${params.microTopicId}`,
+        verificationStatus: 'ai_generated_unverified',
+        schemaVersion: 2,
+        questionEn: qEn,
+        questionHi: typeof r.questionHi === 'string' && r.questionHi.trim() ? r.questionHi.trim() : undefined,
+        optionsEn: [optsEn[0], optsEn[1], optsEn[2], optsEn[3]],
+        optionsHi: optsHi,
+        correctIndex: corr as 0 | 1 | 2 | 3,
+        explanationEn: typeof r.explanationEn === 'string' ? r.explanationEn.trim() : undefined,
+        explanationHi: typeof r.explanationHi === 'string' ? r.explanationHi.trim() : undefined,
+      });
+    }
+
+    const { accepted: strictValidated } = validateQuestionBatch(
+      validated,
+      params.existingStems || []
+    );
+
+    return {
+      ok: strictValidated.length > 0,
+      questions: strictValidated,
+      error: strictValidated.length === 0 ? 'AI returned no valid unambiguous 4-option MCQs.' : undefined,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      questions: [],
+      error: err instanceof Error ? err.message : 'AI micro-topic generation failed.',
+    };
+  }
+}
+
+

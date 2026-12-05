@@ -1,0 +1,86 @@
+name: Path to CGL — Dev Task Branch Verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_branch:
+        description: 'Non-production development branch to verify (main/master blocked)'
+        required: true
+        default: 'repair/path-to-cgl'
+      task_summary:
+        description: 'Short description of the Admin-approved dev task'
+        required: false
+        default: 'Manual Dev Studio branch verification run'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-dev-branch:
+    name: Verify Non-Main Development Branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block protected production branches
+        env:
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+        run: |
+          CLEAN_BRANCH="$(echo "${TARGET_BRANCH}" | xargs)"
+          if [ -z "${CLEAN_BRANCH}" ] || [ "${CLEAN_BRANCH}" = "main" ] || [ "${CLEAN_BRANCH}" = "master" ]; then
+            echo "ERROR: Protected branch '${CLEAN_BRANCH}' cannot be verified or edited by Dev Studio automation."
+            exit 1
+          fi
+
+      - name: Checkout target development branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_branch }}
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests & TypeScript lint
+        run: |
+          npm test | tee dev-task-test.log
+          npm run lint
+
+      - name: Lint Firestore security rules
+        run: npx eslint firestore.rules DRAFT_firestore.rules
+
+      - name: Verify dual Vite builds & public asset privacy (without deploying)
+        run: |
+          npm run build
+          BASE_PATH=/SSC-CGL/ npm run build
+          npm run build:maintenance
+          npm run privacy:check
+
+      - name: Check optional AI runner secret status (no secret invention)
+        env:
+          HAS_AI_SECRET: ${{ secrets.DEV_STUDIO_AI_API_KEY != '' }}
+        run: |
+          mkdir -p .dev-task-artifacts
+          {
+            echo "# Dev Task Verification Summary"
+            echo "- Branch: ${{ inputs.target_branch }}"
+            echo "- Task: ${{ inputs.task_summary }}"
+            if [ "${HAS_AI_SECRET}" = "true" ]; then
+              echo "- AI Secret Status: Owner DEV_STUDIO_AI_API_KEY configured (manual AI audit enabled)"
+            else
+              echo "- AI Secret Status: NOT CONFIGURED (owner-configuration pending; verification-only report produced)"
+            fi
+            echo "- Auto-Merge / Production Deploy: BLOCKED"
+          } > .dev-task-artifacts/dev-task-report.md
+          cp dev-task-test.log .dev-task-artifacts/dev-task-test.log
+
+      - name: Upload verification artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-task-verify-report
+          path: .dev-task-artifacts/
+          retention-days: 14

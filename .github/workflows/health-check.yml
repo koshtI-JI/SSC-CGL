@@ -1,0 +1,80 @@
+name: Path to CGL — Daily Health Check
+
+on:
+  schedule:
+    # Conservative daily schedule (03:00 UTC) respecting GitHub Actions quotas.
+    # This is NOT continuous 24/7 background thinking.
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: health-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  health-check:
+    name: Repository Health, Security Rules & Dual Build Check
+    runs-on: ubuntu-latest
+    if: github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master'
+    steps:
+      - name: Guard against protected production branches
+        run: |
+          if [ "${GITHUB_REF_NAME}" = "main" ] || [ "${GITHUB_REF_NAME}" = "master" ]; then
+            echo "Blocked: background health checks never mutate or run release actions on ${GITHUB_REF_NAME}."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test | tee test-output.log
+
+      - name: Run TypeScript check
+        run: npm run lint
+
+      - name: Lint Firestore security rules
+        run: npx eslint firestore.rules DRAFT_firestore.rules
+
+      - name: Build default bundle
+        run: npm run build
+
+      - name: Build GitHub Pages base-path & maintenance bundles (without deploying)
+        run: |
+          BASE_PATH=/SSC-CGL/ npm run build
+          npm run build:maintenance
+          npm run privacy:check
+
+      - name: Generate health report artifact
+        if: always()
+        run: |
+          mkdir -p .health-artifacts
+          {
+            echo "# Path to CGL — Scheduled Health Check Report"
+            echo "- Branch: ${GITHUB_REF_NAME}"
+            echo "- Commit: ${GITHUB_SHA}"
+            echo "- Trigger: ${GITHUB_EVENT_NAME}"
+            echo "- Production Deploy: DISABLED (zero auto-merge, zero gh-pages push)"
+            echo "- Firestore Production Rules Deploy: DISABLED"
+          } > .health-artifacts/health-report.md
+          [ -f test-output.log ] && cp test-output.log .health-artifacts/test-output.log || true
+
+      - name: Upload health report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: path-to-cgl-health-report
+          path: .health-artifacts/
+          retention-days: 14

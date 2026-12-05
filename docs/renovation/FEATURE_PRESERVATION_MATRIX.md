@@ -1,0 +1,35 @@
+# Feature Preservation Matrix — Path to CGL Renovation
+
+This matrix tracks every existing Path to CGL feature against the **Zero-Loss Contract**: no existing working feature, identity marker, motivation mechanic, or student historical record may be silently dropped.
+
+| # | Capability / Feature | Existing Location | Renovation Action | Status |
+|---|---|---|---|---|
+| 1 | Path to CGL Brand & VIP 5-Seat Cohort | `App.tsx`, `TopNav.tsx`, `AdminUserManagementTab.tsx` | Preserve brand identity, modernize typography & surface hierarchy | Preserved + Upgraded |
+| 2 | Silver/Gold Rank Tiers & Rank Promotion Popup | `RankBadge.tsx`, `examEngine.ts`, `StudentDashboard.tsx` | Keep exact tier math, storage key `getcgl_rank_step_v1_<uid>`, and celebration overlay | Preserved |
+| 3 | XP, Levels, Streak, Activity Multiplier & Daily Goal | `StudentDashboard.tsx`, `examEngine.ts`, `AspirantCoachCard.tsx` | Preserve all formulas & storage keys; unify KPI strip design | Preserved + Upgraded |
+| 4 | Target Post, Cut-Off Benchmarks & Inspector Checklist | `dreamPostCatalog.ts`, `cutoffEvaluator.ts`, `StudentDashboard.tsx` | Preserve all posts, UR benchmarks, and physical standards checklist | Preserved |
+| 5 | Daily Study Coach & Focus Booster Drill | `studyCoach.ts`, `AspirantCoachCard.tsx` | Preserve coaching logic & one-click drill; refine visual framing | Preserved + Upgraded |
+| 6 | Scratch-Card Bonus Missions & 2-Hr Flash Quiz | `ScratchRewardModal.tsx`, `PopupRewardQuizModal.tsx` | Preserve reward triggers, XP ledger writes, and modal workflows | Preserved |
+| 7 | Tier-I Official Mock Engine (100 Qs, 4×15m, +2/-0.50) | `tier1Engine.ts`, `firestoreService.ts` | Enforce verified-question filter & strict shortage reporting | Preserved + Hardened |
+| 8 | Tier-II Exam Engine | `tier2Engine.ts`, `firestoreService.ts`, `StudentDashboard.tsx` | Upgrade to exact SSC CGL 2026 Tier-II Paper-I (Sec-I 60 Qs/180m, Sec-II 70 Qs/210m, Sec-III Computer 20 Qs/60m qualifying, Sec-IV DEST 15m qualifying, +3/-1) + Paper-II Statistics & Paper-III Finance/Economics optional specs | Upgraded (2026 Spec) |
+| 9 | Smart Topic Filter (Strict Shortfall Transparency) | `SyllabusTopicDropdown.tsx`, `firestoreService.ts` | Preserve strict anti-padding rule & user choice on shortfall | Preserved |
+| 10 | Custom Mock Builder & Formula Sheet | `CustomMockBuilderModal.tsx`, `StudyFormulaBoosterModal.tsx` | Preserve full functionality; integrate Formula items into Global Search | Preserved + Upgraded |
+| 11 | Syllabus Tracker & Bilingual Notes / PDFs | `SyllabusTrackerPanel.tsx`, `syllabusTaxonomy.ts`, `microTopicFilter.ts` | Add Tier/Paper/Section hierarchy + Computer/Statistics/Finance & Econ; prevent single-attempt mastery overclaim | Preserved + Upgraded |
+| 12 | Revision Vault & Wrong-Question Reporting | `RevisionVault.tsx`, `ReportQuestionModal.tsx` | Preserve vault capture, mastery toggle, re-test launcher, and canonical override flow | Preserved |
+| 13 | Pending Drafts & Completed Test Post-Mortem | `PendingTestsPanel.tsx`, `CompletedTestsPanel.tsx`, `QuestionTimeGraph.tsx` | Preserve resume drafts, bilingual review, and time-per-question graphs | Preserved |
+| 14 | Progress Analytics, Attendance & Printable Reports | `ProgressChartPanel.tsx`, `PrintableReportModal.tsx`, `StudentProfilePanel.tsx` | Preserve charts, attendance log, JSON backup/restore, and print modal | Preserved |
+| 15 | Live VIP Leaderboard & XP Ledger | `LeaderboardPanel.tsx` | Preserve UID-matched avatars, live sorting, and XP audit entries | Preserved |
+| 16 | TCS iON CBT Simulator, Calculator & Rough Pad | `TcsIonTestEngine.tsx`, `ExamCalculator.tsx`, `ExamRoughPadModal.tsx` | Preserve CBT UX; ensure camera stops immediately on exam exit/completion | Preserved + Hardened |
+| 17 | DEST Typing & Computer Simulator (`/dest`) | `DestComputerSimulator.tsx`, `destSimulator.ts`, `destHistoryStore.ts` | Preserve 15-min ~2000 key depressions engine and persistent history | Preserved |
+| 18 | Group Exam Lobby, Ready Gate & Simultaneous Start | `GroupMockTestPanel.tsx`, `GuestGroupExamShell.tsx`, `groupRoomHub.ts`, `groupTestEngine.ts` | Add explicit `created` room state + `ready`/`disconnected` participant states; verify no single-submit room auto-close; add Admin Group Exam History | Preserved + Upgraded |
+| 19 | One-Time Sandboxed Guest Access | `AuthGateway.tsx`, `GuestGroupExamShell.tsx`, `guestSession.ts` | Preserve single-room `sessionStorage` isolation & auto-expiry | Preserved |
+| 20 | Student Login Purity (No Google / No Firebase Email UI / No Signup) | `AuthGateway.tsx` | Keep strictly Student Login ID + Password (+ Guest Join tab) | Enforced |
+| 21 | Camera Proctoring & Mandatory Pause Policy | `cameraPolicy.ts`, `useStudentProctorPublisher.ts`, `AdminLiveProctorPanel.tsx`, `App.tsx` | Preserve required/optional camera policies; stop tracks on exam exit, logout, and offline expiry | Preserved + Hardened |
+| 22 | Unified Global Search (`⌘K` / `/`) | `GlobalSearchModal.tsx`, `sessionAndOverrides.ts` | Upgrade to bilingual EN/HI/alias/fuzzy search across syllabus, questions, explanations, notes, formulas, tests, vault, and group history with Category/Tier/Subject filters | Upgraded |
+| 23 | Admin Analytics, Cohort Progress & Git Reports | `AdminControlCenter.tsx`, `AdminCohortProgressSection.tsx`, `GitReportsSyncCard.tsx` | Reorganize under Overview group in clean grouped Admin sidebar | Preserved + Reorganized |
+| 24 | Admin VIP User Management & Hard Data Replacement | `AdminUserManagementTab.tsx`, `dataReplacementPolicy.ts` | Preserve 5-slot VIP CRUD, Login ID/password hard replacement, and UID preservation | Preserved |
+| 25 | Admin Question Bank, Review Queue, PDF Ingest & Extractor | `AdminControlCenter.tsx`, `AdminSyllabusManagerPanel.tsx`, `AdminPdfIngestor.tsx`, `PdfQuestionExtractor.tsx`, `WipeQuestionsModal.tsx` | Restore full Question Bank + AI/Pending Review Approval Queue + PDF Ingest + PDF Extractor inside Academic Management sidebar group | Restored + Upgraded |
+| 26 | Admin Examinations, Blueprint Builder & Group History | `AdminControlCenter.tsx`, `adminCommandCenter.ts`, `/api/admin/groups` | Preserve Mock Composer, Daily Automation, Blueprint JSON; add Group Exam History audit panel | Preserved + Upgraded |
+| 27 | Admin Quality, Support Tickets & Live Proctoring | `AdminControlCenter.tsx`, `AdminLiveProctorPanel.tsx` | Preserve Pending/Completed report override workflow, Ticket resolver, and Live Proctor grid | Preserved |
+| 28 | Admin Platform Control, Settings, Maintenance & Dev Studio | `DynamicSettingsManagerPanel.tsx`, `AdminAppControlPanel.tsx`, `AdminDevStudioAssistant.tsx`, `LiveCodeEditorPanel.tsx` | Restore App Control & Secure Dev Studio inside Platform Management sidebar group | Restored + Reorganized |
+| 29 | Historical Student Records (`damini_01`, `demo_123`, attempts, XP, vault) | Firestore `ai-studio-b4ce5a3e-d757-414c-a8c3-2f1ce12c647c` & `private-data/` | Zero destructive live schema changes; backward-compatible reads only | Preserved |
