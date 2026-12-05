@@ -160,10 +160,12 @@ export type QuestionVerificationStatus =
 export interface QuestionInput {
   subject: SubjectKey;
   topic: string;
-  /** Canonical 3-level Syllabus & Topic Tracker IDs (v2.5.0) */
+  /** Canonical 3-level Syllabus & Topic Tracker IDs (v2.5.0) + Level-4 subtopic focus */
   subjectId?: string;
   subSectionId?: string;
   microTopicId?: string;
+  subTopicId?: string;
+  subTopicTitle?: string;
   difficulty: DifficultyLevel;
   language?: 'en' | 'hi' | 'bilingual';
   yearTag?: string;

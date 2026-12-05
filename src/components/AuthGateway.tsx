@@ -1,15 +1,19 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   BookOpenText,
   Eye,
   EyeOff,
   KeyRound,
   Lock,
+  RotateCcw,
   ShieldCheck,
+  Sparkles,
+  Target,
   Users,
 } from 'lucide-react';
-import heroArenaImg from '../assets/images/hero_cgl_arena_1794665281724.jpg';
+import heroArenaImg from '../assets/images/hero_cgl_studio_1796466044985.jpg';
 import {
   getAdminCredentialsStatus,
   saveAdminCredentials,
@@ -290,52 +294,49 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-arena-backdrop text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
+    <div className="min-h-screen bg-arena-backdrop text-slate-950 dark:text-slate-100 flex flex-col transition-colors">
       {/* Clean 3-Zone Top Bar */}
-      <header className="sticky top-0 z-20 border-b border-slate-200/90 dark:border-slate-800/80 bg-white/90 dark:bg-[#0f141d]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-20 border-b border-slate-200/80 dark:border-white/[0.08] bg-white/85 dark:bg-[#080b12]/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 sm:gap-8 px-4 py-3 sm:px-6">
           <a
             href="#top"
             onClick={(e) => e.preventDefault()}
-            className="flex items-center gap-2.5 whitespace-nowrap shrink-0"
+            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
           >
             <span
               aria-hidden="true"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-700 to-indigo-800 text-white shadow-xs ring-1 ring-blue-500/30"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-950 dark:bg-blue-600 text-white shadow-xs ring-1 ring-slate-900/10 dark:ring-blue-400/30 transition-transform duration-200 group-hover:scale-[1.03]"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2">
                 <path d="M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7l7-4z" />
                 <path d="M9.5 12.2l1.8 1.8 3.5-3.8" stroke="#fbbf24" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </span>
-            <span className="font-display text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <span className="font-display text-lg font-extrabold tracking-tight text-slate-950 dark:text-white">
               Path to CGL
-            </span>
-            <span className="hidden sm:inline rounded-md border border-blue-200/80 dark:border-blue-800/70 bg-blue-50/80 dark:bg-blue-950/50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-blue-700 dark:text-blue-300">
-              2026 ARENA
             </span>
           </a>
 
           {!isAdminRoute ? (
             <nav
               aria-label="Portal overview"
-              className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300"
+              className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300"
             >
               <a
                 href="#capabilities"
-                className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
+                className="hover:text-slate-950 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
               >
                 Exam Capabilities
               </a>
               <a
                 href="#student-access"
-                className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
+                className="hover:text-slate-950 dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
               >
                 Candidate Sign In
               </a>
             </nav>
           ) : (
-            <div className="hidden md:block text-sm font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+            <div className="hidden md:block font-mono text-xs font-medium tracking-wide text-slate-500 dark:text-slate-400 whitespace-nowrap">
               Admin Control Gateway
             </div>
           )}
@@ -345,9 +346,9 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
               <button
                 type="button"
                 onClick={() => setShowRulesModal(true)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#131924] px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.08] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <BookOpenText className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                <BookOpenText className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
                 <span>Exam Policy</span>
               </button>
             )}
@@ -356,22 +357,18 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 lg:py-10">
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-7 sm:px-6 lg:py-10">
         {isAdminRoute ? (
-          <div className="relative overflow-hidden mx-auto w-full max-w-md rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#131924] p-7 sm:p-8 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.12)]">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-700 via-indigo-600 to-amber-500"
-            />
+          <div className="studio-surface relative overflow-hidden mx-auto w-full max-w-md rounded-2xl p-7 sm:p-8">
             <form onSubmit={handleAdminSubmit} className="space-y-5">
-              <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400">
+              <div className="flex items-start gap-3.5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-950 dark:bg-blue-500/15 text-white dark:text-blue-400 dark:ring-1 dark:ring-blue-400/25">
                   <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <h1 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+                  <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white">
                     {adminInitialized === false
-                      ? 'Create Super Admin ID & Password'
+                      ? 'Create Super Admin'
                       : 'Admin Control Center'}
                   </h1>
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
@@ -385,14 +382,14 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
               {adminStatusNotice && (
                 <div
                   role="status"
-                  className="rounded-lg border border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs text-amber-950 dark:text-amber-200 space-y-2"
+                  className="rounded-xl border border-amber-200/90 dark:border-amber-500/30 bg-amber-50/80 dark:bg-amber-500/10 p-3.5 text-xs text-amber-950 dark:text-amber-200 space-y-2"
                 >
                   <p>{adminStatusNotice}</p>
                   {!adminStatusReachable && (
                     <button
                       type="button"
                       onClick={() => setAdminStatusCheckTick((n) => n + 1)}
-                      className="inline-flex items-center rounded-md border border-amber-300 dark:border-amber-700 bg-white dark:bg-[#131924] px-2.5 py-1 text-[11px] font-semibold text-amber-900 dark:text-amber-100 hover:bg-amber-100 dark:hover:bg-amber-900/40 cursor-pointer"
+                      className="inline-flex items-center rounded-lg border border-amber-300 dark:border-amber-500/40 bg-white dark:bg-[#0f1522] px-2.5 py-1 text-[11px] font-semibold text-amber-900 dark:text-amber-100 hover:bg-amber-100 dark:hover:bg-amber-500/20 cursor-pointer"
                     >
                       Retry Cloud Status Check
                     </button>
@@ -403,7 +400,7 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
               {errorMsg && (
                 <div
                   role="alert"
-                  className="rounded-lg border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 p-3 text-sm text-red-900 dark:text-red-200"
+                  className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-3.5 text-sm text-rose-900 dark:text-rose-200"
                 >
                   {errorMsg}
                 </div>
@@ -412,7 +409,7 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
               <div>
                 <label
                   htmlFor="admin-login-id"
-                  className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                  className="block text-xs font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300"
                 >
                   Admin ID
                 </label>
@@ -423,14 +420,14 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                   value={adminIdInput}
                   onChange={(e) => setAdminIdInput(e.target.value)}
                   placeholder="e.g., admin"
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0f17] px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none"
+                  className="studio-input mt-1.5 w-full rounded-xl border border-slate-200/90 dark:border-white/[0.12] bg-slate-50/60 dark:bg-[#080b12] px-3.5 py-2.5 text-sm text-slate-950 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0c111c] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="admin-login-pass"
-                  className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                  className="block text-xs font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300"
                 >
                   Master Password
                 </label>
@@ -450,13 +447,13 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                         ? 'Minimum 6 characters'
                         : 'Enter Master Password'
                     }
-                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0f17] px-3.5 py-2.5 pr-10 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none"
+                    className="studio-input w-full rounded-xl border border-slate-200/90 dark:border-white/[0.12] bg-slate-50/60 dark:bg-[#080b12] px-3.5 py-2.5 pr-10 text-sm text-slate-950 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0c111c] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowAdminPass((v) => !v)}
                     aria-label={showAdminPass ? 'Hide password' : 'Show password'}
-                    className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                    className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
                   >
                     {showAdminPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -467,7 +464,7 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                 <div>
                   <label
                     htmlFor="admin-login-confirm"
-                    className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-xs font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300"
                   >
                     Confirm Master Password
                   </label>
@@ -478,7 +475,7 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                     value={adminPasswordConfirm}
                     onChange={(e) => setAdminPasswordConfirm(e.target.value)}
                     placeholder="Re-enter Master Password"
-                    className="mt-1.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0f17] px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none"
+                    className="studio-input mt-1.5 w-full rounded-xl border border-slate-200/90 dark:border-white/[0.12] bg-slate-50/60 dark:bg-[#080b12] px-3.5 py-2.5 text-sm text-slate-950 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0c111c] focus:outline-none"
                   />
                 </div>
               )}
@@ -486,7 +483,7 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
               <button
                 type="submit"
                 disabled={busy || adminInitialized === null}
-                className="inline-flex w-full min-h-[42px] items-center justify-center gap-2 rounded-lg bg-slate-900 dark:bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 dark:hover:bg-blue-500 disabled:opacity-50 transition-colors cursor-pointer"
+                className="inline-flex w-full min-h-[44px] items-center justify-center gap-2 rounded-xl bg-slate-950 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.45)] dark:shadow-[0_10px_28px_-10px_rgba(37,99,235,0.55)] active:scale-[0.99] disabled:opacity-50 transition-all cursor-pointer"
               >
                 <KeyRound className="h-4 w-4" aria-hidden="true" />
                 <span>
@@ -502,385 +499,415 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                 <button
                   type="button"
                   onClick={onBackToStudentHome}
-                  className="inline-flex w-full min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#192231] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="inline-flex w-full min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-slate-50/80 dark:bg-white/[0.04] px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Return to Student Portal</span>
                 </button>
               )}
 
-              <div className="border-t border-slate-200 dark:border-slate-800 pt-3">
+              <div className="border-t border-slate-200/80 dark:border-white/[0.08] pt-3.5">
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => void handleFirebaseGoogleSignIn('admin')}
-                  className="inline-flex w-full min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0f141d] px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+                  className="inline-flex w-full min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/[0.08] disabled:opacity-50 transition-colors cursor-pointer"
                 >
-                  <ShieldCheck className="h-3.5 w-3.5 text-blue-600" aria-hidden="true" />
+                  <ShieldCheck className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
                   <span>Sign in with Linked Firebase Google Account</span>
                 </button>
               </div>
             </form>
           </div>
         ) : (
-          <div className="space-y-8">
-            <div className="grid w-full grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
-              {/* Left Visual & Editorial Showcase */}
-              <section className="order-2 lg:order-1 lg:col-span-7 flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#131924] shadow-[0_12px_36px_-14px_rgba(15,23,42,0.10)]">
-                <div className="relative h-56 sm:h-68 lg:h-76 w-full overflow-hidden bg-slate-900">
-                  {!heroImgFailed ? (
-                    <img
-                      src={heroArenaImg}
-                      alt="Focused SSC CGL study desk with analytical mock performance display"
-                      referrerPolicy="no-referrer"
-                      onError={() => setHeroImgFailed(true)}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 p-8 text-center">
-                      <span className="font-display text-lg font-semibold text-slate-200">
-                        Path to CGL Assessment Arena
-                      </span>
-                    </div>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0f17] via-[#0b0f17]/70 to-[#0b0f17]/20" />
-                  <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 text-white">
-                    <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-white/20 bg-slate-900/70 backdrop-blur-xs px-3 py-1 text-[11px] font-semibold text-blue-100">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                      <span>SSC CGL 2026 Cohort · Tier-I &amp; Tier-II · Bilingual EN / HI</span>
-                    </div>
-                    <h1 className="mt-2.5 font-display text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl [text-wrap:balance] drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
-                      Precision TCS iON Mock Arena for Serious Aspirants
-                    </h1>
+          <div className="grid w-full grid-cols-1 gap-7 lg:grid-cols-12 lg:items-stretch">
+            {/* Left Visual & Editorial Showcase */}
+            <section className="studio-surface order-2 lg:order-1 lg:col-span-7 flex flex-col overflow-hidden rounded-2xl">
+              <div className="relative flex min-h-[264px] sm:min-h-[296px] lg:min-h-[312px] w-full flex-col justify-end overflow-hidden bg-[#080b12]">
+                {!heroImgFailed ? (
+                  <img
+                    src={heroArenaImg}
+                    alt="Minimalist evening study desk with warm architectural lighting and focused exam workspace"
+                    referrerPolicy="no-referrer"
+                    onError={() => setHeroImgFailed(true)}
+                    className="absolute inset-0 h-full w-full object-cover object-center"
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex h-full w-full items-center justify-center bg-gradient-to-br from-[#080b12] via-[#0f172a] to-[#080b12] p-8 text-center">
+                    <span className="font-display text-lg font-semibold text-slate-200">
+                      Path to CGL Assessment Arena
+                    </span>
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#080b12] via-[#080b12]/65 to-[#080b12]/15" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#080b12]/70 via-transparent to-transparent" />
+                <div className="relative z-10 p-6 sm:p-8 text-white">
+                  <p className="font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-300/95">
+                    SSC CGL 2026 · Tier-I &amp; Tier-II · EN / HI
+                  </p>
+                  <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-[38px] lg:leading-[1.08] [text-wrap:balance] text-white">
+                    Precision TCS iON Mock Arena for Serious Aspirants
+                  </h1>
+                  <p className="mt-2.5 max-w-xl text-xs sm:text-sm leading-relaxed text-slate-200/90">
+                    Attempt timed Tier-I and Tier-II simulations with zero-loss resume, bilingual explanations, DEST typing, and live cohort competition.
+                  </p>
+                </div>
+              </div>
+
+              {/* Unboxed Architectural Telemetry Strip */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 border-y border-slate-200/80 dark:border-white/[0.08] bg-slate-50/75 dark:bg-[#0b101b] divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-white/[0.08]">
+                <div className="px-4 py-3.5 sm:px-5">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.11em] text-blue-700 dark:text-blue-400">
+                    Tier-I CBT
+                  </div>
+                  <div className="mt-1 font-mono text-sm font-bold text-slate-950 dark:text-white tabular-nums whitespace-nowrap">
+                    100 Qs · 60m
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                    +2.0 / -0.50
                   </div>
                 </div>
-
-                <div id="capabilities" className="flex flex-1 flex-col justify-between p-6 sm:p-7 space-y-5">
-                  <div className="space-y-4">
-                    <p className="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300 max-w-2xl">
-                      Built exclusively for dedicated SSC CGL aspirants. Attempt authentic TCS iON
-                      timed mocks with zero-loss resume, bilingual explanations, DEST typing, and live cohort competition.
-                    </p>
-
-                    {/* SSC CGL Pattern Quick-Spec Strip */}
-                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                      <div className="rounded-xl border border-blue-200/70 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/30 px-3 py-2.5">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">
-                          Tier-I CBT
-                        </div>
-                        <div className="mt-0.5 font-mono text-xs font-bold text-slate-900 dark:text-white">
-                          100 Qs · 60m
-                        </div>
-                        <div className="text-[10px] text-slate-500 dark:text-slate-400">+2.0 / -0.50</div>
-                      </div>
-                      <div className="rounded-xl border border-emerald-200/70 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 px-3 py-2.5">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                          Tier-II Mains
-                        </div>
-                        <div className="mt-0.5 font-mono text-xs font-bold text-slate-900 dark:text-white">
-                          Sec I–III · +3/-1
-                        </div>
-                        <div className="text-[10px] text-slate-500 dark:text-slate-400">Module Timers</div>
-                      </div>
-                      <div className="rounded-xl border border-amber-200/70 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 px-3 py-2.5">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400">
-                          3-Level Syllabus
-                        </div>
-                        <div className="mt-0.5 font-mono text-xs font-bold text-slate-900 dark:text-white">
-                          135+ Topics
-                        </div>
-                        <div className="text-[10px] text-slate-500 dark:text-slate-400">Notes + Drill</div>
-                      </div>
-                      <div className="rounded-xl border border-indigo-200/70 dark:border-indigo-900/60 bg-indigo-50/70 dark:bg-indigo-950/30 px-3 py-2.5">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
-                          Group &amp; DEST
-                        </div>
-                        <div className="mt-0.5 font-mono text-xs font-bold text-slate-900 dark:text-white">
-                          Live WS · 2000 KD
-                        </div>
-                        <div className="text-[10px] text-slate-500 dark:text-slate-400">Real Rank Board</div>
-                      </div>
-                    </div>
+                <div className="px-4 py-3.5 sm:px-5 border-l border-slate-200/80 dark:border-white/[0.08] sm:border-l-0">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.11em] text-emerald-700 dark:text-emerald-400">
+                    Tier-II Mains
                   </div>
+                  <div className="mt-1 font-mono text-sm font-bold text-slate-950 dark:text-white tabular-nums whitespace-nowrap">
+                    Sec I–III
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                    +3/-1 · Timers
+                  </div>
+                </div>
+                <div className="px-4 py-3.5 sm:px-5">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.11em] text-amber-700 dark:text-amber-400">
+                    4-Level Syllabus
+                  </div>
+                  <div className="mt-1 font-mono text-sm font-bold text-slate-950 dark:text-white tabular-nums whitespace-nowrap">
+                    235+ Topics
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                    1,200+ Subtopics
+                  </div>
+                </div>
+                <div className="px-4 py-3.5 sm:px-5 border-l border-slate-200/80 dark:border-white/[0.08] sm:border-l-0">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.11em] text-slate-600 dark:text-slate-300">
+                    Group &amp; DEST
+                  </div>
+                  <div className="mt-1 font-mono text-sm font-bold text-slate-950 dark:text-white tabular-nums whitespace-nowrap">
+                    Live · 2000 KD
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                    Real Rank Board
+                  </div>
+                </div>
+              </div>
 
-                  <dl className="grid grid-cols-1 gap-4 border-t border-slate-200 dark:border-slate-800 pt-5 sm:grid-cols-2">
-                    <div className="rounded-xl border border-slate-200/70 dark:border-slate-800/90 bg-slate-50/60 dark:bg-[#0f141d] p-3.5">
-                      <dt className="text-sm font-semibold text-slate-900 dark:text-white">
+              {/* Clean Hairline-Divided Capability Grid (Zero Nested Cards) */}
+              <div id="capabilities" className="flex flex-1 flex-col justify-center p-6 sm:p-7">
+                <dl className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-200">
+                      <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <dt className="font-display text-sm font-bold text-slate-950 dark:text-white">
                         Zero-Loss Test Resume
                       </dt>
                       <dd className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                         Every answer, review flag, and remaining second saves continuously so mocks resume cleanly.
                       </dd>
                     </div>
-                    <div className="rounded-xl border border-slate-200/70 dark:border-slate-800/90 bg-slate-50/60 dark:bg-[#0f141d] p-3.5">
-                      <dt className="text-sm font-semibold text-slate-900 dark:text-white">
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400">
+                      <Sparkles className="h-4 w-4" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <dt className="font-display text-sm font-bold text-slate-950 dark:text-white">
                         Strict &gt;80% XP &amp; Revision Vault
                       </dt>
                       <dd className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                         Solve strictly over 80% of questions to unlock XP; wrong or skipped items auto-route to your Vault.
                       </dd>
                     </div>
-                    <div className="rounded-xl border border-slate-200/70 dark:border-slate-800/90 bg-slate-50/60 dark:bg-[#0f141d] p-3.5">
-                      <dt className="text-sm font-semibold text-slate-900 dark:text-white">
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+                      <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <dt className="font-display text-sm font-bold text-slate-950 dark:text-white">
                         Camera-Verified Full Mocks
                       </dt>
                       <dd className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                         Full Tier-I/II simulations track tab focus and include built-in Rough Pad &amp; Scientific Calculator.
                       </dd>
                     </div>
-                    <div className="rounded-xl border border-slate-200/70 dark:border-slate-800/90 bg-slate-50/60 dark:bg-[#0f141d] p-3.5">
-                      <dt className="text-sm font-semibold text-slate-900 dark:text-white">
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400">
+                      <Target className="h-4 w-4" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <dt className="font-display text-sm font-bold text-slate-950 dark:text-white">
                         Dream Post Cut-Off Tracker
                       </dt>
                       <dd className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                         Benchmark every score against ASO in MEA, ITI, Excise Inspector &amp; CSS UR cut-offs.
                       </dd>
                     </div>
-                  </dl>
-                </div>
-              </section>
+                  </div>
+                </dl>
+              </div>
+            </section>
 
-              {/* Right Student Sign-In Terminal */}
-              <section
-                id="student-access"
-                className="relative overflow-hidden order-1 lg:order-2 lg:col-span-5 flex flex-col justify-center rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#131924] p-6 sm:p-8 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.12)]"
-              >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-700 via-indigo-600 to-emerald-500"
-                />
-                <div className="space-y-6">
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400">
-                      <Lock className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
-                        Candidate Sign In
-                      </h2>
-                      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                        Enter your assigned cohort Student ID and personal password.
-                      </p>
+            {/* Right Student Sign-In Terminal */}
+            <section
+              id="student-access"
+              className="studio-surface order-1 lg:order-2 lg:col-span-5 flex flex-col justify-center rounded-2xl p-6 sm:p-8"
+            >
+              <div className="space-y-6">
+                <div className="flex items-start gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-950 dark:bg-blue-500/15 text-white dark:text-blue-400 dark:ring-1 dark:ring-blue-400/25">
+                    <Lock className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-700 dark:text-blue-400">
+                      Private Cohort Access
+                    </p>
+                    <h2 className="mt-0.5 font-display text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white">
+                      Candidate Sign In
+                    </h2>
+                    <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                      Enter your assigned cohort Student ID and personal password.
+                    </p>
+                  </div>
+                </div>
+
+                {errorMsg && (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-3.5 text-sm text-rose-900 dark:text-rose-200"
+                  >
+                    {errorMsg}
+                  </div>
+                )}
+
+                <form onSubmit={handleStudentSubmit} className="space-y-4">
+                  <div>
+                    <label
+                      htmlFor="student-login-id"
+                      className="block text-xs font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300"
+                    >
+                      Student Login ID
+                    </label>
+                    <input
+                      id="student-login-id"
+                      type="text"
+                      autoComplete="username"
+                      value={studentIdInput}
+                      onChange={(e) => setStudentIdInput(e.target.value)}
+                      placeholder="e.g., student1 or rahul_cgl"
+                      className="studio-input mt-1.5 w-full rounded-xl border border-slate-200/90 dark:border-white/[0.12] bg-slate-50/60 dark:bg-[#080b12] px-3.5 py-2.5 text-sm text-slate-950 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0c111c] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="student-login-pass"
+                      className="block text-xs font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300"
+                    >
+                      Personal Password
+                    </label>
+                    <div className="relative mt-1.5">
+                      <input
+                        id="student-login-pass"
+                        type={showStudentPass ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        value={studentPasswordInput}
+                        onChange={(e) => setStudentPasswordInput(e.target.value)}
+                        placeholder="Enter your password"
+                        className="studio-input w-full rounded-xl border border-slate-200/90 dark:border-white/[0.12] bg-slate-50/60 dark:bg-[#080b12] px-3.5 py-2.5 pr-10 text-sm text-slate-950 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0c111c] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowStudentPass((v) => !v)}
+                        aria-label={showStudentPass ? 'Hide password' : 'Show password'}
+                        className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                      >
+                        {showStudentPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
                     </div>
                   </div>
 
-                  {errorMsg && (
-                    <div
-                      role="alert"
-                      className="rounded-lg border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 p-3 text-sm text-red-900 dark:text-red-200"
-                    >
-                      {errorMsg}
-                    </div>
-                  )}
-
-                  <form onSubmit={handleStudentSubmit} className="space-y-4">
-                    <div>
-                      <label
-                        htmlFor="student-login-id"
-                        className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-                      >
-                        Student Login ID
-                      </label>
-                      <input
-                        id="student-login-id"
-                        type="text"
-                        autoComplete="username"
-                        value={studentIdInput}
-                        onChange={(e) => setStudentIdInput(e.target.value)}
-                        placeholder="e.g., student1 or rahul_cgl"
-                        className="mt-1.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0f17] px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none"
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="group inline-flex w-full min-h-[46px] items-center justify-center gap-2 rounded-xl bg-slate-950 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(15,23,42,0.45)] dark:shadow-[0_10px_28px_-10px_rgba(37,99,235,0.55)] active:scale-[0.99] disabled:opacity-50 transition-all cursor-pointer"
+                  >
+                    <span>{busy ? 'Checking Credentials...' : 'Enter Student Dashboard'}</span>
+                    {!busy && (
+                      <ArrowRight
+                        className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                        aria-hidden="true"
                       />
-                    </div>
+                    )}
+                  </button>
+                </form>
 
-                    <div>
-                      <label
-                        htmlFor="student-login-pass"
-                        className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                {/* Optional Backward-Compatible Firebase Auth Sign-In (Preserves Canonical Student UID) */}
+                <div className="border-t border-slate-200/80 dark:border-white/[0.08] pt-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      Linked Firebase Account
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowFirebaseAuthForm((v) => !v)}
+                      className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      {showFirebaseAuthForm ? 'Hide Firebase Sign-In' : 'Use Google / Email'}
+                    </button>
+                  </div>
+                  {showFirebaseAuthForm && (
+                    <div className="space-y-2.5 rounded-xl border border-slate-200/90 dark:border-white/[0.09] bg-slate-50/75 dark:bg-[#0b101b] p-3.5">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleFirebaseGoogleSignIn('student')}
+                        className="w-full min-h-[38px] rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-white/[0.08] disabled:opacity-50 transition-colors cursor-pointer"
                       >
-                        Personal Password
-                      </label>
-                      <div className="relative mt-1.5">
+                        Continue with Google (Mapped UID)
+                      </button>
+                      <form
+                        onSubmit={(e) => void handleFirebaseEmailSignIn(e, 'student')}
+                        className="space-y-2"
+                      >
                         <input
-                          id="student-login-pass"
-                          type={showStudentPass ? 'text' : 'password'}
-                          autoComplete="current-password"
-                          value={studentPasswordInput}
-                          onChange={(e) => setStudentPasswordInput(e.target.value)}
-                          placeholder="Enter your password"
-                          className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0f17] px-3.5 py-2.5 pr-10 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none"
+                          type="email"
+                          value={fbEmailInput}
+                          onChange={(e) => setFbEmailInput(e.target.value)}
+                          placeholder="Linked Firebase Email"
+                          className="studio-input w-full rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#080b12] px-3 py-2 text-xs text-slate-950 dark:text-slate-100 focus:outline-none"
+                        />
+                        <input
+                          type="password"
+                          value={fbPasswordInput}
+                          onChange={(e) => setFbPasswordInput(e.target.value)}
+                          placeholder="Firebase Password"
+                          className="studio-input w-full rounded-lg border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#080b12] px-3 py-2 text-xs text-slate-950 dark:text-slate-100 focus:outline-none"
                         />
                         <button
-                          type="button"
-                          onClick={() => setShowStudentPass((v) => !v)}
-                          aria-label={showStudentPass ? 'Hide password' : 'Show password'}
-                          className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                          type="submit"
+                          disabled={busy}
+                          className="w-full min-h-[36px] rounded-lg bg-slate-950 dark:bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 dark:hover:bg-blue-500 disabled:opacity-50 transition-colors cursor-pointer"
                         >
-                          {showStudentPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          Sign In with Firebase Email
                         </button>
-                      </div>
+                      </form>
                     </div>
+                  )}
+                </div>
 
-                    <button
-                      type="submit"
-                      disabled={busy}
-                      className="w-full min-h-[44px] rounded-xl bg-blue-700 hover:bg-blue-800 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-700/25 disabled:opacity-50 transition-all cursor-pointer"
-                    >
-                      {busy ? 'Checking Credentials...' : 'Enter Student Dashboard'}
-                    </button>
-                  </form>
-
-                  {/* Optional Backward-Compatible Firebase Auth Sign-In (Preserves Canonical Student UID) */}
-                  <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2.5">
+                {/* One-Time Temporary Guest Join for Group Exams (No Signup / No Persistent Account) */}
+                {onGuestGroupJoin && (
+                  <div
+                    className="border-t border-slate-200/80 dark:border-white/[0.08] pt-4 space-y-3"
+                    data-testid="guest-group-join-section"
+                  >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                        Linked Firebase Account (Optional)
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+                        <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>Group Exam Invite?</span>
                       </span>
                       <button
                         type="button"
-                        onClick={() => setShowFirebaseAuthForm((v) => !v)}
-                        className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
+                        onClick={() => setShowGuestJoinForm((v) => !v)}
+                        data-testid="toggle-guest-join-btn"
+                        className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                       >
-                        {showFirebaseAuthForm ? 'Hide Firebase Sign-In' : 'Use Google / Email'}
+                        {showGuestJoinForm ? 'Hide Guest Join' : 'Join as One-Time Guest'}
                       </button>
                     </div>
-                    {showFirebaseAuthForm && (
-                      <div className="space-y-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0f141d] p-3">
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => void handleFirebaseGoogleSignIn('student')}
-                          className="w-full min-h-[36px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#131924] px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
-                        >
-                          Continue with Google (Mapped UID)
-                        </button>
-                        <form
-                          onSubmit={(e) => void handleFirebaseEmailSignIn(e, 'student')}
-                          className="space-y-2"
-                        >
-                          <input
-                            type="email"
-                            value={fbEmailInput}
-                            onChange={(e) => setFbEmailInput(e.target.value)}
-                            placeholder="Linked Firebase Email"
-                            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0f17] px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100"
-                          />
-                          <input
-                            type="password"
-                            value={fbPasswordInput}
-                            onChange={(e) => setFbPasswordInput(e.target.value)}
-                            placeholder="Firebase Password"
-                            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0f17] px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100"
-                          />
-                          <button
-                            type="submit"
-                            disabled={busy}
-                            className="w-full min-h-[34px] rounded-lg bg-slate-900 dark:bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
+
+                    {showGuestJoinForm && (
+                      <form
+                        onSubmit={(e) => void handleGuestGroupJoinSubmit(e)}
+                        className="space-y-3 rounded-xl border border-emerald-200/90 dark:border-emerald-500/25 bg-emerald-50/50 dark:bg-emerald-500/[0.07] p-3.5"
+                        data-testid="guest-join-form"
+                      >
+                        <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                          No account or signup required. Enter your <strong>Display Name</strong> and room code for single-use access to this Group Exam room only.
+                        </p>
+                        {guestErrorMsg && (
+                          <div
+                            role="alert"
+                            className="rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-2.5 py-2 text-xs text-rose-800 dark:text-rose-200"
                           >
-                            Sign In with Firebase Email
-                          </button>
-                        </form>
-                      </div>
+                            {guestErrorMsg}
+                          </div>
+                        )}
+                        <div>
+                          <label
+                            htmlFor="guest-room-code"
+                            className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                          >
+                            Group Room Code
+                          </label>
+                          <input
+                            id="guest-room-code"
+                            type="text"
+                            value={guestRoomCodeInput}
+                            onChange={(e) => setGuestRoomCodeInput(e.target.value.toUpperCase())}
+                            placeholder="e.g., K7M2-P9Q4"
+                            className="studio-input mt-1 w-full rounded-lg border border-slate-200/90 dark:border-white/[0.12] bg-white dark:bg-[#080b12] px-3 py-2 font-mono text-xs uppercase tracking-wider text-slate-950 dark:text-slate-100 focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="guest-display-name"
+                            className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                          >
+                            Your Display Name
+                          </label>
+                          <input
+                            id="guest-display-name"
+                            type="text"
+                            value={guestNameInput}
+                            onChange={(e) => setGuestNameInput(e.target.value)}
+                            placeholder="e.g., Rohan Sharma"
+                            maxLength={32}
+                            className="studio-input mt-1 w-full rounded-lg border border-slate-200/90 dark:border-white/[0.12] bg-white dark:bg-[#080b12] px-3 py-2 text-xs text-slate-950 dark:text-slate-100 focus:outline-none"
+                          />
+                        </div>
+                        <button
+                          type="submit"
+                          disabled={guestBusy}
+                          data-testid="guest-join-submit-btn"
+                          className="w-full min-h-[38px] rounded-lg bg-emerald-700 hover:bg-emerald-800 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 transition-colors cursor-pointer"
+                        >
+                          {guestBusy ? 'Joining Room...' : 'Join Group Exam Lobby'}
+                        </button>
+                      </form>
                     )}
                   </div>
+                )}
 
-                  {/* One-Time Temporary Guest Join for Group Exams (No Signup / No Persistent Account) */}
-                  {onGuestGroupJoin && (
-                    <div
-                      className="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-3"
-                      data-testid="guest-group-join-section"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                          <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Invited to a Group Exam?</span>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setShowGuestJoinForm((v) => !v)}
-                          data-testid="toggle-guest-join-btn"
-                          className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
-                        >
-                          {showGuestJoinForm ? 'Hide Guest Join' : 'Join as One-Time Guest'}
-                        </button>
-                      </div>
-
-                      {showGuestJoinForm && (
-                        <form
-                          onSubmit={(e) => void handleGuestGroupJoinSubmit(e)}
-                          className="space-y-3 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20 p-3.5"
-                          data-testid="guest-join-form"
-                        >
-                          <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
-                            No account or signup required. Enter your <strong>Display Name</strong> and room code for single-use access to this Group Exam room only.
-                          </p>
-                          {guestErrorMsg && (
-                            <div
-                              role="alert"
-                              className="rounded-md border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-2.5 py-2 text-xs text-red-800 dark:text-red-200"
-                            >
-                              {guestErrorMsg}
-                            </div>
-                          )}
-                          <div>
-                            <label
-                              htmlFor="guest-room-code"
-                              className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
-                            >
-                              Group Room Code
-                            </label>
-                            <input
-                              id="guest-room-code"
-                              type="text"
-                              value={guestRoomCodeInput}
-                              onChange={(e) => setGuestRoomCodeInput(e.target.value.toUpperCase())}
-                              placeholder="e.g., K7M2-P9Q4"
-                              className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0f17] px-3 py-2 font-mono text-xs uppercase tracking-wider text-slate-900 dark:text-slate-100"
-                            />
-                          </div>
-                          <div>
-                            <label
-                              htmlFor="guest-display-name"
-                              className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
-                            >
-                              Your Display Name
-                            </label>
-                            <input
-                              id="guest-display-name"
-                              type="text"
-                              value={guestNameInput}
-                              onChange={(e) => setGuestNameInput(e.target.value)}
-                              placeholder="e.g., Rohan Sharma"
-                              maxLength={32}
-                              className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0b0f17] px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
-                            />
-                          </div>
-                          <button
-                            type="submit"
-                            disabled={guestBusy}
-                            data-testid="guest-join-submit-btn"
-                            className="w-full min-h-[38px] rounded-lg bg-emerald-700 hover:bg-emerald-800 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 transition-colors cursor-pointer"
-                          >
-                            {guestBusy ? 'Joining Room...' : 'Join Group Exam Lobby'}
-                          </button>
-                        </form>
-                      )}
-                    </div>
-                  )}
-
-                  <div className="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-2 text-xs text-slate-500 dark:text-slate-400">
-                    <p>Invite-only access · Tab switching stays signed in; auto-logout triggers if offline continuously for 60 seconds.</p>
-                    <button
-                      type="button"
-                      onClick={() => setShowRulesModal(true)}
-                      className="inline-flex items-center gap-1.5 font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
-                    >
-                      <BookOpenText className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Read Rules, XP Formula &amp; Camera Policy</span>
-                    </button>
-                  </div>
+                <div className="border-t border-slate-200/80 dark:border-white/[0.08] pt-4 space-y-2 text-xs text-slate-500 dark:text-slate-400">
+                  <p className="leading-relaxed">
+                    Invite-only access · Tab switching stays signed in; auto-logout triggers if offline continuously for 60 seconds.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowRulesModal(true)}
+                    className="inline-flex items-center gap-1.5 font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
+                  >
+                    <BookOpenText className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Read Rules, XP Formula &amp; Camera Policy</span>
+                  </button>
                 </div>
-              </section>
-            </div>
+              </div>
+            </section>
           </div>
         )}
       </main>

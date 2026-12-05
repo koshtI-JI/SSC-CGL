@@ -51,12 +51,12 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({
   const summaryLabel = hasFailures
     ? `${effectiveFailed} sync failure${effectiveFailed === 1 ? '' : 's'} · needs review`
     : isOffline
-      ? `Offline · IndexedDB active${effectivePending > 0 ? ` (${effectivePending} queued)` : ''}`
+      ? `Offline · saving locally${effectivePending > 0 ? ` (${effectivePending} queued)` : ''}`
       : isQuota
         ? `Cloud quota paused · ${effectivePending} saved locally`
         : status === 'syncing'
-          ? `Syncing ${effectivePending} queued item${effectivePending === 1 ? '' : 's'}...`
-          : `${effectivePending} local change${effectivePending === 1 ? '' : 's'} queued`;
+          ? `Auto-syncing ${Math.max(1, effectivePending)} update${effectivePending === 1 ? '' : 's'}...`
+          : `Auto-syncing ${effectivePending} queued update${effectivePending === 1 ? '' : 's'}...`;
 
   return (
     <div

@@ -1183,46 +1183,43 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             <p className="font-medium leading-relaxed">{platformConfig.maintenanceBanner}</p>
           </div>
         )}
-        {/* Calm Personal Hero: Exam Countdown, Study Tools & Core Signals */}
-        <section className="relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#131924] p-6 shadow-[0_8px_28px_-10px_rgba(15,23,42,0.08)]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-700 via-indigo-600 to-emerald-500"
-          />
-          <div className="flex flex-col gap-5">
+        {/* Personal Arena Header: Exam Countdown, Study Tools & Core Signals */}
+        <section className="studio-surface relative overflow-hidden rounded-2xl p-6 sm:p-7">
+          <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div className="flex items-start gap-4 min-w-0">
                 {student.avatarDataUrl ? (
                   <img
                     src={student.avatarDataUrl}
                     alt={student.displayName}
-                    className="h-14 w-14 sm:h-16 sm:w-16 rounded-full object-cover border-2 border-blue-200 dark:border-blue-800 shrink-0 shadow-xs ring-2 ring-blue-500/15"
+                    className="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl object-cover border border-slate-200 dark:border-white/[0.12] shrink-0 shadow-xs"
                   />
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-full border-2 border-blue-200 dark:border-blue-800 bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-950/80 dark:to-indigo-950/60 font-display text-xl sm:text-2xl font-extrabold text-blue-800 dark:text-blue-200 shadow-xs"
+                    className="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-2xl bg-slate-950 dark:bg-blue-600/20 border border-slate-900 dark:border-blue-400/30 font-display text-xl sm:text-2xl font-extrabold text-white dark:text-blue-200 shadow-xs"
                   >
                     {(giftPrefs.nickname || student.displayName || 'A').trim().charAt(0).toUpperCase()}
                   </div>
                 )}
                 <div className="space-y-2 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs">
                     {!giftPrefs.calmFocusMode && <RankBadge tier={rankTier} variant="hero" />}
-                    <span className="inline-flex items-center rounded-full border border-slate-200 dark:border-slate-700/80 bg-slate-100/80 dark:bg-[#0f141d] px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="font-mono text-[11px] font-medium text-slate-600 dark:text-slate-300">
                       {!giftPrefs.calmFocusMode ? `Slot #${student.slotNumber} · ` : ''}
-                      {student.targetPost} (Cut-off {resolvedDreamPost.tier1Cutoff}/200)
+                      {student.targetPost} ({resolvedDreamPost.tier1Cutoff}/200)
                     </span>
+                    <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
                     <button
                       type="button"
                       onClick={() => setShowGiftSettings(true)}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold cursor-pointer transition-colors ${
+                      className={`inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold cursor-pointer transition-colors hover:underline ${
                         examCountdown.hasDate
-                          ? 'border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50'
-                          : 'border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200 hover:bg-rose-100'
+                          ? 'text-blue-700 dark:text-blue-400'
+                          : 'text-rose-700 dark:text-rose-400'
                       }`}
                     >
-                      <CalendarDays className="h-3 w-3" aria-hidden="true" />
+                      <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>
                         {examCountdown.hasDate
                           ? `${examCountdown.daysRemaining}d left · ${giftPrefs.targetExamName}`
@@ -1230,7 +1227,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                       </span>
                     </button>
                   </div>
-                  <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white [text-wrap:balance]">
+                  <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white [text-wrap:balance]">
                     {formatWelcomeTitle(student.targetPost, giftPrefs.nickname || student.displayName)}
                   </h1>
                   {giftPrefs.dailyNote.trim() && (
@@ -1239,10 +1236,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     </p>
                   )}
                   {!giftPrefs.calmFocusMode && (
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
                       XP Rule (&gt;80% solved): +{scoringConfig.xpAttemptBase} base · +{scoringConfig.xpPerCorrect}{' '}
                       XP/correct · +{scoringConfig.xpAccuracyBonus} bonus at &ge;
-                      {scoringConfig.xpAccuracyThreshold}% accuracy
+                      {scoringConfig.xpAccuracyThreshold}%
                     </p>
                   )}
                 </div>
@@ -1251,21 +1248,22 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowGiftSettings(true)}
-                className="self-start inline-flex items-center gap-1.5 rounded-xl border border-rose-200/80 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/25 px-3 py-1.5 text-xs font-semibold text-rose-800 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900/40 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                className="self-start inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-slate-50/90 dark:bg-white/[0.04] px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.08] active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer transition-all"
               >
-                <Gift className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  {giftMilestones.filter((m) => m.unlocked).length}/{giftMilestones.length} Rewards
+                <Gift className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                <span className="font-mono tabular-nums">
+                  {giftMilestones.filter((m) => m.unlocked).length}/{giftMilestones.length}
                 </span>
+                <span>Rewards</span>
               </button>
             </div>
 
-            {/* High-ROI Daily Study Tools Strip */}
+            {/* Unified High-ROI Daily Study Tools Strip */}
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setShowCalcSpeed(true)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-blue-700/20 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 px-4 py-2 text-xs font-semibold text-white shadow-xs active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer transition-all"
               >
                 <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>5-Min Speed Drill</span>
@@ -1273,42 +1271,42 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowVocabDeck(true)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-indigo-300 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 px-3.5 py-2 text-xs font-semibold text-indigo-900 dark:text-indigo-200 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.08] active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer transition-all"
               >
-                <BookOpenCheck className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+                <BookOpenCheck className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
                 <span>Vocab Cards ({vocabSummary.dueCount} due)</span>
               </button>
               <button
                 type="button"
                 onClick={() => setShowLastMinuteRevision(true)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-amber-300/90 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/30 px-3.5 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.08] active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer transition-all"
               >
-                <Star className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                <Star className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" aria-hidden="true" />
                 <span>Last-Minute ★</span>
               </button>
               {onOpenDestSimulator && (
                 <button
                   type="button"
                   onClick={onOpenDestSimulator}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#18202c] px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.08] active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer transition-all"
                 >
-                  <Keyboard className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" aria-hidden="true" />
+                  <Keyboard className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                   <span>DEST &amp; Computer</span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => setShowCustomMockBuilder(true)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#18202c] px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.08] active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer transition-all"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-slate-600 dark:text-slate-400" aria-hidden="true" />
+                <SlidersHorizontal className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                 <span>Custom Blueprint</span>
               </button>
               {pendingTestsCount > 0 && (
                 <button
                   type="button"
                   onClick={() => navigateTab('pending')}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#18202c] px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-amber-300/80 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 dark:hover:bg-amber-500/20 active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer transition-all"
                 >
                   <Clock className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                   <span>Pending ({pendingTestsCount})</span>
@@ -1318,14 +1316,14 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           </div>
 
           {giftPrefs.calmFocusMode ? (
-            <div className="mt-5 space-y-3 border-t border-slate-200 dark:border-slate-800 pt-4">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border border-emerald-200/70 dark:border-emerald-900/50 bg-emerald-50/50 dark:bg-emerald-950/20 px-4 py-3">
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+            <div className="mt-6 space-y-4 border-t border-slate-200/80 dark:border-white/[0.08] pt-5">
+              <div className="grid grid-cols-1 divide-y sm:grid-cols-3 sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-white/[0.08]">
+                <div className="py-3 sm:py-1 sm:pr-5">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                     Mock Accuracy
                   </div>
-                  <div className="mt-1 flex items-baseline justify-between font-mono tabular-nums">
-                    <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">
+                  <div className="mt-1.5 flex items-baseline justify-between font-mono tabular-nums">
+                    <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
                       {myLb?.avgAccuracy ?? 0}%
                     </span>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -1333,12 +1331,12 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     </span>
                   </div>
                 </div>
-                <div className="rounded-xl border border-amber-200/70 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20 px-4 py-3">
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+                <div className="py-3 sm:py-1 sm:px-5">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                     Study Streak
                   </div>
-                  <div className="mt-1 flex items-baseline justify-between font-mono tabular-nums">
-                    <span className="inline-flex items-center gap-1.5 text-2xl font-bold text-amber-700 dark:text-amber-300">
+                  <div className="mt-1.5 flex items-baseline justify-between font-mono tabular-nums">
+                    <span className="inline-flex items-center gap-1.5 text-2xl font-bold text-amber-700 dark:text-amber-400">
                       <Flame className="h-5 w-5" aria-hidden="true" />
                       {aspirantCoach.streak.currentStreakDays}d
                     </span>
@@ -1347,12 +1345,12 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     </span>
                   </div>
                 </div>
-                <div className="rounded-xl border border-blue-200/70 dark:border-blue-900/50 bg-blue-50/50 dark:bg-blue-950/20 px-4 py-3">
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-400">
+                <div className="py-3 sm:py-1 sm:pl-5">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                     Due Revision Today
                   </div>
-                  <div className="mt-1 flex items-baseline justify-between font-mono tabular-nums">
-                    <span className="text-2xl font-bold text-blue-700 dark:text-blue-300">
+                  <div className="mt-1.5 flex items-baseline justify-between font-mono tabular-nums">
+                    <span className="text-2xl font-bold text-blue-700 dark:text-blue-400">
                       {dueRevisionCount + vocabSummary.dueCount}
                     </span>
                     <button
@@ -1373,17 +1371,17 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowGiftSettings(true)}
-                    className="w-full flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200/70 dark:border-rose-900/50 bg-rose-50/40 dark:bg-rose-950/15 px-4 py-2.5 text-left text-xs hover:border-rose-300 cursor-pointer transition-colors"
+                    className="w-full flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/80 dark:bg-white/[0.03] px-4 py-2.5 text-left text-xs hover:border-slate-300 dark:hover:border-white/[0.15] cursor-pointer transition-colors"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <Gift className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+                      <Gift className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                       <span className="font-semibold text-slate-800 dark:text-slate-100 truncate">
                         {nextLocked
                           ? `Next Treat (${nextLocked.title} · ${nextLocked.progressText}): ${nextLocked.rewardText}`
                           : `All ${giftMilestones.length} Milestones Unlocked! Latest: ${latestUnlocked?.rewardText ?? ''}`}
                       </span>
                     </div>
-                    <span className="text-[11px] font-semibold text-rose-700 dark:text-rose-300 shrink-0">
+                    <span className="text-[11px] font-semibold text-blue-700 dark:text-blue-400 shrink-0">
                       Customize Treats →
                     </span>
                   </button>
@@ -1392,17 +1390,17 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             </div>
           ) : (
             <>
-              <div className="mt-6 grid grid-cols-2 gap-3 border-t border-slate-200 dark:border-slate-800 pt-5 sm:grid-cols-5">
-                <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0f141d] px-3.5 py-3">
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <div className="mt-6 grid grid-cols-2 gap-y-4 border-t border-slate-200/80 dark:border-white/[0.08] pt-5 sm:grid-cols-5 sm:divide-x sm:divide-slate-200/80 dark:sm:divide-white/[0.08]">
+                <div className="pr-4">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                     Cohort Rank
                   </div>
-                  <div className="mt-1 font-mono text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                  <div className="mt-1.5 font-mono text-2xl font-bold text-slate-950 dark:text-white tabular-nums">
                     {myRankIndex >= 0 ? `#${myRankIndex + 1} / ${ranked.length}` : '—'}
                   </div>
                 </div>
-                <div className="rounded-xl border border-blue-200/70 dark:border-blue-900/50 bg-blue-50/50 dark:bg-blue-950/25 px-3.5 py-3">
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-400">
+                <div className="sm:px-4">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                     Total XP
                   </div>
                   <motion.div
@@ -1410,24 +1408,24 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     initial={{ scale: 1.08 }}
                     animate={{ scale: 1 }}
                     transition={{ duration: 0.35 }}
-                    className="mt-1 font-mono text-2xl font-bold text-blue-700 dark:text-blue-300 tabular-nums"
+                    className="mt-1.5 font-mono text-2xl font-bold text-blue-700 dark:text-blue-400 tabular-nums"
                   >
                     {myLb?.totalXp ?? 0} XP
                   </motion.div>
                 </div>
-                <div className="rounded-xl border border-emerald-200/70 dark:border-emerald-900/50 bg-emerald-50/50 dark:bg-emerald-950/25 px-3.5 py-3">
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+                <div className="pr-4 sm:px-4">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                     Average Accuracy
                   </div>
-                  <div className="mt-1 font-mono text-2xl font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
+                  <div className="mt-1.5 font-mono text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                     {myLb?.avgAccuracy ?? 0}%
                   </div>
                 </div>
-                <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0f141d] px-3.5 py-3">
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <div className="sm:px-4">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                     Study Time
                   </div>
-                  <div className="mt-1 font-mono text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                  <div className="mt-1.5 font-mono text-2xl font-bold text-slate-950 dark:text-white tabular-nums">
                     <LiveStudyTimeValue
                       uid={student.uid}
                       baseTotalSec={activitySummary.totalStudySec}
@@ -1435,14 +1433,14 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     />
                   </div>
                 </div>
-                <div className="col-span-2 sm:col-span-1 rounded-xl border border-indigo-200/70 dark:border-indigo-900/50 bg-indigo-50/50 dark:bg-indigo-950/25 px-3.5 py-3">
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-400">
+                <div className="col-span-2 sm:col-span-1 sm:pl-4">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                     Reward Rate
                   </div>
                   <button
                     type="button"
                     onClick={() => navigateTab('progress')}
-                    className="mt-1 text-left font-mono text-lg sm:text-xl font-bold text-indigo-700 dark:text-indigo-300 hover:underline tabular-nums cursor-pointer"
+                    className="mt-1.5 text-left font-mono text-lg sm:text-xl font-bold text-amber-700 dark:text-amber-400 hover:underline tabular-nums cursor-pointer"
                   >
                     {activitySummary.rewardMultiplier.toFixed(2)}x · {activitySummary.tierLabel}
                   </button>

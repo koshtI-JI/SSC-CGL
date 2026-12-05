@@ -7,6 +7,7 @@ import {
   CloudCheck,
   CloudOff,
   FileText,
+  Play,
   RefreshCw,
   Search,
 } from 'lucide-react';
@@ -29,6 +30,11 @@ import {
   type SyllabusCatalog,
   type SyllabusNoteDoc,
 } from '../utils/syllabusTaxonomy';
+import {
+  extractMicroTopicSubTopics,
+  matchesSubTopicQuestion,
+  type SyllabusSubTopic,
+} from '../utils/syllabusSubTopics';
 import {
   repositorySyncService,
   type RepositorySyncSnapshot,
@@ -95,9 +101,22 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
   const [expandedSubSections, setExpandedSubSections] = useState<Record<string, boolean>>({
     ga_history__ancient: true,
   });
-  const [selectedTopic, setSelectedTopic] = useState<FlattenedMicroTopic | null>(null);
+  const [expandedMicroTopics, setExpandedMicroTopics] = useState<Record<string, boolean>>({});
+  const [modalLaunch, setModalLaunch] = useState<{
+    topic: FlattenedMicroTopic;
+    subTopic: SyllabusSubTopic | null;
+    initialMode: 'actions' | 'reader' | 'test_setup';
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [showPatternGuide, setShowPatternGuide] = useState(false);
+
+  const openTopicModal = (
+    topic: FlattenedMicroTopic,
+    subTopic: SyllabusSubTopic | null = null,
+    initialMode: 'actions' | 'reader' | 'test_setup' = 'actions'
+  ) => {
+    setModalLaunch({ topic, subTopic, initialMode });
+  };
 
   const patternConfig2026 = useMemo(() => getExamPatternConfig('2026'), []);
   const activePyqReport = useMemo(() => analyzePyqDataset(questions), [questions]);
@@ -158,7 +177,7 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
       findMicroTopicById(catalog, initialTopicId) ||
       flat.find((t) => t.legacySlug === initialTopicId || t.microTopicId === initialTopicId);
     if (found) {
-      setSelectedTopic(found);
+      openTopicModal(found, null, 'actions');
       onClearInitialTopic?.();
     }
   }, [initialTopicId, catalog, onClearInitialTopic]);
@@ -299,7 +318,7 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
               Syllabus &amp; Topic Tracker
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Three-level bilingual SSC CGL roadmap. Select any micro-topic to study notes, mark read, or launch a strict exact-chapter test.
+              Four-level bilingual SSC CGL roadmap. Click any chapter to expand its subtopics, or study &amp; test either the full chapter or any single subtopic.
             </p>
           </div>
           <div className="flex items-center gap-2.5 text-xs">
@@ -522,7 +541,7 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
             </span>
             <button
               type="button"
-              onClick={() => setSelectedTopic(buildCustomStudyMicroTopic(searchQuery, semanticResolution))}
+              onClick={() => openTopicModal(buildCustomStudyMicroTopic(searchQuery, semanticResolution), null, 'reader')}
               className="rounded-lg bg-blue-700 hover:bg-blue-800 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer shrink-0"
             >
               Study &ldquo;{semanticResolution.rawQuery}&rdquo; Now
@@ -537,7 +556,7 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
                 <button
                   key={m.topic.microTopicId}
                   type="button"
-                  onClick={() => setSelectedTopic(m.topic)}
+                  onClick={() => openTopicModal(m.topic, null, 'actions')}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 dark:border-blue-800 bg-white dark:bg-[#161b24] px-2.5 py-1 text-xs font-medium text-slate-800 dark:text-slate-200 hover:border-blue-500 cursor-pointer"
                 >
                   <span>{m.topic.titleEn}</span>
@@ -551,7 +570,7 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
         </section>
       )}
 
-      {/* 3-Level Hierarchical Accordion */}
+      {/* 4-Level Hierarchical Accordion (Subject -> SubSection -> Chapter -> Subtopics) */}
       <section className="space-y-3">
         {filteredSubjects.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161b24] p-8 text-center space-y-3">
@@ -563,8 +582,10 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
                 <button
                   type="button"
                   onClick={() =>
-                    setSelectedTopic(
-                      buildCustomStudyMicroTopic(searchQuery, semanticResolution ?? undefined)
+                    openTopicModal(
+                      buildCustomStudyMicroTopic(searchQuery, semanticResolution ?? undefined),
+                      null,
+                      'reader'
                     )
                   }
                   className="rounded-lg bg-blue-700 hover:bg-blue-800 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
@@ -680,21 +701,37 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
                             </span>
                           </button>
 
-                          {/* Level 3: Micro-Topic Cards */}
+                          {/* Level 3: Expandable Micro-Topic Cards + Level 4 Subtopics */}
                           {isSubOpen && (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 px-5 sm:px-7 pb-4 pt-1">
                               {sub.microTopics.map((topic) => {
                                 const rec = progressByTopic[topic.microTopicId];
                                 const badge = computeMicroTopicBadge(rec);
                                 const badgeMeta = BADGE_LABEL[badge];
-                                const qCount = questions.filter((q) =>
-                                  matchesExactMicroTopic(q, {
-                                    subjectId: topic.subjectId,
-                                    subSectionId: topic.subSectionId,
-                                    microTopicId: topic.microTopicId,
-                                  })
-                                ).length;
+                                const parentKey = {
+                                  subjectId: topic.subjectId,
+                                  subSectionId: topic.subSectionId,
+                                  microTopicId: topic.microTopicId,
+                                };
+                                const topicQuestions = questions.filter((q) =>
+                                  matchesExactMicroTopic(q, parentKey)
+                                );
+                                const qCount = topicQuestions.length;
                                 const nCount = noteCountByTopic[topic.microTopicId] ?? 0;
+                                const subTopics = extractMicroTopicSubTopics(topic);
+                                const trimmedSearch = searchQuery.trim().toLowerCase();
+                                const hasSubTopicSearchMatch =
+                                  trimmedSearch.length >= 2 &&
+                                  subTopics.some(
+                                    (st) =>
+                                      st.titleEn.toLowerCase().includes(trimmedSearch) ||
+                                      (st.titleHi || '').toLowerCase().includes(trimmedSearch) ||
+                                      st.keywords.some((k) => k.includes(trimmedSearch))
+                                  );
+                                const isTopicOpen =
+                                  expandedMicroTopics[topic.microTopicId] !== undefined
+                                    ? Boolean(expandedMicroTopics[topic.microTopicId])
+                                    : hasSubTopicSearchMatch;
 
                                 const flatTopic: FlattenedMicroTopic = {
                                   ...topic,
@@ -706,52 +743,195 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
                                 };
 
                                 return (
-                                  <button
+                                  <div
                                     key={topic.microTopicId}
-                                    type="button"
-                                    onClick={() => setSelectedTopic(flatTopic)}
-                                    className="w-full text-left rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#171d28] p-4 hover:border-blue-600 dark:hover:border-blue-500 transition-colors cursor-pointer"
+                                    data-testid={`micro-topic-card-${topic.microTopicId}`}
+                                    className={`rounded-xl border transition-colors overflow-hidden bg-white dark:bg-[#171d28] ${
+                                      isTopicOpen
+                                        ? 'md:col-span-2 border-blue-500/70 dark:border-blue-500/60'
+                                        : 'border-slate-200 dark:border-slate-700/80 hover:border-blue-600 dark:hover:border-blue-500'
+                                    }`}
                                   >
-                                    <div className="flex items-start justify-between gap-2">
-                                      <div className="min-w-0">
-                                        <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                                          {topic.titleEn}
+                                    {/* Clickable Chapter Header -> Expands/Collapses Subtopics */}
+                                    <button
+                                      type="button"
+                                      aria-expanded={isTopicOpen}
+                                      onClick={() =>
+                                        setExpandedMicroTopics((prev) => ({
+                                          ...prev,
+                                          [topic.microTopicId]: !isTopicOpen,
+                                        }))
+                                      }
+                                      className="w-full text-left p-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors cursor-pointer"
+                                    >
+                                      <div className="flex items-start justify-between gap-2.5">
+                                        <div className="flex items-start gap-2.5 min-w-0">
+                                          {isTopicOpen ? (
+                                            <ChevronDown
+                                              className="mt-0.5 h-4 w-4 text-blue-700 dark:text-blue-400 shrink-0"
+                                              aria-hidden="true"
+                                            />
+                                          ) : (
+                                            <ChevronRight
+                                              className="mt-0.5 h-4 w-4 text-slate-400 shrink-0"
+                                              aria-hidden="true"
+                                            />
+                                          )}
+                                          <div className="min-w-0">
+                                            <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                                              {topic.titleEn}
+                                            </div>
+                                            <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                                              {topic.titleHi}
+                                            </div>
+                                          </div>
                                         </div>
-                                        <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                                          {topic.titleHi}
+                                        <span className={`text-xs font-semibold whitespace-nowrap shrink-0 ${badgeMeta.cls}`}>
+                                          {badgeMeta.text}
+                                        </span>
+                                      </div>
+
+                                      <div className="mt-3 pl-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                                        <span className="font-medium text-blue-700 dark:text-blue-400">
+                                          {subTopics.length} subtopics
+                                        </span>
+                                        <span aria-hidden="true">·</span>
+                                        <span>{qCount} exact Qs</span>
+                                        <span aria-hidden="true">·</span>
+                                        <span>{rec?.testsAttempted ?? 0} tests</span>
+                                        <span aria-hidden="true">·</span>
+                                        <span>Best: {rec?.bestAccuracy ? `${rec.bestAccuracy}%` : '—'}</span>
+                                        {nCount > 0 && (
+                                          <>
+                                            <span aria-hidden="true">·</span>
+                                            <span className="inline-flex items-center gap-1 text-blue-700 dark:text-blue-400 font-medium">
+                                              <FileText className="h-3 w-3" aria-hidden="true" />
+                                              {nCount} notes
+                                            </span>
+                                          </>
+                                        )}
+                                        {rec?.markedAsRead && (
+                                          <>
+                                            <span aria-hidden="true">·</span>
+                                            <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
+                                              <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                                              Read
+                                            </span>
+                                          </>
+                                        )}
+                                      </div>
+                                    </button>
+
+                                    {/* Expanded Drawer: Full Chapter Actions + Individual Subtopics */}
+                                    {isTopicOpen && (
+                                      <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#11151d]">
+                                        {/* Full Chapter Action Bar */}
+                                        <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-slate-200/80 dark:border-slate-800">
+                                          <div className="min-w-0">
+                                            <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                                              Complete Chapter · {topic.titleEn}
+                                            </div>
+                                            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                                              Study or take a full test covering all {subTopics.length} subtopics together
+                                            </div>
+                                          </div>
+                                          <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                            <button
+                                              type="button"
+                                              aria-label={`Study full chapter: ${topic.titleEn}`}
+                                              onClick={() => openTopicModal(flatTopic, null, 'reader')}
+                                              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                                            >
+                                              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                                              <span>Study Full Chapter</span>
+                                            </button>
+                                            <button
+                                              type="button"
+                                              aria-label={`Test full chapter: ${topic.titleEn}`}
+                                              onClick={() => openTopicModal(flatTopic, null, 'test_setup')}
+                                              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                                            >
+                                              <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                                              <span>Full Chapter Test</span>
+                                            </button>
+                                            <button
+                                              type="button"
+                                              aria-label={`Overview and progress: ${topic.titleEn}`}
+                                              onClick={() => openTopicModal(flatTopic, null, 'actions')}
+                                              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#161b24] px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                                            >
+                                              Overview
+                                            </button>
+                                          </div>
+                                        </div>
+
+                                        {/* Level 4: Individual Subtopics List */}
+                                        <div className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
+                                          {subTopics.map((st, stIdx) => {
+                                            const stQCount = topicQuestions.filter((q) =>
+                                              matchesSubTopicQuestion(q, parentKey, st)
+                                            ).length;
+                                            const isSearchHit =
+                                              trimmedSearch.length >= 2 &&
+                                              (st.titleEn.toLowerCase().includes(trimmedSearch) ||
+                                                (st.titleHi || '').toLowerCase().includes(trimmedSearch));
+
+                                            return (
+                                              <div
+                                                key={st.subTopicId}
+                                                className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-4 sm:px-5 py-2.5 transition-colors ${
+                                                  isSearchHit
+                                                    ? 'bg-blue-50/80 dark:bg-blue-950/30'
+                                                    : 'hover:bg-white/80 dark:hover:bg-[#171d28]/70'
+                                                }`}
+                                              >
+                                                <div className="flex items-start gap-2.5 min-w-0">
+                                                  <span className="font-mono text-[11px] font-semibold text-slate-400 dark:text-slate-500 tabular-nums pt-0.5 shrink-0">
+                                                    {String(stIdx + 1).padStart(2, '0')}.
+                                                  </span>
+                                                  <div className="min-w-0">
+                                                    <div className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200">
+                                                      {st.titleEn}
+                                                    </div>
+                                                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                                                      {st.titleHi && <span>{st.titleHi}</span>}
+                                                      {st.titleHi && <span aria-hidden="true">·</span>}
+                                                      <span>
+                                                        {stQCount > 0
+                                                          ? `${stQCount} matched Qs`
+                                                          : 'AI Study & Practice Ready'}
+                                                      </span>
+                                                    </div>
+                                                  </div>
+                                                </div>
+
+                                                <div className="flex items-center gap-2 pl-6 sm:pl-0 shrink-0">
+                                                  <button
+                                                    type="button"
+                                                    aria-label={`Study subtopic: ${st.titleEn}`}
+                                                    onClick={() => openTopicModal(flatTopic, st, 'reader')}
+                                                    className="inline-flex items-center gap-1 rounded-lg border border-blue-200 dark:border-blue-800/80 bg-white dark:bg-[#161b24] px-2.5 py-1.5 text-xs font-semibold text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                                                  >
+                                                    <BookOpen className="h-3 w-3" aria-hidden="true" />
+                                                    <span>Study</span>
+                                                  </button>
+                                                  <button
+                                                    type="button"
+                                                    aria-label={`Test subtopic: ${st.titleEn}`}
+                                                    onClick={() => openTopicModal(flatTopic, st, 'test_setup')}
+                                                    className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 dark:border-emerald-800/80 bg-white dark:bg-[#161b24] px-2.5 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                                                  >
+                                                    <Play className="h-3 w-3" aria-hidden="true" />
+                                                    <span>Test</span>
+                                                  </button>
+                                                </div>
+                                              </div>
+                                            );
+                                          })}
                                         </div>
                                       </div>
-                                      <span className={`text-xs font-semibold whitespace-nowrap shrink-0 ${badgeMeta.cls}`}>
-                                        {badgeMeta.text}
-                                      </span>
-                                    </div>
-
-                                    <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                                      <span>{qCount} exact Qs</span>
-                                      <span aria-hidden="true">·</span>
-                                      <span>{rec?.testsAttempted ?? 0} tests</span>
-                                      <span aria-hidden="true">·</span>
-                                      <span>Best: {rec?.bestAccuracy ? `${rec.bestAccuracy}%` : '—'}</span>
-                                      {nCount > 0 && (
-                                        <>
-                                          <span aria-hidden="true">·</span>
-                                          <span className="inline-flex items-center gap-1 text-blue-700 dark:text-blue-400 font-medium">
-                                            <FileText className="h-3 w-3" aria-hidden="true" />
-                                            {nCount} notes
-                                          </span>
-                                        </>
-                                      )}
-                                      {rec?.markedAsRead && (
-                                        <>
-                                          <span aria-hidden="true">·</span>
-                                          <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
-                                            <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                                            Read
-                                          </span>
-                                        </>
-                                      )}
-                                    </div>
-                                  </button>
+                                    )}
+                                  </div>
                                 );
                               })}
                             </div>
@@ -778,11 +958,14 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
         <span>{catalog.provenance.disclaimer}</span>
       </footer>
 
-      {selectedTopic && (
+      {modalLaunch && (
         <TopicActionModal
-          topic={selectedTopic}
+          key={`${modalLaunch.topic.microTopicId}__${modalLaunch.subTopic?.subTopicId || 'full'}__${modalLaunch.initialMode}`}
+          topic={modalLaunch.topic}
+          initialSubTopic={modalLaunch.subTopic}
+          initialMode={modalLaunch.initialMode}
           student={student}
-          progress={progressByTopic[selectedTopic.microTopicId]}
+          progress={progressByTopic[modalLaunch.topic.microTopicId]}
           notes={notes}
           allQuestions={questions}
           scoringConfig={scoringConfig}
@@ -790,7 +973,7 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
           onToggleRead={handleToggleRead}
           onStartTopicTest={onStartTopicTest}
           onQuestionsAdded={onQuestionsUpdated}
-          onClose={() => setSelectedTopic(null)}
+          onClose={() => setModalLaunch(null)}
         />
       )}
     </div>

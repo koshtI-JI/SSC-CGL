@@ -180,6 +180,103 @@ export function requeueFailedOpsForRetry(
   };
 }
 
+export const AUTO_RECOVERY_TRANSIENT_COOLDOWN_MS = 60_000;
+export const AUTO_RECOVERY_PERMANENT_COOLDOWN_MS = 5 * 60_000;
+
+const SYNC_ENTITY_PRIORITY: Record<PendingSyncOp['entity'], number> = {
+  adminCredentials: 0,
+  scoring: 0,
+  platformConfig: 0,
+  vipInvite: 0,
+  student: 1,
+  question: 2,
+  task: 2,
+  correctedQuestionOverride: 2,
+  test: 3,
+  attempt: 4,
+  leaderboard: 4,
+  xpLedger: 4,
+  revisionItem: 4,
+  supportTicket: 4,
+  reportedQuery: 4,
+  vipInviteDelete: 5,
+  questionDelete: 5,
+  testDelete: 5,
+  taskDelete: 5,
+  revisionItemDelete: 5,
+};
+
+/**
+ * Orders queued sync operations so parent documents (students, questions, tests)
+ * always sync before dependent records (attempts, revision items, deletes).
+ */
+export function sortPendingOpsByDependency(
+  ops: readonly PendingSyncOp[]
+): PendingSyncOp[] {
+  return [...ops].sort((a, b) => {
+    const prioDiff = (SYNC_ENTITY_PRIORITY[a.entity] ?? 4) - (SYNC_ENTITY_PRIORITY[b.entity] ?? 4);
+    if (prioDiff !== 0) return prioDiff;
+    return (a.queuedAtMs ?? 0) - (b.queuedAtMs ?? 0);
+  });
+}
+
+/**
+ * Computes milliseconds until the next queued op is ready for automatic background retry.
+ * Returns 0 if at least one op is ready right now, or null if the queue is empty.
+ */
+export function getNextSyncRetryDelayMs(
+  pendingOps: readonly PendingSyncOp[],
+  nowMs: number = Date.now()
+): number | null {
+  if (pendingOps.length === 0) return null;
+  let earliestMs = Infinity;
+  for (const op of pendingOps) {
+    const targetMs =
+      op.nextRetryAtMs && Number.isFinite(op.nextRetryAtMs) ? op.nextRetryAtMs : nowMs;
+    if (targetMs <= nowMs) return 0;
+    if (targetMs < earliestMs) earliestMs = targetMs;
+  }
+  if (!Number.isFinite(earliestMs)) return 0;
+  return Math.max(500, Math.min(MAX_SYNC_BACKOFF_MS, earliestMs - nowMs));
+}
+
+/**
+ * Selects quarantined failed operations that are eligible for automatic background
+ * self-healing (transient failures after cooldown, plus bounded one-time recovery
+ * for previously permanent failures after rule/schema fixes).
+ */
+export function selectAutoRecoverableFailedOps(
+  failedOps: readonly FailedSyncOp[],
+  options?: {
+    nowMs?: number;
+    forceTransient?: boolean;
+    includePermanentOnce?: boolean;
+    attemptedPermanentKeys?: ReadonlySet<string>;
+    transientCooldownMs?: number;
+    permanentCooldownMs?: number;
+  }
+): FailedSyncOp[] {
+  if (failedOps.length === 0) return [];
+  const nowMs = options?.nowMs ?? Date.now();
+  const forceTransient = Boolean(options?.forceTransient);
+  const includePermanentOnce = Boolean(options?.includePermanentOnce);
+  const attemptedPermanentKeys = options?.attemptedPermanentKeys;
+  const transientCooldownMs =
+    options?.transientCooldownMs ?? AUTO_RECOVERY_TRANSIENT_COOLDOWN_MS;
+  const permanentCooldownMs =
+    options?.permanentCooldownMs ?? AUTO_RECOVERY_PERMANENT_COOLDOWN_MS;
+
+  return failedOps.filter((op) => {
+    const lastTs = op.lastAttemptAtMs ?? op.failedAtMs ?? 0;
+    if (!op.permanent) {
+      return forceTransient || nowMs - lastTs >= transientCooldownMs;
+    }
+    if (!includePermanentOnce) return false;
+    if (attemptedPermanentKeys?.has(op.key)) return false;
+    return nowMs - lastTs >= permanentCooldownMs || lastTs === 0 || forceTransient;
+  });
+}
+
 export function computeSyncHealthState(params: {
   isOnline: boolean;
   isSyncing: boolean;

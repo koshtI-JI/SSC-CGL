@@ -53,8 +53,30 @@ export function createPathToCglServer(options?: {
 
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Frame-Options', 'DENY');
-    res.setHeader('Content-Security-Policy', "frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+    if (req.path.startsWith('/api/')) {
+      res.setHeader('X-Frame-Options', 'DENY');
+      res.setHeader('Content-Security-Policy', "frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+    } else {
+      const extraAncestors = (process.env.FRAME_ANCESTORS_ALLOWED || '')
+        .split(/\s+/)
+        .map((s) => s.trim())
+        .filter((s) => /^https:\/\/[a-zA-Z0-9.*:-]+$/.test(s))
+        .join(' ');
+      const frameAncestors = [
+        "'self'",
+        'https://aistudio.google.com',
+        'https://*.google.com',
+        'https://*.usercontent.goog',
+        'https://*.gstatic.com',
+        extraAncestors,
+      ]
+        .filter(Boolean)
+        .join(' ');
+      res.setHeader(
+        'Content-Security-Policy',
+        `frame-ancestors ${frameAncestors}; object-src 'none'; base-uri 'self'`
+      );
+    }
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
 

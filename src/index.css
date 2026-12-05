@@ -3,30 +3,31 @@
 
 @layer base {
   :root {
-    --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
-    --font-sans: "DM Sans", system-ui, sans-serif;
+    --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+    --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, monospace;
-    --surface-canvas: #f8fafc;
+    --surface-canvas: #f6f7f9;
     --surface-elevated: #ffffff;
-    --surface-subtle: #f1f5f9;
-    --border-subtle: #e2e8f0;
-    --border-strong: #cbd5e1;
-    --ink-primary: #0f172a;
+    --surface-subtle: #eff2f6;
+    --border-subtle: rgba(15, 23, 42, 0.085);
+    --border-strong: rgba(15, 23, 42, 0.16);
+    --ink-primary: #0b1120;
     --ink-secondary: #475569;
-    --accent-primary: #1d4ed8;
-    --accent-success: #047857;
-    --accent-warning: #b45309;
-    --accent-danger: #be123c;
+    --accent-primary: #2563eb;
+    --accent-success: #059669;
+    --accent-warning: #d97706;
+    --accent-danger: #e11d48;
+    --ease-studio: cubic-bezier(0.16, 1, 0.3, 1);
     color-scheme: light;
   }
 
   .dark {
-    --surface-canvas: #0b0f17;
-    --surface-elevated: #131924;
-    --surface-subtle: #182130;
-    --border-subtle: #1e293b;
-    --border-strong: #334155;
-    --ink-primary: #f1f5f9;
+    --surface-canvas: #080b12;
+    --surface-elevated: #0f1522;
+    --surface-subtle: #141c2c;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --ink-primary: #f8fafc;
     --ink-secondary: #94a3b8;
     --accent-primary: #3b82f6;
     --accent-success: #10b981;
@@ -46,6 +47,7 @@
     background-color: var(--surface-canvas);
     color: var(--ink-primary);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   .dark body {
@@ -55,10 +57,21 @@
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 
   .font-mono, .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background-color: rgba(37, 99, 235, 0.18);
+    color: inherit;
+  }
+
+  .dark ::selection {
+    background-color: rgba(59, 130, 246, 0.32);
+    color: #ffffff;
   }
 
   button:focus-visible,
@@ -82,20 +95,50 @@
   }
 }
 
-/* Subtle SSC CGL Command Desk architectural grid & ambient radial backdrop */
+/* Precision Tactical Studio architectural grid & atmospheric lighting */
 .bg-arena-backdrop {
   background-color: var(--surface-canvas);
   background-image:
-    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(29, 78, 216, 0.09), transparent 70%),
-    radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.16) 1px, transparent 0);
-  background-size: 100% 100%, 24px 24px;
+    radial-gradient(ellipse 75% 45% at 20% -10%, rgba(37, 99, 235, 0.075), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 88% -5%, rgba(217, 119, 6, 0.045), transparent 60%),
+    radial-gradient(circle at 1px 1px, rgba(15, 23, 42, 0.075) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
 }
 
 .dark .bg-arena-backdrop {
   background-image:
-    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(59, 130, 246, 0.14), transparent 70%),
-    radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.09) 1px, transparent 0);
-  background-size: 100% 100%, 24px 24px;
+    radial-gradient(ellipse 75% 48% at 20% -12%, rgba(59, 130, 246, 0.14), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 88% -5%, rgba(245, 158, 11, 0.065), transparent 60%),
+    radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.08) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+.studio-surface {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 14px 36px -18px rgba(15, 23, 42, 0.12);
+}
+
+.dark .studio-surface {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.055),
+    0 18px 44px -20px rgba(0, 0, 0, 0.72);
+}
+
+.studio-input {
+  transition: border-color 160ms var(--ease-studio), box-shadow 160ms var(--ease-studio), background-color 160ms var(--ease-studio);
+}
+
+.studio-input:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.dark .studio-input:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
 }
 
 .no-scrollbar::-webkit-scrollbar {

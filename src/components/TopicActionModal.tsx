@@ -25,9 +25,15 @@ import {
 } from '../utils/microTopicFilter';
 import { isSafeExternalPdfUrl, parseSafeMarkdownBlocks } from '../utils/safeMarkdown';
 import type { FlattenedMicroTopic, SyllabusNoteDoc } from '../utils/syllabusTaxonomy';
+import {
+  extractMicroTopicSubTopics,
+  selectSubTopicQuestions,
+  type SyllabusSubTopic,
+} from '../utils/syllabusSubTopics';
 
 interface TopicActionModalProps {
   topic: FlattenedMicroTopic;
+  initialSubTopic?: SyllabusSubTopic | null;
   student: StudentProfile;
   progress: MicroTopicProgressRecord | undefined;
   notes: SyllabusNoteDoc[];
@@ -51,6 +57,7 @@ const BADGE_META = {
 
 export const TopicActionModal: React.FC<TopicActionModalProps> = ({
   topic,
+  initialSubTopic = null,
   student,
   progress,
   notes,
@@ -67,6 +74,7 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
   const [viewMode, setViewMode] = useState<'actions' | 'reader' | 'test_setup'>(
     initialMode ?? (isCustomTopic ? 'reader' : 'actions')
   );
+  const [activeSubTopic, setActiveSubTopic] = useState<SyllabusSubTopic | null>(initialSubTopic);
   const [selectedNoteIdx, setSelectedNoteIdx] = useState(0);
   const [readBusy, setReadBusy] = useState(false);
 
@@ -76,13 +84,23 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
   const [revealedMiniCheck, setRevealedMiniCheck] = useState<Record<number, boolean>>({});
   const [revealedVaultIds, setRevealedVaultIds] = useState<Record<string, boolean>>({});
 
-  // Strict Micro-Topic Test setup state
+  // Strict Micro-Topic / Subtopic Test setup state
   const [requestedCount, setRequestedCount] = useState<number>(10);
   const [includeAiPractice, setIncludeAiPractice] = useState<boolean>(true);
   const [genBusy, setGenBusy] = useState(false);
   const [launchBusy, setLaunchBusy] = useState(false);
   const [localGeneratedQs, setLocalGeneratedQs] = useState<QuestionDoc[]>([]);
   const [statusMessage, setStatusMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const subTopics = useMemo(() => extractMicroTopicSubTopics(topic), [topic]);
+
+  const handleSelectScope = (nextSubTopic: SyllabusSubTopic | null, nextMode?: 'actions' | 'reader' | 'test_setup') => {
+    setActiveSubTopic(nextSubTopic);
+    setAiRevision(null);
+    setRevealedMiniCheck({});
+    setStatusMessage(null);
+    if (nextMode) setViewMode(nextMode);
+  };
 
   const activeNotes = useMemo(
     () => notes.filter((n) => !n.archived && n.microTopicId === topic.microTopicId),
@@ -117,7 +135,7 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
       });
   }, [revisionItems, combinedQuestions, topic.microTopicId, topic.titleEn, topic.aliases, topic.examSubjectKey]);
 
-  const exactPool = useMemo(
+  const fullChapterPool = useMemo(
     () =>
       selectExactMicroTopicQuestions(
         combinedQuestions,
@@ -131,6 +149,33 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
       ),
     [combinedQuestions, topic.subjectId, topic.subSectionId, topic.microTopicId, requestedCount, includeAiPractice]
   );
+
+  const exactPool = useMemo(() => {
+    if (!activeSubTopic) return fullChapterPool;
+    return selectSubTopicQuestions(
+      combinedQuestions,
+      {
+        subjectId: topic.subjectId,
+        subSectionId: topic.subSectionId,
+        microTopicId: topic.microTopicId,
+      },
+      activeSubTopic,
+      requestedCount,
+      { includeAiUnverified: includeAiPractice }
+    );
+  }, [
+    activeSubTopic,
+    fullChapterPool,
+    combinedQuestions,
+    topic.subjectId,
+    topic.subSectionId,
+    topic.microTopicId,
+    requestedCount,
+    includeAiPractice,
+  ]);
+
+  const activeScopeTitleEn = activeSubTopic ? activeSubTopic.titleEn : topic.titleEn;
+  const activeScopeTitleHi = activeSubTopic ? activeSubTopic.titleHi || topic.titleHi : topic.titleHi;
 
   const badgeKey = computeMicroTopicBadge(progress);
   const badgeInfo = BADGE_META[badgeKey];
@@ -173,6 +218,8 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
         subSectionTitleEn: topic.subSectionTitleEn,
         descriptionEn: topic.descriptionEn,
         descriptionHi: topic.descriptionHi,
+        subTopicId: activeSubTopic?.subTopicId,
+        subTopicTitle: activeSubTopic?.titleEn,
       });
       setAiRevision(summary);
     } finally {
@@ -193,6 +240,8 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
         microTopicId: topic.microTopicId,
         titleEn: topic.titleEn,
         titleHi: topic.titleHi,
+        subTopicId: activeSubTopic?.subTopicId,
+        subTopicTitle: activeSubTopic?.titleEn,
         count: needed,
         existingStems: exactPool.exactQuestions.map((q) => q.questionEn),
       });
@@ -216,7 +265,9 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
       onQuestionsAdded?.();
       setStatusMessage({
         type: 'ok',
-        text: `Generated ${newDocs.length} AI Practice MCQs strictly tagged to ${topic.titleEn} (marked Unverified AI Practice).`,
+        text: activeSubTopic
+          ? `Generated ${newDocs.length} AI Practice MCQs strictly focused on subtopic "${activeSubTopic.titleEn}" inside ${topic.titleEn} (Unverified AI Practice).`
+          : `Generated ${newDocs.length} AI Practice MCQs strictly tagged to ${topic.titleEn} (marked Unverified AI Practice).`,
       });
     } catch (err) {
       setStatusMessage({
@@ -235,8 +286,11 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
     try {
       const qs = exactPool.exactQuestions;
       const durationMinutes = Math.max(5, Math.ceil(qs.length * 1.0));
+      const testTitle = activeSubTopic
+        ? `Subtopic Test: ${activeSubTopic.titleEn} · ${topic.titleEn} (${qs.length} Qs)`
+        : `Topic Test: ${topic.titleEn} (${qs.length} Qs)`;
       const testId = await createMockTest({
-        title: `Topic Test: ${topic.titleEn} (${qs.length} Qs)`,
+        title: testTitle,
         subjectScope: topic.examSubjectKey,
         durationMinutes,
         positiveMarks: scoringConfig.pointsPerCorrect,
@@ -250,7 +304,7 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
 
       const doc: MockTestDoc = {
         id: testId,
-        title: `Topic Test: ${topic.titleEn} (${qs.length} Qs)`,
+        title: testTitle,
         subjectScope: topic.examSubjectKey,
         durationMinutes,
         positiveMarks: scoringConfig.pointsPerCorrect,
@@ -289,6 +343,18 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
               <span>{topic.subjectTitleEn}</span>
               <span aria-hidden="true">/</span>
               <span>{topic.subSectionTitleEn}</span>
+              {activeSubTopic && (
+                <>
+                  <span aria-hidden="true">/</span>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectScope(null)}
+                    className="font-medium text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
+                  >
+                    {topic.titleEn}
+                  </button>
+                </>
+              )}
               <span aria-hidden="true">·</span>
               <span className={`font-semibold ${badgeInfo.tone}`}>{badgeInfo.label}</span>
             </div>
@@ -296,9 +362,13 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
               id="topic-action-modal-title"
               className="mt-1 font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100"
             >
-              {topic.titleEn}
+              {activeScopeTitleEn}
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300">{topic.titleHi}</p>
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              {activeSubTopic
+                ? `Subtopic Focus inside ${topic.titleEn}${activeSubTopic.titleHi ? ` · ${activeSubTopic.titleHi}` : ''}`
+                : activeScopeTitleHi}
+            </p>
           </div>
           <button
             type="button"
@@ -333,7 +403,7 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
                   : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800'
               }`}
             >
-              Study Topic (Padhna Hai)
+              {activeSubTopic ? 'Study Subtopic' : 'Study Full Chapter'}
             </button>
             <button
               type="button"
@@ -344,7 +414,7 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
                   : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800'
               }`}
             >
-              Take Topic Test (Test Dena Hai)
+              {activeSubTopic ? 'Subtopic Test' : 'Full Chapter Test'}
             </button>
           </div>
           <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
@@ -353,6 +423,46 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
             <span>{exactPool.availableCount} exact Qs</span>
           </div>
         </div>
+
+        {/* Scope Selector Strip: Switch between Full Chapter and Any Subtopic anytime */}
+        {!isCustomTopic && subTopics.length > 0 && (
+          <div
+            className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#141922] px-5 py-2.5 flex items-center gap-2 overflow-x-auto"
+            aria-label="Study and test scope selector"
+          >
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
+              Scope:
+            </span>
+            <button
+              type="button"
+              onClick={() => handleSelectScope(null)}
+              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeSubTopic === null
+                  ? 'bg-blue-700 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+              }`}
+            >
+              Full Chapter ({subTopics.length})
+            </button>
+            {subTopics.map((st, idx) => {
+              const selected = activeSubTopic?.subTopicId === st.subTopicId;
+              return (
+                <button
+                  key={st.subTopicId}
+                  type="button"
+                  onClick={() => handleSelectScope(st)}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    selected
+                      ? 'bg-blue-700 text-white font-semibold'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {String(idx + 1).padStart(2, '0')}. {st.titleEn}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
@@ -367,16 +477,18 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
                   <div className="flex items-center gap-2.5 text-blue-700 dark:text-blue-400">
                     <BookOpen className="h-5 w-5" aria-hidden="true" />
                     <span className="font-display text-base font-bold text-slate-900 dark:text-slate-100 group-hover:text-blue-700 dark:group-hover:text-blue-400">
-                      Study Topic (Padhna Hai)
+                      {activeSubTopic ? 'Study This Subtopic' : 'Study Full Chapter (Padhna Hai)'}
                     </span>
                   </div>
                   <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Open bilingual Markdown or PDF chapter notes, generate an AI Quick Revision Summary if notes are missing, and mark this chapter as read.
+                    {activeSubTopic
+                      ? `Generate focused bilingual study notes, formulas, traps, and recall checks strictly for "${activeSubTopic.titleEn}".`
+                      : 'Open bilingual Markdown or PDF chapter notes, generate an AI Quick Revision Summary covering all subtopics, and mark this chapter as read.'}
                   </p>
                   <div className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                     {activeNotes.length > 0
                       ? `${activeNotes.length} admin chapter note(s) available`
-                      : 'No admin notes yet — AI Quick Revision available'}
+                      : 'AI Quick Revision ready immediately'}
                   </div>
                 </button>
 
@@ -388,17 +500,77 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
                   <div className="flex items-center gap-2.5 text-emerald-700 dark:text-emerald-400">
                     <Play className="h-5 w-5" aria-hidden="true" />
                     <span className="font-display text-base font-bold text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400">
-                      Take Topic Test (Test Dena Hai)
+                      {activeSubTopic ? 'Take Subtopic Test' : 'Take Full Chapter Test (Test Dena Hai)'}
                     </span>
                   </div>
                   <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Launch an exact micro-topic mock test strictly matching this chapter ID. Parent-subject and sibling questions are never mixed in.
+                    {activeSubTopic
+                      ? `Launch a focused test strictly on "${activeSubTopic.titleEn}" or generate targeted AI MCQs for this subtopic.`
+                      : 'Launch an exact micro-topic mock test covering the complete chapter. Parent-subject and sibling chapters are never mixed in.'}
                   </p>
                   <div className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
-                    {exactPool.availableCount} exact-topic question(s) ready
+                    {exactPool.availableCount} exact question(s) ready
                   </div>
                 </button>
               </div>
+
+              {/* Subtopics Breakdown inside Overview */}
+              {!isCustomTopic && subTopics.length > 0 && (
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#11151d] overflow-hidden">
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+                    <div>
+                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        Subtopics Inside {topic.titleEn} ({subTopics.length})
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Study or test any individual subtopic below, or stay on Full Chapter above
+                      </div>
+                    </div>
+                    {activeSubTopic && (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectScope(null)}
+                        className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
+                      >
+                        Switch to Full Chapter
+                      </button>
+                    )}
+                  </div>
+                  <div className="divide-y divide-slate-200/70 dark:divide-slate-800">
+                    {subTopics.map((st, idx) => (
+                      <div
+                        key={st.subTopicId}
+                        className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs"
+                      >
+                        <div className="flex items-baseline gap-2 min-w-0">
+                          <span className="font-mono text-[11px] text-slate-400 tabular-nums shrink-0">
+                            {String(idx + 1).padStart(2, '0')}.
+                          </span>
+                          <span className="font-medium text-slate-800 dark:text-slate-200">
+                            {st.titleEn}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleSelectScope(st, 'reader')}
+                            className="rounded-md border border-blue-200 dark:border-blue-800 bg-white dark:bg-[#161b24] px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 whitespace-nowrap cursor-pointer"
+                          >
+                            Study
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleSelectScope(st, 'test_setup')}
+                            className="rounded-md border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-[#161b24] px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 whitespace-nowrap cursor-pointer"
+                          >
+                            Test
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Explicit Mark as Read control */}
               <label className="flex items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#11151d] p-4 cursor-pointer">
@@ -473,6 +645,21 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
                       : 'Not marked read'}
                 </span>
               </label>
+
+              {activeSubTopic && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/20 px-4 py-3 text-xs">
+                  <div className="text-blue-950 dark:text-blue-100">
+                    <strong>Subtopic Focus:</strong> {activeSubTopic.titleEn} (inside {topic.titleEn})
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectScope(null, 'reader')}
+                    className="font-semibold text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
+                  >
+                    Study Full Chapter Instead
+                  </button>
+                </div>
+              )}
 
               {activeNotes.length > 0 && currentNote ? (
                 <div className="space-y-4">
@@ -643,10 +830,13 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
                 <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-[#11151d] p-6 text-center space-y-3">
                   <BookOpen className="mx-auto h-7 w-7 text-slate-400" aria-hidden="true" />
                   <h3 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
-                    No Admin Chapter Notes Uploaded Yet
+                    {activeSubTopic
+                      ? `Study Notes for ${activeSubTopic.titleEn}`
+                      : 'No Admin Chapter Notes Uploaded Yet'}
                   </h3>
                   <p className="mx-auto max-w-md text-xs text-slate-600 dark:text-slate-400">
-                    Generate a structured bilingual revision sheet below, or ask Admin to upload verified Markdown or PDF notes for <strong>{topic.titleEn}</strong>.
+                    Generate a structured bilingual revision sheet below strictly for{' '}
+                    <strong>{activeScopeTitleEn}</strong>.
                   </p>
                   <button
                     type="button"
@@ -659,7 +849,11 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
                     ) : (
                       <Sparkles className="h-4 w-4" aria-hidden="true" />
                     )}
-                    <span>AI Quick Revision Summary &amp; Key Facts</span>
+                    <span>
+                      {activeSubTopic
+                        ? `Generate Study Notes for "${activeSubTopic.titleEn}"`
+                        : 'AI Quick Revision Summary & Key Facts'}
+                    </span>
                   </button>
                 </div>
               )}
@@ -678,7 +872,11 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
                     ) : (
                       <Sparkles className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" aria-hidden="true" />
                     )}
-                    <span>AI Quick Revision Summary &amp; Key Facts</span>
+                    <span>
+                      {activeSubTopic
+                        ? `AI Quick Revision for "${activeSubTopic.titleEn}"`
+                        : 'AI Quick Revision Summary & Key Facts'}
+                    </span>
                   </button>
                 </div>
               )}
@@ -879,11 +1077,26 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
           {viewMode === 'test_setup' && (
             <div className="space-y-4">
               <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#11151d] p-4 space-y-2">
-                <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                  Strict Exact Micro-Topic Guarantee
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    {activeSubTopic
+                      ? `Strict Subtopic Focus: ${activeSubTopic.titleEn}`
+                      : `Strict Full Chapter Guarantee: ${topic.titleEn}`}
+                  </div>
+                  {activeSubTopic && (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectScope(null, 'test_setup')}
+                      className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
+                    >
+                      Switch to Full Chapter Test ({fullChapterPool.availableCount} Qs)
+                    </button>
+                  )}
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-400">
-                  Questions are filtered strictly by exact canonical IDs (<code className="font-mono">{topic.microTopicId}</code>). Parent-subject and sibling-chapter questions are never mixed into this test.
+                  {activeSubTopic
+                    ? `Filtered strictly to "${activeSubTopic.titleEn}" inside ${topic.titleEn}. Sibling subtopics and other chapters are never mixed in.`
+                    : `Questions are filtered strictly by exact canonical IDs (${topic.microTopicId}) covering all ${subTopics.length} subtopics. Parent-subject and sibling-chapter questions are never mixed into this test.`}
                 </p>
               </div>
 
@@ -929,7 +1142,9 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
               {/* Provenance Breakdown */}
               <div className="grid grid-cols-3 gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-4 text-xs">
                 <div>
-                  <div className="text-slate-500 dark:text-slate-400">Exact Available</div>
+                  <div className="text-slate-500 dark:text-slate-400">
+                    {activeSubTopic ? 'Subtopic Available' : 'Exact Available'}
+                  </div>
                   <div className="mt-1 font-mono text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                     {exactPool.availableCount}
                   </div>
@@ -953,23 +1168,42 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
                   <div className="flex items-start gap-2 text-xs text-amber-950 dark:text-amber-200">
                     <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
                     <div>
-                      <strong>Exact-Topic Shortfall ({exactPool.availableCount} of {requestedCount} available):</strong>{' '}
-                      We will NOT pull broader parent-subject questions. You can launch a shorter exact-topic test ({exactPool.availableCount} Qs) or generate AI Practice MCQs tagged strictly to this micro-topic.
+                      <strong>
+                        {activeSubTopic ? 'Subtopic' : 'Exact-Topic'} Shortfall ({exactPool.availableCount} of {requestedCount} available):
+                      </strong>{' '}
+                      We will NOT pull broader parent-subject questions. You can generate AI Practice MCQs tagged strictly to{' '}
+                      <strong>{activeScopeTitleEn}</strong>
+                      {activeSubTopic && fullChapterPool.availableCount > exactPool.availableCount
+                        ? `, or switch to the Full Chapter Test (${fullChapterPool.availableCount} Qs available).`
+                        : '.'}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    disabled={genBusy}
-                    onClick={() => void handleGenerateShortfallPractice()}
-                    className="inline-flex items-center gap-2 rounded-lg border border-amber-400 dark:border-amber-700 bg-white dark:bg-[#19202d] px-3.5 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-100/60 cursor-pointer disabled:opacity-60"
-                  >
-                    {genBusy ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={genBusy}
+                      onClick={() => void handleGenerateShortfallPractice()}
+                      className="inline-flex items-center gap-2 rounded-lg border border-amber-400 dark:border-amber-700 bg-white dark:bg-[#19202d] px-3.5 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-100/60 cursor-pointer disabled:opacity-60"
+                    >
+                      {genBusy ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      <span>
+                        Generate {Math.min(exactPool.shortfallCount, 10)} AI Practice MCQs for {activeSubTopic ? 'Subtopic' : 'Chapter'}
+                      </span>
+                    </button>
+                    {activeSubTopic && (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectScope(null, 'test_setup')}
+                        className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#161b24] px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                      >
+                        Switch to Full Chapter Test ({fullChapterPool.availableCount} Qs)
+                      </button>
                     )}
-                    <span>Generate {Math.min(exactPool.shortfallCount, 10)} AI Practice MCQs (Unverified)</span>
-                  </button>
+                  </div>
                 </div>
               )}
 
@@ -1006,8 +1240,12 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
                   )}
                   <span>
                     {exactPool.exactQuestions.length > 0
-                      ? `Start Exact Topic Test (${exactPool.exactQuestions.length} Qs)`
-                      : 'No Exact-Topic Questions Yet'}
+                      ? activeSubTopic
+                        ? `Start Subtopic Test (${exactPool.exactQuestions.length} Qs)`
+                        : `Start Full Chapter Test (${exactPool.exactQuestions.length} Qs)`
+                      : activeSubTopic
+                        ? 'No Subtopic Questions Yet'
+                        : 'No Exact-Topic Questions Yet'}
                   </span>
                 </button>
               </div>

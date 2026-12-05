@@ -1,18 +1,24 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  AUTO_RECOVERY_PERMANENT_COOLDOWN_MS,
+  AUTO_RECOVERY_TRANSIENT_COOLDOWN_MS,
   BASE_SYNC_BACKOFF_MS,
   classifySyncFailure,
   computeSyncBackoffDelayMs,
   computeSyncHealthState,
+  getNextSyncRetryDelayMs,
   isPendingOpReadyForRetry,
   MAX_SYNC_RETRY_ATTEMPTS,
   recordTransientOpRetry,
   requeueFailedOpsForRetry,
+  selectAutoRecoverableFailedOps,
+  sortPendingOpsByDependency,
   toPermanentFailedOp,
 } from './cloudFirstSync';
 import {
   createEmptyLocalDb,
+  type FailedSyncOp,
   type PendingSyncOp,
   queuePendingSyncOp,
 } from './localFallbackStore';
@@ -97,4 +103,87 @@ test('toPermanentFailedOp and requeueFailedOpsForRetry preserve failed writes an
   assert.equal(requeued.nextFailedOps.length, 0);
   assert.equal(requeued.nextPendingOps.length, 1);
   assert.equal(requeued.nextPendingOps[0].attempts, 0);
+});
+
+test('sortPendingOpsByDependency syncs parent records before attempts, revision items, and deletes', () => {
+  const unsorted: PendingSyncOp[] = [
+    { key: 'testDelete:t_old', entity: 'testDelete', docId: 't_old', queuedAtMs: 10 },
+    { key: 'attempt:u1:a1', entity: 'attempt', docId: 'a1', uid: 'u1', queuedAtMs: 20 },
+    { key: 'test:t1', entity: 'test', docId: 't1', queuedAtMs: 30 },
+    { key: 'student:u1', entity: 'student', docId: 'u1', queuedAtMs: 40 },
+    { key: 'platformConfig:platformConfig', entity: 'platformConfig', docId: 'platformConfig', queuedAtMs: 50 },
+  ];
+  const sorted = sortPendingOpsByDependency(unsorted);
+  assert.deepEqual(
+    sorted.map((o) => o.entity),
+    ['platformConfig', 'student', 'test', 'attempt', 'testDelete']
+  );
+});
+
+test('getNextSyncRetryDelayMs calculates earliest automatic retry wait time', () => {
+  assert.equal(getNextSyncRetryDelayMs([], 10_000), null);
+  assert.equal(
+    getNextSyncRetryDelayMs(
+      [{ key: 'test:t1', entity: 'test', docId: 't1', queuedAtMs: 1_000, nextRetryAtMs: 15_000 }],
+      10_000
+    ),
+    5_000
+  );
+  assert.equal(
+    getNextSyncRetryDelayMs(
+      [{ key: 'test:t1', entity: 'test', docId: 't1', queuedAtMs: 1_000, nextRetryAtMs: 9_000 }],
+      10_000
+    ),
+    0
+  );
+});
+
+test('selectAutoRecoverableFailedOps heals transient failures and bounds permanent recovery to once per session', () => {
+  const now = 1_000_000;
+  const transientFail: FailedSyncOp = {
+    key: 'test:daily_1',
+    entity: 'test',
+    docId: 'daily_1',
+    queuedAtMs: now - 120_000,
+    failedAtMs: now - AUTO_RECOVERY_TRANSIENT_COOLDOWN_MS - 1_000,
+    lastAttemptAtMs: now - AUTO_RECOVERY_TRANSIENT_COOLDOWN_MS - 1_000,
+    errorCode: 'max_retries_exceeded',
+    errorMessage: 'Timed out',
+    permanent: false,
+  };
+  const permanentFail: FailedSyncOp = {
+    key: 'platformConfig:platformConfig',
+    entity: 'platformConfig',
+    docId: 'platformConfig',
+    queuedAtMs: now - 600_000,
+    failedAtMs: now - AUTO_RECOVERY_PERMANENT_COOLDOWN_MS - 1_000,
+    lastAttemptAtMs: now - AUTO_RECOVERY_PERMANENT_COOLDOWN_MS - 1_000,
+    errorCode: 'permission-denied',
+    errorMessage: 'Missing permissions',
+    permanent: true,
+  };
+
+  // Boot recovery picks up both transient and permanent (once)
+  const bootBatch = selectAutoRecoverableFailedOps([transientFail, permanentFail], {
+    nowMs: now,
+    forceTransient: true,
+    includePermanentOnce: true,
+    attemptedPermanentKeys: new Set(),
+  });
+  assert.deepEqual(
+    bootBatch.map((o) => o.key),
+    ['test:daily_1', 'platformConfig:platformConfig']
+  );
+
+  // Subsequent pass skips already-attempted permanent op so it never loops infinitely
+  const secondPass = selectAutoRecoverableFailedOps([transientFail, permanentFail], {
+    nowMs: now,
+    forceTransient: false,
+    includePermanentOnce: true,
+    attemptedPermanentKeys: new Set(['platformConfig:platformConfig']),
+  });
+  assert.deepEqual(
+    secondPass.map((o) => o.key),
+    ['test:daily_1']
+  );
 });

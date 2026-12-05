@@ -16,11 +16,11 @@ const PADDING_MAP: Record<NonNullable<SurfaceCardProps['padding']>, string> = {
 
 const TONE_MAP: Record<NonNullable<SurfaceCardProps['tone']>, string> = {
   default:
-    'bg-white dark:bg-[#131924] border border-slate-200/90 dark:border-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.03)]',
+    'studio-surface',
   subtle:
-    'bg-slate-50/90 dark:bg-[#0f1520] border border-slate-200/80 dark:border-slate-800/80',
+    'bg-slate-50/90 dark:bg-[#0d131f] border border-slate-200/80 dark:border-white/[0.07]',
   accent:
-    'bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/90 dark:border-blue-900/60',
+    'bg-blue-50/55 dark:bg-blue-950/25 border border-blue-200/80 dark:border-blue-500/25',
 };
 
 export const SurfaceCard: React.FC<SurfaceCardProps> = ({
@@ -29,7 +29,7 @@ export const SurfaceCard: React.FC<SurfaceCardProps> = ({
   padding = 'md',
   tone = 'default',
 }) => (
-  <section className={`rounded-2xl ${TONE_MAP[tone]} ${PADDING_MAP[padding]} ${className}`}>
+  <section className={`rounded-2xl transition-colors ${TONE_MAP[tone]} ${PADDING_MAP[padding]} ${className}`}>
     {children}
   </section>
 );
@@ -52,15 +52,15 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   <div className={`flex flex-wrap items-start justify-between gap-3 ${className}`}>
     <div className="min-w-0">
       {eyebrow && (
-        <p className="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-blue-700 dark:text-blue-400">
           {eyebrow}
         </p>
       )}
-      <h2 className="mt-0.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+      <h2 className="mt-0.5 font-display text-lg sm:text-xl font-bold tracking-tight text-slate-950 dark:text-white">
         {title}
       </h2>
       {description && (
-        <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+        <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
           {description}
         </p>
       )}
@@ -77,7 +77,7 @@ export interface MetricTileProps {
 }
 
 const METRIC_TONE: Record<NonNullable<MetricTileProps['tone']>, string> = {
-  neutral: 'text-slate-900 dark:text-white',
+  neutral: 'text-slate-950 dark:text-white',
   blue: 'text-blue-700 dark:text-blue-400',
   emerald: 'text-emerald-700 dark:text-emerald-400',
   amber: 'text-amber-700 dark:text-amber-400',
@@ -90,15 +90,15 @@ export const MetricTile: React.FC<MetricTileProps> = ({
   sublabel,
   tone = 'neutral',
 }) => (
-  <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0f1520] px-4 py-3">
-    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+  <div className="rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/75 dark:bg-[#0c111c] px-4 py-3.5 transition-colors hover:border-slate-300/90 dark:hover:border-white/[0.14]">
+    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
       {label}
     </p>
-    <p className={`mt-1 font-display text-xl sm:text-2xl font-bold tabular-nums ${METRIC_TONE[tone]}`}>
+    <p className={`mt-1.5 font-mono text-xl sm:text-2xl font-bold tracking-tight tabular-nums ${METRIC_TONE[tone]}`}>
       {value}
     </p>
     {sublabel && (
-      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
+      <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 truncate">
         {sublabel}
       </p>
     )}
@@ -111,11 +111,11 @@ export interface StatusBadgeProps {
 }
 
 const BADGE_MAP: Record<NonNullable<StatusBadgeProps['variant']>, string> = {
-  neutral: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700',
-  info: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800/70',
-  success: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/70',
-  warning: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/70',
-  danger: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/70',
+  neutral: 'bg-slate-100/90 text-slate-700 border-slate-200/90 dark:bg-white/[0.06] dark:text-slate-200 dark:border-white/[0.1]',
+  info: 'bg-blue-50/90 text-blue-700 border-blue-200/80 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/25',
+  success: 'bg-emerald-50/90 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25',
+  warning: 'bg-amber-50/90 text-amber-800 border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/25',
+  danger: 'bg-rose-50/90 text-rose-700 border-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/25',
 };
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ label, variant = 'neutral' }) => (
@@ -133,9 +133,9 @@ export interface EmptyStateProps {
 }
 
 export const EmptyState: React.FC<EmptyStateProps> = ({ title, description, action }) => (
-  <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-[#0f1520]/70 px-6 py-10 text-center">
-    <p className="font-display text-sm font-bold text-slate-900 dark:text-white">{title}</p>
-    <p className="mx-auto mt-1 max-w-md text-xs text-slate-600 dark:text-slate-400">{description}</p>
+  <div className="rounded-xl border border-dashed border-slate-300/90 dark:border-white/[0.12] bg-slate-50/60 dark:bg-[#0c111c]/80 px-6 py-10 text-center">
+    <p className="font-display text-sm font-bold text-slate-950 dark:text-white">{title}</p>
+    <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-600 dark:text-slate-400">{description}</p>
     {action && <div className="mt-4 flex justify-center">{action}</div>}
   </div>
 );

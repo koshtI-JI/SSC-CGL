@@ -3,7 +3,7 @@ export const FIRESTORE_QUOTA_RESET_MESSAGE =
 
 export const FIRESTORE_QUOTA_STORAGE_KEY = 'getcgl_firestore_quota_v1';
 export const FIRESTORE_QUOTA_COOLDOWN_MS = 30 * 60 * 1000; // 30 minutes
-export const REMOTE_WRITE_TIMEOUT_MS = 2500;
+export const REMOTE_WRITE_TIMEOUT_MS = 8000;
 
 export class RemoteWriteTimeoutError extends Error {
   constructor(ms: number) {

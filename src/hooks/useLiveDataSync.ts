@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  autoRecoverAndSyncCloudOps,
   dismissFailedSyncOp,
   getFailedSyncOps,
+  getNextPendingSyncDelayMs,
   getSyncHealthState,
   retryFailedSyncOps,
   subscribeAllPresence,
@@ -72,20 +74,80 @@ export function useLiveDataSync(options: LiveDataSyncOptions) {
   const [failedOps, setFailedOps] = useState<FailedSyncOp[]>(() => getFailedSyncOps());
 
   useEffect(() => {
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let bootTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const scheduleAutoSyncIfNeeded = (state: SyncHealthState) => {
+      if (retryTimer) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+      if (state.isSyncing || state.status === 'offline' || state.status === 'quota_limited') {
+        return;
+      }
+      const nextDelay = getNextPendingSyncDelayMs();
+      if (nextDelay !== null) {
+        const delayMs = Math.max(1500, nextDelay);
+        retryTimer = setTimeout(() => {
+          void autoRecoverAndSyncCloudOps({ forceTransient: false, includePermanentOnce: false });
+        }, delayMs);
+        return;
+      }
+      const currentFailed = getFailedSyncOps();
+      const hasTransientFailure = currentFailed.some((op) => !op.permanent);
+      if (hasTransientFailure) {
+        retryTimer = setTimeout(() => {
+          void autoRecoverAndSyncCloudOps({ forceTransient: false, includePermanentOnce: false });
+        }, 60_000);
+      }
+    };
+
     const unsubHealth = subscribeSyncHealthState((state) => {
       setSyncHealth(state);
       setFailedOps(getFailedSyncOps());
+      scheduleAutoSyncIfNeeded(state);
     });
+
+    // Automatic boot recovery pass after IndexedDB hydration completes
+    bootTimer = setTimeout(() => {
+      void autoRecoverAndSyncCloudOps({
+        forceTransient: true,
+        includePermanentOnce: true,
+      });
+    }, 1200);
+
     const handleOnline = () => {
-      void syncPendingLocalOpsToCloud({ force: true });
+      void autoRecoverAndSyncCloudOps({
+        forceTransient: true,
+        includePermanentOnce: false,
+      });
     };
+
+    const handleVisibilityOrFocus = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      void autoRecoverAndSyncCloudOps({
+        forceTransient: false,
+        includePermanentOnce: false,
+      });
+    };
+
     if (typeof window !== 'undefined') {
       window.addEventListener('online', handleOnline);
+      window.addEventListener('focus', handleVisibilityOrFocus);
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityOrFocus);
     }
     return () => {
       unsubHealth();
+      if (retryTimer) clearTimeout(retryTimer);
+      if (bootTimer) clearTimeout(bootTimer);
       if (typeof window !== 'undefined') {
         window.removeEventListener('online', handleOnline);
+        window.removeEventListener('focus', handleVisibilityOrFocus);
+      }
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
       }
     };
   }, []);

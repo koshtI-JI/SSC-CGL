@@ -47,6 +47,35 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidPlatformConfig(data) {
+      return data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly([
+          'appName', 'cohortName', 'defaultLanguage', 'strictCameraDefault',
+          'offlineAutoLogoutSec', 'dailyAutoMockEnabled', 'githubReportsEnabled',
+          'aiTutorEnabled', 'maintenanceBanner', 'activeCutoffCycle',
+          'activeCutoffCategory', 'minFullMockQuestions', 'cutoffBenchmarks',
+          'updatedAtMs', 'updatedAt',
+          'noticeBannerTone', 'defaultTier1DurationMin', 'noticeBannerText',
+          'defaultTopicTimerMin', 'noticeBannerEnabled', 'themePrimaryColor',
+          'defaultTopicQuestionCount', 'passingPercentage'
+        ])
+        && (!('appName' in data) || (data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 80))
+        && (!('cohortName' in data) || (data.cohortName is string && data.cohortName.size() >= 1 && data.cohortName.size() <= 80))
+        && (!('defaultLanguage' in data) || data.defaultLanguage in ['en', 'hi'])
+        && (!('strictCameraDefault' in data) || data.strictCameraDefault is bool)
+        && (!('offlineAutoLogoutSec' in data) || (data.offlineAutoLogoutSec is int && data.offlineAutoLogoutSec >= 30 && data.offlineAutoLogoutSec <= 600))
+        && (!('dailyAutoMockEnabled' in data) || data.dailyAutoMockEnabled is bool)
+        && (!('githubReportsEnabled' in data) || data.githubReportsEnabled is bool)
+        && (!('aiTutorEnabled' in data) || data.aiTutorEnabled is bool)
+        && (!('maintenanceBanner' in data) || (data.maintenanceBanner is string && data.maintenanceBanner.size() <= 240))
+        && (!('activeCutoffCycle' in data) || (data.activeCutoffCycle is string && data.activeCutoffCycle.size() <= 48))
+        && (!('activeCutoffCategory' in data) || data.activeCutoffCategory in ['UR', 'OBC', 'EWS', 'SC', 'ST'])
+        && (!('minFullMockQuestions' in data) || (data.minFullMockQuestions is int && data.minFullMockQuestions >= 25 && data.minFullMockQuestions <= 200))
+        && (!('cutoffBenchmarks' in data) || (data.cutoffBenchmarks is list && data.cutoffBenchmarks.size() <= 50 && (data.cutoffBenchmarks.size() == 0 || data.cutoffBenchmarks[0] is map)))
+        && (!('updatedAtMs' in data) || (data.updatedAtMs is number && data.updatedAtMs >= 0))
+        && data.updatedAt is timestamp;
+    }
+
     // Hardened VipInvite: legacy plaintext currentPassword field is strictly rejected.
     function isValidVipInvite(data) {
       return data.keys().hasAll(['loginId', 'displayName', 'targetPost', 'slotNumber', 'active', 'passwordHash', 'createdAt', 'updatedAt'])
@@ -81,7 +110,7 @@ service cloud.firestore {
           && (!('walking' in data.physicalChecklist) || data.physicalChecklist.walking is bool)
           && (!('cycling' in data.physicalChecklist) || data.physicalChecklist.cycling is bool)
         ))
-        && (!('syllabusMastery' in data) || (data.syllabusMastery is map && data.syllabusMastery.size() <= 60))
+        && (!('syllabusMastery' in data) || (data.syllabusMastery is map && data.syllabusMastery.size() <= 250))
         && (!('avatarDataUrl' in data) || (data.avatarDataUrl is string && data.avatarDataUrl.size() <= 900000))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -94,7 +123,9 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'uid', 'displayName', 'targetPost', 'cohortId', 'totalXp',
-          'testsAttempted', 'bestScore', 'avgAccuracy', 'totalTimeSec', 'updatedAt'
+          'testsAttempted', 'bestScore', 'avgAccuracy', 'totalTimeSec',
+          'accuracyCorrectTotal', 'accuracyAttemptedTotal', 'bestScorePercent', 'bestScoreMax',
+          'updatedAt'
         ])
         && isValidId(data.uid)
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
@@ -105,6 +136,10 @@ service cloud.firestore {
         && data.bestScore is number && data.bestScore >= -200 && data.bestScore <= 1000
         && data.avgAccuracy is number && data.avgAccuracy >= 0 && data.avgAccuracy <= 100
         && data.totalTimeSec is number && data.totalTimeSec >= 0 && data.totalTimeSec <= 100000000
+        && (!('accuracyCorrectTotal' in data) || (data.accuracyCorrectTotal is number && data.accuracyCorrectTotal >= 0))
+        && (!('accuracyAttemptedTotal' in data) || (data.accuracyAttemptedTotal is number && data.accuracyAttemptedTotal >= 0))
+        && (!('bestScorePercent' in data) || (data.bestScorePercent is number && data.bestScorePercent >= -100 && data.bestScorePercent <= 100))
+        && (!('bestScoreMax' in data) || (data.bestScoreMax is number && data.bestScoreMax >= 0 && data.bestScoreMax <= 1000))
         && data.updatedAt is timestamp;
     }
 
@@ -114,13 +149,19 @@ service cloud.firestore {
           'questionEn', 'optionsEn', 'correctIndex', 'createdBy', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'subject', 'topic', 'difficulty', 'yearTag', 'metadata', 'source',
+          'subject', 'topic', 'subjectId', 'subSectionId', 'microTopicId',
+          'difficulty', 'language', 'yearTag', 'metadata', 'source', 'sourceReference',
+          'verificationStatus', 'schemaVersion',
           'questionEn', 'questionHi', 'optionsEn', 'optionsHi', 'correctIndex',
           'explanationEn', 'explanationHi', 'shortTrick', 'createdBy', 'createdAt', 'updatedAt'
         ])
         && data.subject in ['quant', 'reasoning', 'english', 'ga']
         && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 80
+        && (!('subjectId' in data) || (data.subjectId is string && data.subjectId.size() <= 80))
+        && (!('subSectionId' in data) || (data.subSectionId is string && data.subSectionId.size() <= 80))
+        && (!('microTopicId' in data) || (data.microTopicId is string && data.microTopicId.size() <= 120))
         && data.difficulty in ['easy', 'medium', 'hard']
+        && (!('language' in data) || data.language in ['en', 'hi', 'bilingual'])
         && (!('yearTag' in data) || (data.yearTag is string && data.yearTag.size() <= 40))
         && (!('metadata' in data) || (
           data.metadata is map
@@ -131,6 +172,9 @@ service cloud.firestore {
           && (!('shift' in data.metadata) || (data.metadata.shift is string && data.metadata.shift.size() <= 24))
         ))
         && data.source is string && data.source.size() >= 1 && data.source.size() <= 64
+        && (!('sourceReference' in data) || (data.sourceReference is string && data.sourceReference.size() <= 160))
+        && (!('verificationStatus' in data) || data.verificationStatus in ['verified_pyq', 'admin_verified', 'ai_generated_unverified', 'pending_review', 'rejected'])
+        && (!('schemaVersion' in data) || (data.schemaVersion is int && data.schemaVersion >= 1 && data.schemaVersion <= 20))
         && data.questionEn is string && data.questionEn.size() >= 1 && data.questionEn.size() <= 2000
         && (!('questionHi' in data) || (data.questionHi is string && data.questionHi.size() <= 2000))
         && data.optionsEn is list && data.optionsEn.size() == 4
@@ -164,6 +208,7 @@ service cloud.firestore {
           'title', 'subjectScope', 'durationMinutes', 'positiveMarks',
           'negativeMarks', 'questionIds', 'questionCount', 'published',
           'examMode', 'topicTag', 'sectionOrder', 'sectionDurationSec',
+          'assessmentType', 'cameraPolicy',
           'createdBy', 'createdAt', 'updatedAt'
         ])
         && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
@@ -171,7 +216,7 @@ service cloud.firestore {
         && data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 240
         && data.positiveMarks is number && data.positiveMarks >= 0 && data.positiveMarks <= 20
         && data.negativeMarks is number && data.negativeMarks >= 0 && data.negativeMarks <= 10
-        && data.questionIds is list && data.questionIds.size() >= 1 && data.questionIds.size() <= 100
+        && data.questionIds is list && data.questionIds.size() >= 1 && data.questionIds.size() <= 150
         && data.questionIds[0] is string && isValidId(data.questionIds[0])
         && data.questionCount is int && data.questionCount == data.questionIds.size()
         && data.published is bool
@@ -179,6 +224,8 @@ service cloud.firestore {
         && (!('topicTag' in data) || (data.topicTag is string && data.topicTag.size() <= 80))
         && (!('sectionOrder' in data) || (data.sectionOrder is list && data.sectionOrder.size() <= 4))
         && (!('sectionDurationSec' in data) || (data.sectionDurationSec is int && data.sectionDurationSec >= 60 && data.sectionDurationSec <= 7200))
+        && (!('assessmentType' in data) || (data.assessmentType is string && data.assessmentType.size() <= 40))
+        && (!('cameraPolicy' in data) || data.cameraPolicy in ['off', 'optional', 'required'])
         && isValidId(data.createdBy)
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -527,11 +574,12 @@ service cloud.firestore {
     // --- Collection Rules (Schema-Validated for Direct ID+Password Flow) ---
 
     match /settings/{settingId} {
-      allow get: if isValidId(settingId) && settingId in ['scoring', 'adminCredentials'];
+      allow get: if isValidId(settingId) && settingId in ['scoring', 'adminCredentials', 'platformConfig'];
       allow list: if existing().updatedAt is timestamp;
       allow create, update: if isValidId(settingId) && (
         (settingId == 'scoring' && isValidScoringConfig(incoming()) && incoming().updatedAt == request.time)
         || (settingId == 'adminCredentials' && isValidAdminCredentials(incoming()) && incoming().updatedAt == request.time)
+        || (settingId == 'platformConfig' && isValidPlatformConfig(incoming()) && incoming().updatedAt == request.time)
       );
       allow delete: if false;
     }
@@ -580,7 +628,6 @@ service cloud.firestore {
           && isValidRevisionItem(incoming())
           && incoming().uid == existing().uid
           && incoming().questionId == existing().questionId
-          && incoming().testId == existing().testId
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time;
         allow delete: if isValidId(studentUid) && isValidId(questionId);
@@ -671,6 +718,9 @@ service cloud.firestore {
         && (
           exists(/databases/$(database)/documents/tests/$(incoming().testId))
           || incoming().testId.matches('^group_[a-zA-Z0-9_\\-]+$')
+          || incoming().testId.matches('^ssc_test_[a-zA-Z0-9_\\-]+$')
+          || incoming().testId.matches('^daily_[a-zA-Z0-9_\\-]+$')
+          || incoming().testId.matches('^prac_[a-zA-Z0-9_\\-]+$')
         );
       allow update: if isValidId(attemptId) && isValidTestAttempt(incoming());
       allow delete: if false;

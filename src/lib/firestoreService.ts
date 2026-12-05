@@ -127,9 +127,12 @@ import {
 import {
   classifySyncFailure,
   computeSyncHealthState,
+  getNextSyncRetryDelayMs,
   isPendingOpReadyForRetry,
   recordTransientOpRetry,
   requeueFailedOpsForRetry,
+  selectAutoRecoverableFailedOps,
+  sortPendingOpsByDependency,
   toPermanentFailedOp,
   type SyncHealthState,
 } from '../utils/cloudFirstSync';
@@ -2343,11 +2346,11 @@ export async function addQuestionsBatchWithIds(
       };
 
       try {
-        await raceWithWriteTimeout(commitSlice(true), 3000);
+        await raceWithWriteTimeout(commitSlice(true), 8000);
       } catch (firstErr) {
         const msg = firstErr instanceof Error ? firstErr.message.toLowerCase() : '';
         if (msg.includes('permission') || msg.includes('denied')) {
-          await raceWithWriteTimeout(commitSlice(false), 3000);
+          await raceWithWriteTimeout(commitSlice(false), 8000);
         } else {
           throw firstErr;
         }
@@ -3343,14 +3346,14 @@ export async function submitTestAttempt(params: {
       });
     }
 
-    await raceWithWriteTimeout(batch.commit(), 2500);
+    await raceWithWriteTimeout(batch.commit(), 8000);
     await deleteTestDraft(uid, test.id);
 
     let masteredVaultCount = 0;
     if (outcome.attemptedCount > 0 || flaggedExtraEntries.length > 0) {
       const vaultSnap = await raceWithWriteTimeout(
         getDocs(query(collection(db, 'students', uid, 'revisionVault'), where('uid', '==', uid))),
-        2000
+        5000
       );
       const existingVaultMap = new Map(vaultSnap.docs.map((d) => [d.id, d.data() as RevisionItemDoc]));
       const vaultTasks: Promise<unknown>[] = [];
@@ -3403,7 +3406,7 @@ export async function submitTestAttempt(params: {
       }
 
       if (vaultTasks.length > 0) {
-        await raceWithWriteTimeout(Promise.all(vaultTasks), 3000);
+        await raceWithWriteTimeout(Promise.all(vaultTasks), 8000);
       }
       applyLocalVault(existingVaultMap, false);
     }
@@ -5995,6 +5998,13 @@ let syncInProgress = false;
 let lastCloudSyncAtMs: number | null = null;
 let lastSyncErrorMessage: string | null = null;
 const syncHealthListeners = new Set<() => void>();
+const autoAttemptedPermanentSyncKeys = new Set<string>();
+
+function sanitizeFirestoreRuleId(raw: unknown, fallback: string): string {
+  const cleaned = typeof raw === 'string' ? raw.trim().replace(/[^a-zA-Z0-9_\-]/g, '_') : '';
+  if (cleaned.length >= 1) return cleaned.slice(0, 128);
+  return fallback;
+}
 
 function notifySyncHealthListeners(): void {
   for (const listener of syncHealthListeners) {
@@ -6043,6 +6053,10 @@ export function getFailedSyncOps(): FailedSyncOp[] {
   return [...(readLocalDb().failedSyncOps ?? [])];
 }
 
+export function getNextPendingSyncDelayMs(): number | null {
+  return getNextSyncRetryDelayMs(readLocalDb().pendingSyncOps);
+}
+
 export async function retryFailedSyncOps(targetKey?: string): Promise<{
   requeued: number;
   synced: number;
@@ -6061,6 +6075,11 @@ export async function retryFailedSyncOps(targetKey?: string): Promise<{
     draft.failedSyncOps = res.nextFailedOps;
     requeued = res.requeuedCount;
   });
+  if (targetKey) {
+    autoAttemptedPermanentSyncKeys.delete(targetKey);
+  } else {
+    autoAttemptedPermanentSyncKeys.clear();
+  }
   lastSyncErrorMessage = null;
   notifySyncHealthListeners();
   const syncRes = await syncPendingLocalOpsToCloud({ force: true });
@@ -6071,7 +6090,93 @@ export async function retryFailedSyncOps(targetKey?: string): Promise<{
   };
 }
 
+export async function autoRecoverAndSyncCloudOps(options?: {
+  forceTransient?: boolean;
+  includePermanentOnce?: boolean;
+}): Promise<{
+  requeued: number;
+  synced: number;
+  remaining: number;
+  failedCount: number;
+  quotaBlocked: boolean;
+}> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    const cur = readLocalDb();
+    return {
+      requeued: 0,
+      synced: 0,
+      remaining: cur.pendingSyncOps.length,
+      failedCount: (cur.failedSyncOps ?? []).length,
+      quotaBlocked: isFirestoreQuotaExceeded(),
+    };
+  }
+  if (isFirestoreQuotaExceeded() && !options?.forceTransient) {
+    const cur = readLocalDb();
+    return {
+      requeued: 0,
+      synced: 0,
+      remaining: cur.pendingSyncOps.length,
+      failedCount: (cur.failedSyncOps ?? []).length,
+      quotaBlocked: true,
+    };
+  }
+
+  const nowMs = Date.now();
+  const snapshot = readLocalDb();
+  const recoverable = selectAutoRecoverableFailedOps(snapshot.failedSyncOps ?? [], {
+    nowMs,
+    forceTransient: options?.forceTransient,
+    includePermanentOnce: options?.includePermanentOnce,
+    attemptedPermanentKeys: autoAttemptedPermanentSyncKeys,
+  });
+
+  let requeued = 0;
+  if (recoverable.length > 0) {
+    const recoverableKeys = new Set(recoverable.map((op) => op.key));
+    for (const op of recoverable) {
+      if (op.permanent) {
+        autoAttemptedPermanentSyncKeys.add(op.key);
+      }
+    }
+    mutateLocalDb((draft) => {
+      let pending = draft.pendingSyncOps;
+      let failed = draft.failedSyncOps ?? [];
+      for (const key of recoverableKeys) {
+        const res = requeueFailedOpsForRetry(failed, pending, key, nowMs);
+        pending = res.nextPendingOps;
+        failed = res.nextFailedOps;
+        requeued += res.requeuedCount;
+      }
+      draft.pendingSyncOps = pending;
+      draft.failedSyncOps = failed;
+    });
+    lastSyncErrorMessage = null;
+    notifySyncHealthListeners();
+  }
+
+  const latest = readLocalDb();
+  if (latest.pendingSyncOps.length === 0) {
+    return {
+      requeued,
+      synced: 0,
+      remaining: 0,
+      failedCount: (latest.failedSyncOps ?? []).length,
+      quotaBlocked: isFirestoreQuotaExceeded(),
+    };
+  }
+
+  const syncRes = await syncPendingLocalOpsToCloud({
+    force: Boolean(options?.forceTransient || requeued > 0),
+  });
+  return {
+    requeued,
+    ...syncRes,
+    failedCount: (readLocalDb().failedSyncOps ?? []).length,
+  };
+}
+
 export function dismissFailedSyncOp(key: string): void {
+  autoAttemptedPermanentSyncKeys.delete(key);
   mutateLocalDb((draft) => {
     draft.failedSyncOps = (draft.failedSyncOps ?? []).filter((f) => f.key !== key);
   });
@@ -6104,7 +6209,7 @@ export async function syncPendingLocalOpsToCloud(options?: { force?: boolean }):
     };
   }
   const force = Boolean(options?.force);
-  const initialOps = [...readLocalDb().pendingSyncOps];
+  const initialOps = sortPendingOpsByDependency(readLocalDb().pendingSyncOps);
   if (initialOps.length === 0) {
     lastCloudSyncAtMs = Date.now();
     notifySyncHealthListeners();
@@ -6198,7 +6303,7 @@ export async function syncPendingLocalOpsToCloud(options?: { force?: boolean }):
         }
         case 'student': {
           const st = dbState.students[op.docId];
-          if (st) {
+          if (st && st.uid !== ADMIN_PREVIEW_UID) {
             const ref = doc(db, 'students', op.docId);
             const existingSnap = await getDoc(ref);
             const strategy = planSyncDocMutation({
@@ -6207,14 +6312,14 @@ export async function syncPendingLocalOpsToCloud(options?: { force?: boolean }):
             });
             const fields = {
               uid: st.uid,
-              loginId: st.loginId,
-              displayName: st.displayName,
-              targetPost: st.targetPost,
-              slotNumber: st.slotNumber,
-              cohortId: st.cohortId || 'ssc_cgl_vip',
-              ...(st.targetYear ? { targetYear: st.targetYear } : {}),
-              ...(st.city ? { city: st.city } : {}),
-              ...(st.bio ? { bio: st.bio } : {}),
+              loginId: (st.loginId || st.uid).slice(0, 120),
+              displayName: (st.displayName || 'Student').slice(0, 80),
+              targetPost: (st.targetPost || 'ASO in MEA').slice(0, 80),
+              slotNumber: Math.max(1, Math.min(5, Math.round(Number(st.slotNumber) || 1))),
+              cohortId: 'ssc_cgl_vip',
+              ...(st.targetYear ? { targetYear: String(st.targetYear).slice(0, 20) } : {}),
+              ...(st.city ? { city: String(st.city).slice(0, 60) } : {}),
+              ...(st.bio ? { bio: String(st.bio).slice(0, 240) } : {}),
               ...(st.physicalChecklist ? { physicalChecklist: st.physicalChecklist } : {}),
               ...(st.syllabusMastery ? { syllabusMastery: st.syllabusMastery } : {}),
               ...(st.avatarDataUrl ? { avatarDataUrl: st.avatarDataUrl } : {}),
@@ -6230,17 +6335,17 @@ export async function syncPendingLocalOpsToCloud(options?: { force?: boolean }):
         }
         case 'leaderboard': {
           const lb = dbState.leaderboard[op.docId];
-          if (lb) {
+          if (lb && lb.uid !== ADMIN_PREVIEW_UID) {
             await setDoc(doc(db, 'leaderboard', op.docId), {
               uid: lb.uid,
-              displayName: lb.displayName,
-              targetPost: lb.targetPost,
-              cohortId: lb.cohortId || 'ssc_cgl_vip',
-              totalXp: lb.totalXp,
-              testsAttempted: lb.testsAttempted,
-              bestScore: lb.bestScore,
-              avgAccuracy: lb.avgAccuracy,
-              totalTimeSec: lb.totalTimeSec,
+              displayName: (lb.displayName || 'Student').slice(0, 80),
+              targetPost: (lb.targetPost || 'ASO in MEA').slice(0, 80),
+              cohortId: 'ssc_cgl_vip',
+              totalXp: Math.max(-10000, Math.min(1000000, Number(lb.totalXp) || 0)),
+              testsAttempted: Math.max(0, Math.min(10000, Math.round(Number(lb.testsAttempted) || 0))),
+              bestScore: Math.max(-200, Math.min(1000, Number(lb.bestScore) || 0)),
+              avgAccuracy: Math.max(0, Math.min(100, Number(lb.avgAccuracy) || 0)),
+              totalTimeSec: Math.max(0, Math.min(100000000, Number(lb.totalTimeSec) || 0)),
               updatedAt: serverTimestamp(),
             });
           }
@@ -6255,13 +6360,35 @@ export async function syncPendingLocalOpsToCloud(options?: { force?: boolean }):
               remoteExists: existingSnap.exists(),
               entity: 'question',
             });
-            const payload = buildQuestionWritePayload(qDoc, qDoc.createdBy || 'local_sync', true);
-            if (strategy === 'update') {
-              const { createdAt: _ignoreCreatedAt, createdBy: _ignoreCreatedBy, ...updateFields } =
-                payload;
-              await updateDoc(ref, updateFields);
-            } else {
-              await setDoc(ref, payload);
+            const safeCreatedBy = sanitizeFirestoreRuleId(qDoc.createdBy, 'local_sync');
+            const safeOptionsEn =
+              Array.isArray(qDoc.optionsEn) && qDoc.optionsEn.length === 4
+                ? qDoc.optionsEn
+                : ['Option A', 'Option B', 'Option C', 'Option D'];
+            const safeQDoc: QuestionInput = {
+              ...qDoc,
+              optionsEn: safeOptionsEn as [string, string, string, string],
+              correctIndex: Math.max(0, Math.min(3, Math.round(Number(qDoc.correctIndex) || 0))) as 0 | 1 | 2 | 3,
+            };
+            const writeQuestion = async (includeExtendedMeta: boolean) => {
+              const payload = buildQuestionWritePayload(safeQDoc, safeCreatedBy, includeExtendedMeta);
+              if (strategy === 'update') {
+                const { createdAt: _ignoreCreatedAt, createdBy: _ignoreCreatedBy, ...updateFields } =
+                  payload;
+                await updateDoc(ref, updateFields);
+              } else {
+                await setDoc(ref, payload);
+              }
+            };
+            try {
+              await writeQuestion(true);
+            } catch (firstErr) {
+              const msg = firstErr instanceof Error ? firstErr.message.toLowerCase() : '';
+              if (msg.includes('permission') || msg.includes('denied')) {
+                await writeQuestion(false);
+              } else {
+                throw firstErr;
+              }
             }
           }
           break;
@@ -6273,26 +6400,36 @@ export async function syncPendingLocalOpsToCloud(options?: { force?: boolean }):
         case 'test': {
           const tDoc = dbState.tests[op.docId];
           if (tDoc) {
+            const validQuestionIds = (Array.isArray(tDoc.questionIds) ? tDoc.questionIds : [])
+              .filter((qid): qid is string => typeof qid === 'string' && /^[a-zA-Z0-9_\-]{1,128}$/.test(qid))
+              .slice(0, 150);
+            if (validQuestionIds.length === 0) {
+              break;
+            }
             const ref = doc(db, 'tests', op.docId);
             const existingSnap = await getDoc(ref);
             const strategy = planSyncDocMutation({
               remoteExists: existingSnap.exists(),
               entity: 'test',
             });
+            const cleanTitle = (tDoc.title || 'Mock Test').trim().slice(0, 120);
+            const cleanScope = (tDoc.subjectScope || 'full').trim().slice(0, 40);
             const fields = {
-              title: tDoc.title,
-              subjectScope: tDoc.subjectScope,
-              durationMinutes: tDoc.durationMinutes,
-              positiveMarks: tDoc.positiveMarks,
-              negativeMarks: tDoc.negativeMarks,
-              questionIds: tDoc.questionIds.slice(0, 100),
-              questionCount: Math.min(100, tDoc.questionIds.length),
+              title: cleanTitle.length >= 2 ? cleanTitle : 'Mock Test',
+              subjectScope: cleanScope.length >= 2 ? cleanScope : 'full',
+              durationMinutes: Math.max(1, Math.min(240, Math.round(Number(tDoc.durationMinutes) || 15))),
+              positiveMarks: Math.max(0, Math.min(20, Number(tDoc.positiveMarks) || 2)),
+              negativeMarks: Math.max(0, Math.min(10, Number(tDoc.negativeMarks) || 0.5)),
+              questionIds: validQuestionIds,
+              questionCount: validQuestionIds.length,
               published: Boolean(tDoc.published),
-              ...(tDoc.examMode ? { examMode: tDoc.examMode } : {}),
-              ...(tDoc.topicTag ? { topicTag: tDoc.topicTag } : {}),
-              ...(tDoc.sectionOrder ? { sectionOrder: tDoc.sectionOrder.slice(0, 4) } : {}),
-              ...(typeof tDoc.sectionDurationSec === 'number'
-                ? { sectionDurationSec: tDoc.sectionDurationSec }
+              ...(tDoc.examMode === 'standard' || tDoc.examMode === 'tier1_sectional'
+                ? { examMode: tDoc.examMode }
+                : {}),
+              ...(tDoc.topicTag ? { topicTag: String(tDoc.topicTag).slice(0, 80) } : {}),
+              ...(Array.isArray(tDoc.sectionOrder) ? { sectionOrder: tDoc.sectionOrder.slice(0, 4) } : {}),
+              ...(typeof tDoc.sectionDurationSec === 'number' && Number.isFinite(tDoc.sectionDurationSec)
+                ? { sectionDurationSec: Math.max(60, Math.min(7200, Math.round(tDoc.sectionDurationSec))) }
                 : {}),
               updatedAt: serverTimestamp(),
             };
@@ -6301,7 +6438,7 @@ export async function syncPendingLocalOpsToCloud(options?: { force?: boolean }):
             } else {
               await setDoc(ref, {
                 ...fields,
-                createdBy: tDoc.createdBy,
+                createdBy: sanitizeFirestoreRuleId(tDoc.createdBy, 'local_sync'),
                 createdAt: serverTimestamp(),
               });
             }
@@ -6314,35 +6451,55 @@ export async function syncPendingLocalOpsToCloud(options?: { force?: boolean }):
         }
         case 'attempt': {
           const att = dbState.attempts[op.docId];
-          if (att) {
+          if (att && att.uid !== ADMIN_PREVIEW_UID) {
+            const attemptRef = doc(db, 'attempts', op.docId);
+            const existingAttempt = await getDoc(attemptRef);
+            if (existingAttempt.exists()) {
+              break;
+            }
+            const cleanSectionStats: Record<string, { correct: number; wrong: number; skipped: number; timeSec: number }> = {};
+            const allowedSections = ['quant', 'reasoning', 'english', 'ga'] as const;
+            for (const sec of allowedSections) {
+              const s = att.sectionStats?.[sec];
+              if (s) {
+                cleanSectionStats[sec] = {
+                  correct: Math.max(0, Math.min(100, Math.round(Number(s.correct) || 0))),
+                  wrong: Math.max(0, Math.min(100, Math.round(Number(s.wrong) || 0))),
+                  skipped: Math.max(0, Math.min(100, Math.round(Number(s.skipped) || 0))),
+                  timeSec: Math.max(0, Math.min(20000, Math.round(Number(s.timeSec) || 0))),
+                };
+              }
+            }
             const batch = writeBatch(db);
-            batch.set(doc(db, 'attempts', op.docId), {
-              uid: att.uid,
-              studentName: att.studentName,
-              testId: att.testId,
-              testTitle: att.testTitle,
-              subjectScope: att.subjectScope,
-              ...(att.topicTag ? { topicTag: att.topicTag } : {}),
-              score: att.score,
-              maxScore: att.maxScore,
-              accuracy: att.accuracy,
-              correctCount: att.correctCount,
-              wrongCount: att.wrongCount,
-              skippedCount: att.skippedCount,
-              totalTimeSec: att.totalTimeSec,
-              xpEarned: att.xpEarned,
-              sectionStats: att.sectionStats,
+            batch.set(attemptRef, {
+              uid: sanitizeFirestoreRuleId(att.uid, op.uid || 'student'),
+              studentName: (att.studentName || 'Student').slice(0, 80),
+              testId: sanitizeFirestoreRuleId(att.testId, 'ssc_test_local'),
+              testTitle: (att.testTitle || 'Mock Test').slice(0, 120),
+              subjectScope: (att.subjectScope || 'full').slice(0, 40),
+              ...(att.topicTag ? { topicTag: String(att.topicTag).slice(0, 80) } : {}),
+              score: Math.max(-200, Math.min(1000, Number(att.score) || 0)),
+              maxScore: Math.max(0, Math.min(1000, Number(att.maxScore) || 0)),
+              accuracy: Math.max(0, Math.min(100, Number(att.accuracy) || 0)),
+              correctCount: Math.max(0, Math.min(200, Math.round(Number(att.correctCount) || 0))),
+              wrongCount: Math.max(0, Math.min(200, Math.round(Number(att.wrongCount) || 0))),
+              skippedCount: Math.max(0, Math.min(200, Math.round(Number(att.skippedCount) || 0))),
+              totalTimeSec: Math.max(0, Math.min(30000, Math.round(Number(att.totalTimeSec) || 0))),
+              xpEarned: Math.max(0, Math.min(5000, Number(att.xpEarned) || 0)),
+              sectionStats: cleanSectionStats,
               createdAt: serverTimestamp(),
             });
             const responses = Object.values(dbState.attemptResponses[op.docId] ?? {});
             for (const r of responses) {
-              batch.set(doc(db, 'attempts', op.docId, 'responses', r.questionId), {
-                uid: att.uid,
-                questionId: r.questionId,
-                selectedIndex: r.selectedIndex,
-                isCorrect: r.isCorrect,
-                timeSpentSec: r.timeSpentSec,
-                markedForReview: r.markedForReview,
+              const safeQId = sanitizeFirestoreRuleId(r.questionId, '');
+              if (!safeQId) continue;
+              batch.set(doc(db, 'attempts', op.docId, 'responses', safeQId), {
+                uid: sanitizeFirestoreRuleId(att.uid, op.uid || 'student'),
+                questionId: safeQId,
+                selectedIndex: Math.max(-1, Math.min(3, Math.round(Number(r.selectedIndex) ?? -1))),
+                isCorrect: Boolean(r.isCorrect),
+                timeSpentSec: Math.max(0, Math.min(3600, Math.round(Number(r.timeSpentSec) || 0))),
+                markedForReview: Boolean(r.markedForReview),
                 createdAt: serverTimestamp(),
               });
             }
@@ -6353,34 +6510,46 @@ export async function syncPendingLocalOpsToCloud(options?: { force?: boolean }):
         case 'revisionItem': {
           const itemUid = op.uid;
           const item = itemUid ? dbState.revisionVault[itemUid]?.[op.docId] : undefined;
-          if (item && itemUid) {
+          if (item && itemUid && itemUid !== ADMIN_PREVIEW_UID) {
             const ref = doc(db, 'students', itemUid, 'revisionVault', op.docId);
             const existingSnap = await getDoc(ref);
             const strategy = planSyncDocMutation({
               remoteExists: existingSnap.exists(),
               entity: 'revisionItem',
             });
-            const fields = {
-              uid: itemUid,
-              questionId: item.questionId || op.docId,
-              testId: item.testId,
-              testTitle: item.testTitle,
-              subject: item.subject,
-              lastSelectedIndex: item.lastSelectedIndex,
-              mastered: Boolean(item.mastered),
-              ...(item.aiDeepNote ? { aiDeepNote: item.aiDeepNote } : {}),
-              updatedAt: serverTimestamp(),
-            };
+            const cleanLastSelected = Math.max(-1, Math.min(3, Math.round(Number(item.lastSelectedIndex) ?? -1)));
+            const cleanTitle = (item.testTitle || 'Mock Test').slice(0, 120);
             if (strategy === 'update') {
-              await updateDoc(ref, fields);
+              await updateDoc(ref, {
+                testTitle: cleanTitle,
+                lastSelectedIndex: cleanLastSelected,
+                mastered: Boolean(item.mastered),
+                ...(item.aiDeepNote ? { aiDeepNote: String(item.aiDeepNote).slice(0, 6000) } : {}),
+                updatedAt: serverTimestamp(),
+              });
             } else {
-              await setDoc(ref, { ...fields, createdAt: serverTimestamp() });
+              const parentStudentSnap = await getDoc(doc(db, 'students', itemUid));
+              if (!parentStudentSnap.exists()) {
+                break;
+              }
+              await setDoc(ref, {
+                uid: itemUid,
+                questionId: sanitizeFirestoreRuleId(item.questionId || op.docId, op.docId),
+                testId: sanitizeFirestoreRuleId(item.testId, 'ssc_test_local'),
+                testTitle: cleanTitle,
+                subject: item.subject,
+                lastSelectedIndex: cleanLastSelected,
+                mastered: Boolean(item.mastered),
+                ...(item.aiDeepNote ? { aiDeepNote: String(item.aiDeepNote).slice(0, 6000) } : {}),
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+              });
             }
           }
           break;
         }
         case 'revisionItemDelete': {
-          if (op.uid) {
+          if (op.uid && op.uid !== ADMIN_PREVIEW_UID) {
             await deleteDoc(doc(db, 'students', op.uid, 'revisionVault', op.docId));
           }
           break;
@@ -6394,13 +6563,16 @@ export async function syncPendingLocalOpsToCloud(options?: { force?: boolean }):
               remoteExists: existingSnap.exists(),
               entity: 'task',
             });
+            const cleanTitle = (taskDoc.title || 'Daily Task').trim().slice(0, 120);
+            const cleanDesc = (taskDoc.description || 'Complete target mocks').trim().slice(0, 500);
+            const cleanDue = (taskDoc.dueDate || getLocalDateKey().replace(/_/g, '-')).slice(0, 32);
             const fields = {
-              title: taskDoc.title,
-              description: taskDoc.description,
-              targetTests: taskDoc.targetTests,
-              targetSubject: taskDoc.targetSubject,
-              bonusXp: taskDoc.bonusXp,
-              dueDate: taskDoc.dueDate,
+              title: cleanTitle.length >= 2 ? cleanTitle : 'Daily Task',
+              description: cleanDesc.length >= 2 ? cleanDesc : 'Complete target mocks',
+              targetTests: Math.max(1, Math.min(50, Math.round(Number(taskDoc.targetTests) || 1))),
+              targetSubject: taskDoc.targetSubject || 'all',
+              bonusXp: Math.max(1, Math.min(2000, Number(taskDoc.bonusXp) || 25)),
+              dueDate: cleanDue.length >= 4 ? cleanDue : '2026-12-31',
               active: Boolean(taskDoc.active),
               updatedAt: serverTimestamp(),
             };
@@ -6418,15 +6590,21 @@ export async function syncPendingLocalOpsToCloud(options?: { force?: boolean }):
         }
         case 'xpLedger': {
           const ledgerDoc = dbState.xpLedger[op.docId];
-          if (ledgerDoc) {
-            await setDoc(doc(db, 'xpLedger', op.docId), {
-              uid: ledgerDoc.uid,
-              studentName: ledgerDoc.studentName,
-              deltaXp: ledgerDoc.deltaXp,
-              reason: ledgerDoc.reason,
+          if (ledgerDoc && ledgerDoc.uid !== ADMIN_PREVIEW_UID) {
+            const ledgerRef = doc(db, 'xpLedger', op.docId);
+            const existingLedger = await getDoc(ledgerRef);
+            if (existingLedger.exists()) {
+              break;
+            }
+            const cleanReason = (ledgerDoc.reason || 'XP Awarded').trim().slice(0, 200);
+            await setDoc(ledgerRef, {
+              uid: sanitizeFirestoreRuleId(ledgerDoc.uid, op.uid || 'student'),
+              studentName: (ledgerDoc.studentName || 'Student').slice(0, 80),
+              deltaXp: Math.max(-5000, Math.min(5000, Number(ledgerDoc.deltaXp) || 0)),
+              reason: cleanReason.length >= 2 ? cleanReason : 'XP Awarded',
               sourceType: ledgerDoc.sourceType,
-              refId: ledgerDoc.refId,
-              createdBy: ledgerDoc.createdBy,
+              refId: sanitizeFirestoreRuleId(ledgerDoc.refId, op.docId),
+              createdBy: sanitizeFirestoreRuleId(ledgerDoc.createdBy, 'system'),
               createdAt: serverTimestamp(),
             });
           }
@@ -6572,7 +6750,7 @@ export async function syncPendingLocalOpsToCloud(options?: { force?: boolean }):
       }
       };
 
-        await raceWithWriteTimeout(runSingleSyncOp(), 3000);
+        await raceWithWriteTimeout(runSingleSyncOp(), 10_000);
 
         mutateLocalDb((draft) => {
           draft.pendingSyncOps = draft.pendingSyncOps.filter((item) => item.key !== op.key);

@@ -99,7 +99,10 @@ test('Secure Gateway + Group Room Hub end-to-end HTTP + WebSocket integration (a
     localRootDir: tmpDir,
     sessionSecret: 'test-secret-for-unit-suite-only',
   });
-  const { server, wss } = createPathToCglServer({ store });
+  const { app, server, wss } = createPathToCglServer({ store });
+  app.get('/__preview_shell', (_req, res) => {
+    res.type('html').send('<!doctype html><html><body>preview</body></html>');
+  });
 
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
   const port = (server.address() as AddressInfo).port;
@@ -151,6 +154,15 @@ test('Secure Gateway + Group Room Hub end-to-end HTTP + WebSocket integration (a
     const health = await healthRes.json();
     assert.equal(health.ok, true);
     assert.equal(health.storageBackend, 'local_gateway_fs');
+
+    // 1b. Non-API frontend routes allow trusted AI Studio preview framing without X-Frame-Options: DENY
+    const rootRes = await fetch(`${baseUrl}/__preview_shell`);
+    assert.equal(rootRes.status, 200);
+    assert.equal(rootRes.headers.get('x-frame-options'), null);
+    const rootCsp = rootRes.headers.get('content-security-policy') || '';
+    assert.ok(rootCsp.includes('frame-ancestors'));
+    assert.ok(rootCsp.includes('https://aistudio.google.com'));
+    assert.equal(rootCsp.includes("frame-ancestors 'none'"), false);
 
     // 2. Unauthenticated requests rejected (401)
     const unauthRes = await fetch(`${baseUrl}/api/groups`);

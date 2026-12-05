@@ -16,7 +16,10 @@ import {
   isGeneralAwarenessSubjectOrTopic,
 } from '../utils/staticGkBank';
 import { getExamPatternConfig, validateQuestionBatch } from '../utils/sscExamIntelligence';
-import { buildSscSyllabusPromptContext } from '../utils/syllabusTaxonomy';
+import {
+  buildSscExamRulesBrief,
+  buildSscSyllabusPromptContext,
+} from '../utils/syllabusTaxonomy';
 
 export interface AiSessionTelemetry {
   callsCount: number;
@@ -1089,8 +1092,17 @@ export async function aiExplainQuestion(params: {
 
   return runDeduplicated(cacheKey, async () => {
     const letters = ['A', 'B', 'C', 'D'];
+    const validSubj =
+      params.subject && ['quant', 'reasoning', 'english', 'ga'].includes(params.subject.toLowerCase())
+        ? (params.subject.toLowerCase() as SubjectKey)
+        : 'all';
+    const syllabusCtx = buildSscSyllabusPromptContext({
+      subject: validSubj,
+      topic: params.topic,
+      tier: 'both',
+    });
     const prompt = [
-      `You are an elite SSC CGL mentor. Provide a crisp, high-yield bilingual explanation for this ${params.subject || 'SSC CGL'} (${params.topic || 'General'}) question.`,
+      `You are an elite SSC CGL 2026 mentor. Provide a crisp, high-yield bilingual explanation for this ${params.subject || 'SSC CGL'} (${params.topic || 'General'}) question.`,
       `Question: ${params.questionEn}`,
       `Options: ${params.optionsEn.map((o, i) => `${letters[i]}) ${o}`).join(' | ')}`,
       `Correct Option: ${letters[params.correctIndex] ?? 'A'} (${params.optionsEn[params.correctIndex] ?? ''})`,
@@ -1098,14 +1110,17 @@ export async function aiExplainQuestion(params: {
         ? `Student Selected: ${letters[params.selectedIndex]} (${params.optionsEn[params.selectedIndex]}) — explain briefly why that trap option is wrong.`
         : 'Student skipped this question.',
       'Format clearly with:',
-      '1. Concept & Exam Shortcut (English)',
+      '1. Concept & Exam Shortcut (English) — mention the exact SSC CGL 2026 rule/formula/theorem and fastest TCS iON solving trick',
       '2. अवधारणा और शॉर्टकट (Hindi)',
-      'Keep it concise, accurate, and directly useful for SSC CGL revision.',
+      'Keep it concise, 100% factually accurate, and directly useful for SSC CGL Tier-I & Tier-II revision.',
     ].join('\n');
 
     try {
       const explanation = await callGroqChat({
-        messages: [{ role: 'user', content: prompt }],
+        messages: [
+          { role: 'system', content: syllabusCtx },
+          { role: 'user', content: prompt },
+        ],
       });
       setCachedAiValue(cacheKey, explanation, AI_EXPLAIN_TTL_MS);
       return { explanation };
@@ -1197,19 +1212,33 @@ export async function aiFormulaLookup(params: {
         ? 'MANDATORY LANGUAGE: Output title, content, examTip, and example STRICTLY in Hindi (Devanagari script / हिंदी), NOT pure English. Keep only mathematical symbols/variables (P, R, T, x, %, ₹) and brief exam terms if needed.'
         : 'Write crisp, concise exam-oriented English with standard math symbols.';
 
+    const validSubj =
+      params.subject !== 'all' && ['quant', 'reasoning', 'english', 'ga'].includes(params.subject.toLowerCase())
+        ? (params.subject.toLowerCase() as SubjectKey)
+        : 'all';
+    const syllabusCtx = buildSscSyllabusPromptContext({
+      subject: validSubj,
+      topic: params.query,
+      tier: 'both',
+    });
+
     const prompt = [
-      `SSC CGL Tier-I/II Formula Pocket Sheet lookup for: "${params.query}".`,
+      `SSC CGL 2026 Tier-I/II Formula & Rule Pocket Sheet lookup for: "${params.query}".`,
       params.subject !== 'all'
         ? `Subject: ${params.subject}.`
         : 'Pick best subject: quant | reasoning | english | ga.',
       langInstruction,
+      'Stay strictly within SSC CGL 2026 syllabus scope (10th-level Quant unless JSO Paper-II is asked; exact Grammar/Reasoning/GS/Computer/AAO rules as relevant).',
       'Return 2 to 3 compact, high-yield cards: exact formula/rule in content, fast exam trick in examTip, and 1 short solved example.',
       'Respond with a JSON object of the exact shape {"cards": [{"subject": "...", "topic": "...", "title": "...", "content": "...", "examTip": "...", "example": "..."}]}.',
     ].join('\n');
 
     try {
       const rawText = await callGroqChat({
-        messages: [{ role: 'user', content: prompt }],
+        messages: [
+          { role: 'system', content: syllabusCtx },
+          { role: 'user', content: prompt },
+        ],
         jsonMode: true,
       });
 
@@ -1401,18 +1430,26 @@ export async function aiChatMentor(params: {
   }
 
   const systemInstruction = [
-    `You are the Path to CGL Cohort AI Study Mentor & Platform Guide helping ${params.studentName.slice(0, 60)} (Target Post: ${params.targetPost.slice(0, 60)}).`,
+    `You are the Path to CGL Cohort AI Study Mentor & SSC CGL 2026 Specialist helping ${params.studentName.slice(0, 60)} (Target Post: ${params.targetPost.slice(0, 60)}).`,
     ...ctxLines,
-    buildSscSyllabusPromptContext({ subject: 'all', tier: 'both' }),
-    'Answer concisely, encouragingly, and accurately about SSC CGL Tier-I & Tier-II syllabus, Quant shortcuts, Reasoning, English, GS/GA, and platform workflows (Study & Syllabus, Revision Vault, DEST Simulator, Cohort Mocks).',
-    'STRICT HONESTY GUARDRAIL: If an obscure historical date, exact statutory figure, or latest current-affairs statistic is uncertain, clearly state that you cannot verify it from memory instead of guessing. Never claim guaranteed selection or rank.',
-    'Keep responses practical and under 180 words unless solving a step-by-step problem.',
+    buildSscSyllabusPromptContext({
+      subject: 'all',
+      tier: 'both',
+      includeOptionalTier2Papers: true,
+      detailed: true,
+    }),
+    'TUTORING & COMMUNICATION RULES:',
+    '- Match the student’s language naturally (English, Hindi, or Hinglish).',
+    '- Know EVERY micro-detail of SSC CGL 2026: Tier-I 4×15m sectional auto-lock (+2/-0.50, qualifying), Tier-II Paper-I 390-mark merit (+3/-1, Section-I 30+30 Qs, Section-II 45+25 Qs, Section-III Computer 20 Qs/15m qualifying with higher CPT cutoff, DEST 2000 KD/15m error limits), Optional Paper-II (JSO Statistics 12 units), Optional Paper-III (AAO Finance & Economics Part A 80m + Part B 120m), and exact micro-topic boundaries.',
+    '- Guide students clearly across Path to CGL features (Study & Syllabus, Quick Revision Notes, Formula Pocket Sheet, Revision Vault, DEST Simulator, Tier-I Sectional & Tier-II Mocks).',
+    '- STRICT HONESTY GUARDRAIL: If an obscure historical date, exact statutory figure, or latest current-affairs statistic is uncertain, clearly state that you cannot verify it from memory instead of guessing. Never claim guaranteed selection or rank.',
+    '- Keep regular replies practical and under 180 words, EXCEPT when the student explicitly asks for a full syllabus breakdown, multi-step math/reasoning solution, or detailed comparison.',
   ].join('\n');
 
   try {
     const reply = await callGroqChat({
       messages: [{ role: 'system', content: systemInstruction }, ...cleanHistory],
-      temperature: 0.55,
+      temperature: 0.45,
       maxTokens: 2048,
     });
     if (reply) return { reply };
@@ -1457,21 +1494,23 @@ export async function aiGenerateQuestions(params: {
   });
 
   const prompt = [
-    syllabusCtx,
-    '',
-    `Generate ${safeCount} authentic, exam-grade SSC CGL Tier-I/II multiple-choice questions strictly from:`,
+    `Generate ${safeCount} authentic, exam-grade SSC CGL 2026 Tier-I/II multiple-choice questions strictly from:`,
     `- Subject: ${params.subject}`,
     `- Syllabus Chapter / Topic: ${cleanTopic}`,
     `- Difficulty: ${safeDiff}`,
     'Requirements:',
-    '1. Double-check every calculation, grammar rule, reasoning pattern, or factual detail before setting correctIndex (0 to 3).',
-    '2. Provide thorough explanationEn and explanationHi, plus shortTrick where helpful.',
-    '3. Exactly 4 distinct options per question.',
+    '1. Stay 100% inside the official SSC CGL 2026 syllabus boundaries for this chapter (no JEE/out-of-syllabus drift, no mixing Optional Paper-II/III into compulsory drills unless explicitly requested).',
+    '2. Double-check every calculation, grammar rule, reasoning pattern, or factual detail before setting correctIndex (0 to 3).',
+    '3. Provide thorough explanationEn and explanationHi, plus shortTrick where helpful.',
+    '4. Exactly 4 distinct options per question.',
     'Respond with a JSON object of the exact shape {"questions": [{"topic": "...", "difficulty": "...", "questionEn": "...", "questionHi": "...", "optionsEn": ["a","b","c","d"], "optionsHi": ["a","b","c","d"], "correctIndex": 0, "explanationEn": "...", "explanationHi": "...", "shortTrick": "..."}]}.',
   ].join('\n');
 
   const response = await callGroqChat({
-    messages: [{ role: 'user', content: prompt }],
+    messages: [
+      { role: 'system', content: syllabusCtx },
+      { role: 'user', content: prompt },
+    ],
     jsonMode: true,
     maxTokens: 8192,
   });
@@ -1544,13 +1583,18 @@ export async function aiGenerateDailyPack(params: {
     : '';
 
   const staticGaQuestions = fetchStaticGKQuestions('General Awareness', safePerSub);
-  const dailySyllabusCtx = buildSscSyllabusPromptContext({ subject: 'all', tier: 'both' });
+  const dailySyllabusCtx = [
+    buildSscSyllabusPromptContext({
+      subject: 'all',
+      tier: 'both',
+      includeOptionalTier2Papers: false,
+    }),
+    'DAILY LIVE MOCK STRICT BOUNDARY: Generate ONLY "quant", "reasoning", and "english" questions. Do NOT generate General Awareness ("ga") or Optional Paper-II/III (JSO/AAO) questions.',
+  ].join('\n');
 
   const prompt = [
-    dailySyllabusCtx,
-    '',
-    `Generate exactly ${totalAiNeeded} brand-new, authentic SSC CGL Tier-I & Tier-II multiple-choice questions for today's Daily Live Mock (${params.dateKey || 'Today'}).`,
-    `Distribution: exactly ${safePerSub} questions for EACH of these 3 subjects ONLY: "quant", "reasoning", "english". Do NOT generate General Awareness ("ga") questions.`,
+    `Generate exactly ${totalAiNeeded} brand-new, authentic SSC CGL 2026 Tier-I & Tier-II Paper-I multiple-choice questions for today's Daily Live Mock (${params.dateKey || 'Today'}).`,
+    `Distribution: exactly ${safePerSub} questions for EACH of these 3 subjects ONLY: "quant", "reasoning", "english". Do NOT generate General Awareness ("ga") or Optional Paper-II/III (JSO/AAO) questions.`,
     avoidStr ? `Prefer fresh sub-topics and avoid repeating: ${avoidStr}.` : '',
     'Provide natural English AND Hindi (Devanagari) for question, 4 options, and explanation.',
     'Respond with a JSON object of the exact shape {"questions": [{"subject": "quant" | "reasoning" | "english", "topic": "...", "difficulty": "easy" | "medium" | "hard", "questionEn": "...", "questionHi": "...", "optionsEn": ["a","b","c","d"], "optionsHi": ["a","b","c","d"], "correctIndex": 0, "explanationEn": "...", "explanationHi": "..."}]}.',
@@ -1559,7 +1603,10 @@ export async function aiGenerateDailyPack(params: {
     .join('\n');
 
   const response = await callGroqChat({
-    messages: [{ role: 'user', content: prompt }],
+    messages: [
+      { role: 'system', content: dailySyllabusCtx },
+      { role: 'user', content: prompt },
+    ],
     jsonMode: true,
     maxTokens: 8192,
     env: params.env,
@@ -1666,8 +1713,17 @@ export async function aiIngestPdfChunk(params: {
     'Respond with a single JSON object of the exact shape {"questions": [ ... ]} containing every extracted question.'
   );
 
+  const pdfSyllabusCtx = buildSscSyllabusPromptContext({
+    subject: 'all',
+    tier: 'both',
+    includeOptionalTier2Papers: true,
+  });
+
   const response = await callGroqChat({
-    messages: [{ role: 'user', content: contentParts.join('\n\n') }],
+    messages: [
+      { role: 'system', content: pdfSyllabusCtx },
+      { role: 'user', content: contentParts.join('\n\n') },
+    ],
     jsonMode: true,
     maxTokens: 8192,
   });
@@ -2251,7 +2307,10 @@ export async function aiPostMortemAnalysis(params: PostMortemParams): Promise<Ex
         .join('\n');
 
       const rawText = await callGroqChat({
-        messages: [{ role: 'user', content: prompt }],
+        messages: [
+          { role: 'system', content: buildSscExamRulesBrief() },
+          { role: 'user', content: prompt },
+        ],
         jsonMode: true,
         maxTokens: 1200,
       });
@@ -2384,7 +2443,15 @@ export function buildDeterministicTopicRevision(params: {
   subSectionTitleEn: string;
   descriptionEn?: string;
   descriptionHi?: string;
+  subTopicId?: string;
+  subTopicTitle?: string;
 }): TopicQuickRevisionSummary {
+  const focusTitleEn = params.subTopicTitle?.trim() || params.titleEn;
+  const focusTitleHi = params.subTopicTitle?.trim()
+    ? `${params.subTopicTitle.trim()} (${params.titleHi})`
+    : params.titleHi;
+  const isSubTopicFocus = Boolean(params.subTopicTitle?.trim());
+
   const subjLower = `${params.subjectTitleEn} ${params.subSectionTitleEn}`.toLowerCase();
   const isQuant = subjLower.includes('quant') || subjLower.includes('math') || subjLower.includes('stat');
   const isEnglish = subjLower.includes('english') || subjLower.includes('vocab') || subjLower.includes('grammar');
@@ -2392,22 +2459,22 @@ export function buildDeterministicTopicRevision(params: {
 
   const importantFormulas = isQuant
     ? [
-        `List the core identities, standard fraction-to-percentage / ratio equivalents, and boundary constraints for ${params.titleEn}.`,
+        `List the core identities, standard fraction-to-percentage / ratio equivalents, and boundary constraints for ${focusTitleEn}.`,
         'Write down special-case shortcut relations (e.g. successive change, symmetry, or unit-digit invariance) beside each standard formula.',
       ]
     : isEnglish
       ? [
-          `Master the primary grammar / usage / root-word rule governing ${params.titleEn}.`,
+          `Master the primary grammar / usage / root-word rule governing ${focusTitleEn}.`,
           'Track the top 3 SSC-tested exceptions (fixed prepositions, irregular forms, or inversion triggers).',
         ]
       : isReasoning
         ? [
-            `Check the primary pattern ladder for ${params.titleEn}: difference/product order, opposite-pair ASCII sum (27 rule), or Venn/syllogism conversion.`,
+            `Check the primary pattern ladder for ${focusTitleEn}: difference/product order, opposite-pair ASCII sum (27 rule), or Venn/syllogism conversion.`,
             'Apply reverse-verification on the final step before clicking Save & Next.',
           ]
         : [
-            `Map key constitutional Articles, Schedules, Amendments, Scientific Units, or Historical Chronology linked directly to ${params.titleEn}.`,
-            'Pair each static fact with its location, founding year, or institutional head.',
+            `Map key constitutional Articles, Schedules, Amendments, Economic Laws/Curves, Scientific Units, or Historical Chronology linked directly to ${focusTitleEn}.`,
+            'Pair each static fact or definition with its diagram, formula, year, or institutional authority.',
           ];
 
   const shortTricks = isQuant
@@ -2426,42 +2493,45 @@ export function buildDeterministicTopicRevision(params: {
         ];
 
   return {
-    microTopicId: params.microTopicId,
-    titleEn: params.titleEn,
-    titleHi: params.titleHi,
-    overview:
-      params.descriptionEn ||
-      `${params.titleEn} (${params.titleHi}) sits under ${params.subjectTitleEn} > ${params.subSectionTitleEn}. Use this structured revision sheet to review concept rules, SSC CGL traps, and bilingual key points before taking an exact micro-topic test.`,
+    microTopicId: params.subTopicId || params.microTopicId,
+    titleEn: focusTitleEn,
+    titleHi: focusTitleHi,
+    overview: isSubTopicFocus
+      ? `Focused subtopic "${focusTitleEn}" inside chapter "${params.titleEn}" (${params.subjectTitleEn} > ${params.subSectionTitleEn}). Master its exact definitions, exam distinctions, and high-yield SSC CGL question angles before taking a subtopic or full-chapter test.`
+      : params.descriptionEn ||
+        `${params.titleEn} (${params.titleHi}) sits under ${params.subjectTitleEn} > ${params.subSectionTitleEn}. Use this structured revision sheet to review concept rules, SSC CGL traps, and bilingual key points before taking an exact micro-topic test.`,
     importantFormulas,
     shortTricks,
     solvedExamples: [
       {
-        problem: `Representative SSC CGL Check (${params.titleEn}): Identify the core rule or relationship tested inside ${params.subSectionTitleEn} and verify units/sign/grammar constraints.`,
-        solution: `Step 1: State the exact definition/rule of ${params.titleEn}. Step 2: Check boundary conditions or common distractors. Step 3: Cross-check the result against admin-verified notes or exact-topic MCQs.`,
+        problem: `Representative SSC CGL Check (${focusTitleEn}): Identify the core rule or relationship tested inside ${params.titleEn} and verify units/sign/concept constraints.`,
+        solution: `Step 1: State the exact definition/rule of ${focusTitleEn}. Step 2: Check boundary conditions or common distractors. Step 3: Cross-check the result against admin-verified notes or exact-topic MCQs.`,
       },
     ],
     importantDatesAndEvents: [
-      `Review chronological milestones and official notification-relevant eras for ${params.titleEn} from standard NCERT/admin notes.`,
+      `Review chronological milestones and official notification-relevant benchmarks for ${focusTitleEn} from standard NCERT/admin notes.`,
       'Highlight cause-and-effect timelines rather than memorizing isolated dates.',
     ],
     importantFacts: [
-      `Focus on foundational definitions, classifications, and institutional facts directly tied to ${params.titleEn}.`,
+      `Focus on foundational definitions, classifications, and exam facts directly tied to ${focusTitleEn}.`,
       'Cross-verify constitutional articles, historical figures, formulas, or scientific units against admin-verified chapter notes.',
     ],
     frequentlyTestedConcepts: [
-      `Direct factual recall and statement-elimination MCQs from ${params.titleEn}.`,
-      `Pair-matching questions distinguishing ${params.titleEn} from adjacent chapters inside ${params.subSectionTitleEn}.`,
+      `Direct factual recall and statement-elimination MCQs from ${focusTitleEn}.`,
+      `Pair-matching questions distinguishing ${focusTitleEn} from adjacent subtopics inside ${params.titleEn}.`,
     ],
     oneLineRevisionPoints: [
-      `Topic Scope: ${params.subjectTitleEn} > ${params.subSectionTitleEn} > ${params.titleEn}.`,
-      'After revising your notes, check "Mark as Read / Padh Liya" and attempt the exact micro-topic test to earn Mastery (>=80% accuracy).',
+      isSubTopicFocus
+        ? `Subtopic Scope: ${params.subjectTitleEn} > ${params.subSectionTitleEn} > ${params.titleEn} > ${focusTitleEn}.`
+        : `Topic Scope: ${params.subjectTitleEn} > ${params.subSectionTitleEn} > ${params.titleEn}.`,
+      'After revising your notes, check "Mark as Read / Padh Liya" and attempt a Subtopic or Full Chapter Test to earn Mastery (>=80% accuracy).',
     ],
     importantTerminology: [
-      `${params.titleEn} (${params.titleHi})`,
-      `${params.subSectionTitleEn} core terms & standard SSC nomenclature`,
+      `${focusTitleEn} (${params.titleHi})`,
+      `${params.titleEn} core terms & standard SSC nomenclature`,
     ],
     commonMistakes: [
-      'Confusing closely related terms or formulas from neighboring chapters under exam time pressure.',
+      'Confusing closely related terms or formulas from neighboring subtopics under exam time pressure.',
       'Skipping negative-marking sanity checks (+2/-0.5 in Tier-I, +3/-1 in Tier-II) on borderline guesses.',
     ],
     possibleSscQuestionAreas: [
@@ -2470,14 +2540,15 @@ export function buildDeterministicTopicRevision(params: {
     ],
     practiceQuestions: [
       {
-        question: `Self-Check 1: Can you recall the 2 highest-yield rules/facts of ${params.titleEn} without looking at notes?`,
+        question: `Self-Check 1: Can you recall the 2 highest-yield rules/facts of ${focusTitleEn} without looking at notes?`,
         answer: 'Write them down from memory first, then verify using the Key Facts & Formulas section and launch an Exact Topic Test.',
       },
     ],
-    shortHindiRevision:
-      params.descriptionHi ||
-      `${params.titleHi} (${params.titleEn}) के मुख्य सिद्धांतों, महत्वपूर्ण तथ्यों और संभावित SSC CGL प्रश्नों का संक्षिप्त अभ्यास करें। प्रमाणित नोट्स अपलोड न होने पर यह संरचित पुनरीक्षण ढाँचा उपयोग करें।`,
-    shortEnglishRevision: `Revise core definitions, high-yield distinctions, and verified facts for ${params.titleEn} (${params.subSectionTitleEn}), then validate recall via an exact micro-topic test.`,
+    shortHindiRevision: isSubTopicFocus
+      ? `${params.titleHi} के अंतर्गत उप-विषय "${focusTitleEn}" के मुख्य सिद्धांतों, महत्वपूर्ण तथ्यों और संभावित SSC CGL प्रश्नों का संक्षिप्त अभ्यास करें।`
+      : params.descriptionHi ||
+        `${params.titleHi} (${params.titleEn}) के मुख्य सिद्धांतों, महत्वपूर्ण तथ्यों और संभावित SSC CGL प्रश्नों का संक्षिप्त अभ्यास करें। प्रमाणित नोट्स अपलोड न होने पर यह संरचित पुनरीक्षण ढाँचा उपयोग करें।`,
+    shortEnglishRevision: `Revise core definitions, high-yield distinctions, and verified facts for ${focusTitleEn} (${params.titleEn}), then validate recall via an exact topic test.`,
     source: 'deterministic_study_framework',
     disclaimer:
       'Structured study framework (.env AI service currently offline). It does not invent unverified historical or constitutional facts; upload Admin-Verified Notes for chapter-specific content.',
@@ -2493,9 +2564,12 @@ export async function aiGenerateTopicQuickRevision(params: {
   subSectionTitleEn: string;
   descriptionEn?: string;
   descriptionHi?: string;
+  subTopicId?: string;
+  subTopicTitle?: string;
   env?: AiClientEnvLike;
 }): Promise<TopicQuickRevisionSummary> {
-  const cacheKey = hashCacheKey(`topic_rev_v2|${params.microTopicId}|${params.titleEn}`);
+  const focusKey = params.subTopicId || params.subTopicTitle?.trim() || 'full_chapter';
+  const cacheKey = hashCacheKey(`topic_rev_v3|${params.microTopicId}|${focusKey}|${params.titleEn}`);
   const cached = getCachedAiValue<TopicQuickRevisionSummary>(cacheKey);
   if (cached) return cached;
 
@@ -2506,15 +2580,22 @@ export async function aiGenerateTopicQuickRevision(params: {
 
   return runDeduplicated(cacheKey, async () => {
     try {
-      const microCtx = buildSscSyllabusPromptContext({ microTopicId: params.microTopicId });
-      const prompt = `${microCtx}
-
-You are an SSC CGL study tutor. Return STRICT JSON ONLY for the exact chapter "${params.titleEn}" (Hindi: "${params.titleHi}") under "${params.subjectTitleEn} > ${params.subSectionTitleEn}".
+      const cleanSubTopic = params.subTopicTitle?.trim();
+      const microCtx = buildSscSyllabusPromptContext({
+        microTopicId: params.microTopicId,
+        topic: cleanSubTopic || params.titleEn,
+        subTopicTitle: cleanSubTopic,
+      });
+      const scopeLine = cleanSubTopic
+        ? `Return STRICT JSON ONLY for the EXACT SUBTOPIC "${cleanSubTopic}" inside chapter "${params.titleEn}" (Hindi: "${params.titleHi}") under "${params.subjectTitleEn} > ${params.subSectionTitleEn}". Focus deeply and exclusively on "${cleanSubTopic}" (definitions, formulas/curves/laws, distinctions, solved example, and SSC traps).`
+        : `Return STRICT JSON ONLY for the complete chapter "${params.titleEn}" (Hindi: "${params.titleHi}") under "${params.subjectTitleEn} > ${params.subSectionTitleEn}". Cover ALL sub-topics listed in Official Sub-Topics & Exact Scope.`;
+      const prompt = `You are an SSC CGL 2026 specialist tutor. ${scopeLine}
+Clearly note in overview whether this topic appears in Tier-I, Tier-II Paper-I, Tier-II Computer Qualifying, Optional Paper-II (JSO), or Optional Paper-III (AAO).
 Do NOT invent obscure dates or fabricated constitutional articles; stick strictly to well-established standard textbook facts.
 JSON keys required:
 {
-  "overview": "2-3 sentence chapter overview & SSC CGL Tier-I/II relevance",
-  "importantFormulas": ["3-5 core formulas, grammar rules, or constitutional/science rules"],
+  "overview": "2-3 sentence focused overview & exact SSC CGL 2026 Tier-I/II relevance",
+  "importantFormulas": ["3-5 core formulas, grammar rules, economic laws, or constitutional/science rules"],
   "shortTricks": ["2-4 fast SSC exam tricks or option-elimination tips"],
   "solvedExamples": [{"problem": "1 realistic solved SSC problem", "solution": "clear step-by-step solution"}],
   "importantDatesAndEvents": ["3-5 concise bullets"],
@@ -2529,7 +2610,10 @@ JSON keys required:
   "shortEnglishRevision": "3-4 sentence concise English revision summary"
 }`;
       const raw = await callGroqChat({
-        messages: [{ role: 'user', content: prompt }],
+        messages: [
+          { role: 'system', content: microCtx },
+          { role: 'user', content: prompt },
+        ],
         jsonMode: true,
         maxTokens: 1700,
         temperature: 0.25,
@@ -2570,9 +2654,9 @@ JSON keys required:
           : fallback.practiceQuestions;
 
         const summary: TopicQuickRevisionSummary = {
-          microTopicId: params.microTopicId,
-          titleEn: params.titleEn,
-          titleHi: params.titleHi,
+          microTopicId: params.subTopicId || params.microTopicId,
+          titleEn: cleanSubTopic || params.titleEn,
+          titleHi: cleanSubTopic ? `${cleanSubTopic} (${params.titleHi})` : params.titleHi,
           overview: parsed.overview.trim(),
           importantFormulas: toList(parsed.importantFormulas, fallback.importantFormulas),
           shortTricks: toList(parsed.shortTricks, fallback.shortTricks),
@@ -2615,6 +2699,8 @@ export async function aiGenerateExactMicroTopicQuestions(params: {
   microTopicId: string;
   titleEn: string;
   titleHi: string;
+  subTopicId?: string;
+  subTopicTitle?: string;
   count: number;
   existingStems?: string[];
   env?: AiClientEnvLike;
@@ -2627,16 +2713,18 @@ export async function aiGenerateExactMicroTopicQuestions(params: {
     };
   }
   const safeCount = Math.max(1, Math.min(10, Math.floor(params.count)));
+  const cleanSubTopic = params.subTopicTitle?.trim();
   try {
     const microCtx = buildSscSyllabusPromptContext({
       subject: params.examSubjectKey,
-      topic: params.titleEn,
+      topic: cleanSubTopic || params.titleEn,
       microTopicId: params.microTopicId,
+      subTopicTitle: cleanSubTopic,
     });
-    const prompt = `${microCtx}
-
-Generate ${safeCount} SSC CGL level bilingual (English + Hindi) 4-option MCQs strictly about ONLY the micro-topic "${params.titleEn}" (${params.titleHi}).
-Do NOT include questions from sibling topics or broader parent subjects.
+    const focusInstruction = cleanSubTopic
+      ? `Generate ${safeCount} SSC CGL 2026 level bilingual (English + Hindi) 4-option MCQs strictly about ONLY the subtopic "${cleanSubTopic}" inside chapter "${params.titleEn}" (${params.titleHi}). Every single question must test ONLY "${cleanSubTopic}". Do NOT drift into other subtopics, sibling chapters, or out-of-syllabus topics.`
+      : `Generate ${safeCount} SSC CGL 2026 level bilingual (English + Hindi) 4-option MCQs strictly about ONLY the micro-topic "${params.titleEn}" (${params.titleHi}). Stay strictly inside its Official Sub-Topics & Exact Scope. Do NOT include questions from sibling topics, out-of-syllabus JEE topics, or broader parent subjects.`;
+    const prompt = `${focusInstruction}
 Return STRICT JSON ONLY:
 {
   "questions": [
@@ -2653,7 +2741,10 @@ Return STRICT JSON ONLY:
   ]
 }`;
     const raw = await callGroqChat({
-      messages: [{ role: 'user', content: prompt }],
+      messages: [
+        { role: 'system', content: microCtx },
+        { role: 'user', content: prompt },
+      ],
       jsonMode: true,
       maxTokens: 2200,
       temperature: 0.3,
@@ -2689,14 +2780,16 @@ Return STRICT JSON ONLY:
 
       validated.push({
         subject: params.examSubjectKey,
-        topic: params.titleEn,
+        topic: cleanSubTopic ? `${params.titleEn} — ${cleanSubTopic}` : params.titleEn,
         subjectId: params.subjectId,
         subSectionId: params.subSectionId,
         microTopicId: params.microTopicId,
+        ...(params.subTopicId ? { subTopicId: params.subTopicId } : {}),
+        ...(cleanSubTopic ? { subTopicTitle: cleanSubTopic } : {}),
         difficulty: r.difficulty === 'easy' || r.difficulty === 'hard' ? r.difficulty : 'medium',
         language: optsHi ? 'bilingual' : 'en',
         source: 'AI Practice Generator (Unverified)',
-        sourceReference: `ai_practice:${params.microTopicId}`,
+        sourceReference: `ai_practice:${params.subTopicId || params.microTopicId}`,
         verificationStatus: 'ai_generated_unverified',
         schemaVersion: 2,
         questionEn: qEn,

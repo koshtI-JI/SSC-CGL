@@ -35,6 +35,29 @@
       },
       "required": ["adminId", "passwordHash", "updatedAt"]
     },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Dynamic platform toggles, defaults, and cutoff benchmarks stored at settings/platformConfig.",
+      "type": "object",
+      "properties": {
+        "appName": { "type": "string", "maxLength": 80 },
+        "cohortName": { "type": "string", "maxLength": 80 },
+        "defaultLanguage": { "type": "string", "enum": ["en", "hi"], "maxLength": 8 },
+        "strictCameraDefault": { "type": "boolean" },
+        "offlineAutoLogoutSec": { "type": "integer" },
+        "dailyAutoMockEnabled": { "type": "boolean" },
+        "githubReportsEnabled": { "type": "boolean" },
+        "aiTutorEnabled": { "type": "boolean" },
+        "maintenanceBanner": { "type": "string", "maxLength": 240 },
+        "activeCutoffCycle": { "type": "string", "maxLength": 48 },
+        "activeCutoffCategory": { "type": "string", "enum": ["UR", "OBC", "EWS", "SC", "ST"], "maxLength": 8 },
+        "minFullMockQuestions": { "type": "integer" },
+        "cutoffBenchmarks": { "type": "array" },
+        "updatedAtMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedAt"]
+    },
     "VipInvite": {
       "title": "VipInvite",
       "description": "Pre-approved invite slot for up to 5 VIP SSC CGL students with personal password hash.",
