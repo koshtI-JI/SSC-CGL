@@ -744,14 +744,25 @@ export class UniversalAiKeyPool {
       }
 
       const data = (await res.json()) as {
-        choices?: Array<{ message?: { content?: string } }>;
+        choices?: Array<{
+          message?: {
+            content?: string | null;
+            reasoning?: string | null;
+            reasoning_content?: string | null;
+          };
+        }>;
         usage?: {
           prompt_tokens?: number;
           completion_tokens?: number;
           total_tokens?: number;
         };
       };
-      const content = data?.choices?.[0]?.message?.content?.trim() || '';
+      const firstMsg = data?.choices?.[0]?.message;
+      const content =
+        (typeof firstMsg?.content === 'string' && firstMsg.content.trim()) ||
+        (typeof firstMsg?.reasoning === 'string' && firstMsg.reasoning.trim()) ||
+        (typeof firstMsg?.reasoning_content === 'string' && firstMsg.reasoning_content.trim()) ||
+        '';
       if (!content) {
         return { ok: false, status: 502, errorDetail: 'Empty completion content.' };
       }
@@ -907,8 +918,8 @@ export class UniversalAiKeyPool {
           {
             messages: [{ role: 'user', content: 'Reply with single word: OK' }],
             temperature: 0,
-            maxTokens: 16,
-            timeoutMs: 15_000,
+            maxTokens: 128,
+            timeoutMs: 25_000,
           },
           fetchImpl
         );
