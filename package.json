@@ -16,6 +16,7 @@
     "build:sw-cleanup": "node scripts/build-sw-cleanup.mjs",
     "predeploy": "BASE_PATH=/SSC-CGL/ npm run build",
     "deploy": "gh-pages -d dist",
+    "proxy:deploy": "node scripts/deploy-ai-proxy.mjs",
     "deploy:sw-cleanup:dry-run": "node scripts/deploy-sw-cleanup.mjs --mode=standard --dry-run",
     "deploy:sw-cleanup": "node scripts/deploy-sw-cleanup.mjs --mode=standard --publish",
     "deploy:maintenance:dry-run": "node scripts/deploy-sw-cleanup.mjs --mode=maintenance --dry-run",

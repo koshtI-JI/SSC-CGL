@@ -49,6 +49,8 @@ jobs:
         env:
           NODE_ENV: production
           BASE_PATH: /SSC-CGL/
+          VITE_AI_PROXY_URL: ${{ vars.VITE_AI_PROXY_URL || secrets.VITE_AI_PROXY_URL }}
+          VITE_GATEWAY_BASE_URL: ${{ vars.VITE_GATEWAY_BASE_URL || secrets.VITE_GATEWAY_BASE_URL }}
         run: npm run build
 
       - name: Add .nojekyll and verify built Pages output
