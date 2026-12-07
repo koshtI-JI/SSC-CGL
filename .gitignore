@@ -24,3 +24,7 @@ private-data/
 .backups/
 .firebase/
 
+
+.wrangler/
+
+.wrangler/
