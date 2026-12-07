@@ -54,6 +54,7 @@ service cloud.firestore {
           'offlineAutoLogoutSec', 'dailyAutoMockEnabled', 'githubReportsEnabled',
           'aiTutorEnabled', 'maintenanceBanner', 'activeCutoffCycle',
           'activeCutoffCategory', 'minFullMockQuestions', 'cutoffBenchmarks',
+          'disableBuiltInQuestionBank', 'disableBuiltInMockTests',
           'updatedAtMs', 'updatedAt',
           'noticeBannerTone', 'defaultTier1DurationMin', 'noticeBannerText',
           'defaultTopicTimerMin', 'noticeBannerEnabled', 'themePrimaryColor',
@@ -72,6 +73,8 @@ service cloud.firestore {
         && (!('activeCutoffCategory' in data) || data.activeCutoffCategory in ['UR', 'OBC', 'EWS', 'SC', 'ST'])
         && (!('minFullMockQuestions' in data) || (data.minFullMockQuestions is int && data.minFullMockQuestions >= 25 && data.minFullMockQuestions <= 200))
         && (!('cutoffBenchmarks' in data) || (data.cutoffBenchmarks is list && data.cutoffBenchmarks.size() <= 50 && (data.cutoffBenchmarks.size() == 0 || data.cutoffBenchmarks[0] is map)))
+        && (!('disableBuiltInQuestionBank' in data) || data.disableBuiltInQuestionBank is bool)
+        && (!('disableBuiltInMockTests' in data) || data.disableBuiltInMockTests is bool)
         && (!('updatedAtMs' in data) || (data.updatedAtMs is number && data.updatedAtMs >= 0))
         && data.updatedAt is timestamp;
     }

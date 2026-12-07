@@ -15,6 +15,7 @@ import {
   Layers,
   LayoutDashboard,
   Plus,
+  RotateCcw,
   Save,
   Send,
   Settings,
@@ -25,6 +26,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { useConfig } from '../context/ConfigContext';
 import {
   addQuestionsBatchWithIds,
   adminAdjustLeaderboardXp,
@@ -38,6 +40,7 @@ import {
   fetchAllStudentsRevisionVaultsAdmin,
   resolveReportedQueryWithOverride,
   resolveSupportTicket,
+  restoreBuiltInContentBanks,
   saveScoringConfig,
   subscribePendingLocalSyncCount,
   toggleCohortTask,
@@ -46,7 +49,9 @@ import {
 import {
   loadLocalMockManifest,
   loadStaticQuestionsForTier,
+  subscribeBuiltInContentSuppression,
 } from '../lib/questionService';
+import { WipeContentModal, type WipeContentScope } from './WipeContentModal';
 import { loadAdminAuditLog, recordAdminAuditEntry } from '../utils/adminAuditTrail';
 import {
   SUBJECT_LABELS,
@@ -205,6 +210,9 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
     >
   >({});
 
+  const { platformConfig } = useConfig();
+  const [wipeScope, setWipeScope] = useState<WipeContentScope | null>(null);
+  const [restoringMocks, setRestoringMocks] = useState(false);
   const [staticTier1, setStaticTier1] = useState<QuestionDoc[]>([]);
   const [staticTier2, setStaticTier2] = useState<QuestionDoc[]>([]);
   const [localMocksManifest, setLocalMocksManifest] = useState<MockTestDoc[]>([]);
@@ -212,20 +220,25 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
 
   useEffect(() => {
     let alive = true;
-    void Promise.all([
-      loadStaticQuestionsForTier('tier1', 'all'),
-      loadStaticQuestionsForTier('tier2', 'all'),
-      loadLocalMockManifest('all'),
-    ]).then(([t1, t2, manifest]) => {
-      if (!alive) return;
-      setStaticTier1(t1);
-      setStaticTier2(t2);
-      setLocalMocksManifest(manifest);
-    });
+    const reloadStaticBanks = () => {
+      void Promise.all([
+        loadStaticQuestionsForTier('tier1', 'all'),
+        loadStaticQuestionsForTier('tier2', 'all'),
+        loadLocalMockManifest('all'),
+      ]).then(([t1, t2, manifest]) => {
+        if (!alive) return;
+        setStaticTier1(t1);
+        setStaticTier2(t2);
+        setLocalMocksManifest(manifest);
+      });
+    };
+    reloadStaticBanks();
+    const unsubSuppression = subscribeBuiltInContentSuppression(reloadStaticBanks);
     return () => {
       alive = false;
+      unsubSuppression();
     };
-  }, []);
+  }, [platformConfig.disableBuiltInQuestionBank, platformConfig.disableBuiltInMockTests]);
 
   const mergeQuestionsForTier = (tier: 'tier1' | 'tier2'): QuestionDoc[] => {
     const byId = new Map<string, QuestionDoc>();
@@ -1396,6 +1409,57 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
               </div>
             </section>
 
+            {/* MOCK TESTS & QUESTION BANK QUICK RESET CONTROLS */}
+            <section className="rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <h2 className="font-display text-sm font-bold text-slate-950 dark:text-white">
+                  Fresh Start / Remove Built-In &amp; Cloud Mock Tests
+                </h2>
+                <p className="text-xs text-slate-600 dark:text-slate-300">
+                  Want to upload your own mock tests &amp; questions from scratch? Clear all existing Mock Tests or wipe both Mock Tests &amp; Question Bank to 0 in one step.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {platformConfig.disableBuiltInMockTests && (
+                  <button
+                    type="button"
+                    disabled={restoringMocks}
+                    onClick={async () => {
+                      setRestoringMocks(true);
+                      try {
+                        await restoreBuiltInContentBanks({ mockTests: true });
+                        notify('ok', 'Restored 42 built-in offline mock tests.');
+                      } catch (err) {
+                        notify('err', err instanceof Error ? err.message : 'Failed to restore built-in mocks.');
+                      } finally {
+                        setRestoringMocks(false);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400 dark:border-amber-700 bg-white dark:bg-[#111A2E] px-3 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-50 dark:hover:bg-amber-950/40 cursor-pointer disabled:opacity-50"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{restoringMocks ? 'Restoring...' : 'Restore Built-In Mocks'}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setWipeScope('mocks')}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 dark:border-rose-800 bg-white dark:bg-[#181d27] px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Remove All Mock Tests</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWipeScope('all')}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 px-3.5 py-2 text-xs font-bold text-white cursor-pointer"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Remove All Mocks &amp; Questions</span>
+                </button>
+              </div>
+            </section>
+
             {/* BLUEPRINT CUSTOM MOCK JSON BUILDER */}
             <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#faf9f6] dark:bg-[#181d27] p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1937,9 +2001,21 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
             </form>
 
             <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#faf9f6] dark:bg-[#181d27] p-6 space-y-4 lg:col-span-5">
-              <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
-                Cohort Mock Tests ({cohortTests.length})
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
+                  Cohort Mock Tests ({cohortTests.length})
+                </h2>
+                {cohortTests.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setWipeScope('mocks')}
+                    className="inline-flex items-center gap-1 rounded-md border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 px-2.5 py-1 text-[11px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/50 cursor-pointer"
+                  >
+                    <Trash2 className="h-3 w-3" aria-hidden="true" />
+                    <span>Remove All</span>
+                  </button>
+                )}
+              </div>
 
               {cohortTests.length === 0 ? (
                 <p className="text-xs text-slate-500 dark:text-slate-400">No mock tests published yet.</p>
@@ -2010,25 +2086,33 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
                     <option value="tier2">Tier 2 ({localMocksManifest.filter((m) => m.examTier === 'tier2').length})</option>
                   </select>
                 </div>
-                <ul className="divide-y divide-slate-100 dark:divide-slate-800/80 max-h-[220px] overflow-y-auto pr-1">
-                  {localMocksManifest
-                    .filter((m) => localManifestFilter === 'all' || (m.examTier ?? 'tier1') === localManifestFilter)
-                    .map((m) => (
-                      <li key={m.id} className="flex items-center justify-between gap-2 py-2 text-[11px]">
-                        <div className="min-w-0">
-                          <div className="truncate font-semibold text-slate-800 dark:text-slate-200">
-                            {m.title}
+                {localMocksManifest.length === 0 ? (
+                  <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-700 p-3 text-center text-[11px] text-slate-500 dark:text-slate-400">
+                    {platformConfig.disableBuiltInMockTests
+                      ? 'Built-in offline mocks are removed (Custom-only mode active).'
+                      : 'No offline mocks loaded.'}
+                  </div>
+                ) : (
+                  <ul className="divide-y divide-slate-100 dark:divide-slate-800/80 max-h-[220px] overflow-y-auto pr-1">
+                    {localMocksManifest
+                      .filter((m) => localManifestFilter === 'all' || (m.examTier ?? 'tier1') === localManifestFilter)
+                      .map((m) => (
+                        <li key={m.id} className="flex items-center justify-between gap-2 py-2 text-[11px]">
+                          <div className="min-w-0">
+                            <div className="truncate font-semibold text-slate-800 dark:text-slate-200">
+                              {m.title}
+                            </div>
+                            <div className="text-slate-500 dark:text-slate-400">
+                              {m.questionCount} Qs · {m.durationMinutes}m · +{m.positiveMarks}/-{m.negativeMarks}
+                            </div>
                           </div>
-                          <div className="text-slate-500 dark:text-slate-400">
-                            {m.questionCount} Qs · {m.durationMinutes}m · +{m.positiveMarks}/-{m.negativeMarks}
-                          </div>
-                        </div>
-                        <span className="shrink-0 rounded bg-blue-50 dark:bg-blue-950/40 px-1.5 py-0.5 font-mono text-[10px] font-bold text-blue-700 dark:text-blue-300 uppercase">
-                          {m.examTier === 'tier2' ? 'Tier 2' : 'Tier 1'}
-                        </span>
-                      </li>
-                    ))}
-                </ul>
+                          <span className="shrink-0 rounded bg-blue-50 dark:bg-blue-950/40 px-1.5 py-0.5 font-mono text-[10px] font-bold text-blue-700 dark:text-blue-300 uppercase">
+                            {m.examTier === 'tier2' ? 'Tier 2' : 'Tier 1'}
+                          </span>
+                        </li>
+                      ))}
+                  </ul>
+                )}
               </div>
             </section>
             </div>
@@ -2636,6 +2720,39 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
         )}
         </main>
       </div>
+
+      <WipeContentModal
+        open={wipeScope !== null}
+        scope={wipeScope ?? 'mocks'}
+        cloudQuestionCount={questions.length + dynamicQuestions.length}
+        builtInQuestionCount={
+          new Set([...staticTier1.map((q) => q.id), ...staticTier2.map((q) => q.id)]).size
+        }
+        cloudMockCount={cohortTests.length}
+        builtInMockCount={localMocksManifest.length}
+        onClose={() => setWipeScope(null)}
+        onCompleted={(res) => {
+          setWipeScope(null);
+          setSelectedQIds([]);
+          if (res.scope === 'all') {
+            notify(
+              'ok',
+              `Clean slate ready: removed ${res.mocksDeleted} cloud mock(s), ${res.questionsDeleted + res.dynamicQuestionsDeleted} cloud/AI question(s), and cleared built-in banks.`
+            );
+          } else if (res.scope === 'mocks') {
+            notify(
+              'ok',
+              `Removed ${res.mocksDeleted} cloud mock test(s)${res.builtInMocksHidden ? ' and cleared all built-in offline mocks (Total = 0)' : ''}.`
+            );
+          } else {
+            notify(
+              'ok',
+              `Removed ${res.questionsDeleted + res.dynamicQuestionsDeleted} cloud/AI question(s)${res.builtInQuestionsHidden ? ' and cleared built-in offline bank (Total = 0)' : ''}.`
+            );
+          }
+        }}
+        onError={(msg) => notify('err', msg)}
+      />
     </div>
   );
 };

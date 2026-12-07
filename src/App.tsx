@@ -523,7 +523,7 @@ function AppWorkspace(props: {
   // Zero-Effort Daily Live Mock: automatically create today's fresh bilingual mock once per calendar day
   useEffect(() => {
     if (phase !== 'admin_ready' && phase !== 'student_ready') return;
-    if (!platformConfig.dailyAutoMockEnabled) return;
+    if (!platformConfig.dailyAutoMockEnabled || platformConfig.disableBuiltInMockTests) return;
     const todayKey = getLocalDateKey();
     if (dailyCheckedRef.current === todayKey) return;
     dailyCheckedRef.current = todayKey;
@@ -553,7 +553,15 @@ function AppWorkspace(props: {
     return () => {
       alive = false;
     };
-  }, [phase, scoringConfig, platformConfig.dailyAutoMockEnabled, revisionItems, attempts, tests]);
+  }, [
+    phase,
+    scoringConfig,
+    platformConfig.dailyAutoMockEnabled,
+    platformConfig.disableBuiltInMockTests,
+    revisionItems,
+    attempts,
+    tests,
+  ]);
 
   // Apply cross-device Admin account resets live as soon as students/{uid} updates
   useEffect(() => {

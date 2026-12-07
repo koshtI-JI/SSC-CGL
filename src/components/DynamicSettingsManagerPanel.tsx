@@ -23,7 +23,9 @@ import {
   type PlatformConfig,
 } from '../utils/platformConfig';
 import { Plus, Trash2 } from 'lucide-react';
+import { restoreBuiltInContentBanks } from '../lib/firestoreService';
 import { AdminAiKeyPoolPanel } from './AdminAiKeyPoolPanel';
+import { WipeContentModal, type WipeContentScope } from './WipeContentModal';
 
 interface DynamicSettingsManagerPanelProps {
   onNotify?: (type: 'ok' | 'err', text: string) => void;
@@ -40,6 +42,8 @@ export const DynamicSettingsManagerPanel: React.FC<DynamicSettingsManagerPanelPr
   } = useConfig();
 
   const [savingConfig, setSavingConfig] = useState(false);
+  const [wipeScope, setWipeScope] = useState<WipeContentScope | null>(null);
+  const [restoringBanks, setRestoringBanks] = useState(false);
   const [draftPlatform, setDraftPlatform] = useState<PlatformConfig>(platformConfig);
   const [draftScoring, setDraftScoring] = useState<ScoringConfig>(scoringConfig);
   const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -165,7 +169,119 @@ export const DynamicSettingsManagerPanel: React.FC<DynamicSettingsManagerPanelPr
         </div>
       )}
 
+      {/* Content Reset & Custom-Only Mode (Mock Tests & Question Bank) */}
+      <section className="rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/40 dark:bg-rose-950/20 p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">
+              Admin Content Control · Custom-Only Mode
+            </p>
+            <h2 className="mt-0.5 font-display text-base font-bold text-slate-950 dark:text-white">
+              Remove All Mock Tests &amp; Question Bank
+            </h2>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 max-w-2xl">
+              Clear all cloud + built-in Mock Tests and/or Question Bank items to start with a clean 0-item slate and upload your own custom questions &amp; tests. Student accounts, login credentials, and past scores stay safe.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+            <span
+              className={`rounded-md px-2.5 py-1 ${
+                platformConfig.disableBuiltInQuestionBank
+                  ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200'
+                  : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200'
+              }`}
+            >
+              Built-In Question Bank: {platformConfig.disableBuiltInQuestionBank ? 'Removed' : 'Active'}
+            </span>
+            <span
+              className={`rounded-md px-2.5 py-1 ${
+                platformConfig.disableBuiltInMockTests
+                  ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200'
+                  : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200'
+              }`}
+            >
+              Built-In Mocks: {platformConfig.disableBuiltInMockTests ? 'Removed' : 'Active'}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setWipeScope('mocks')}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 dark:border-rose-800 bg-white dark:bg-[#111A2E] px-3.5 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Remove All Mock Tests</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setWipeScope('questions')}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 dark:border-rose-800 bg-white dark:bg-[#111A2E] px-3.5 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Remove All Questions</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setWipeScope('all')}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 px-4 py-2 text-xs font-bold text-white cursor-pointer"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Remove Everything (Mocks + Questions)</span>
+          </button>
+
+          {(platformConfig.disableBuiltInQuestionBank || platformConfig.disableBuiltInMockTests) && (
+            <button
+              type="button"
+              disabled={restoringBanks}
+              onClick={async () => {
+                setRestoringBanks(true);
+                try {
+                  await restoreBuiltInContentBanks({ questionBank: true, mockTests: true });
+                  report('ok', 'Restored all built-in offline Question Banks and Mock Tests.');
+                } catch (err) {
+                  report('err', err instanceof Error ? err.message : 'Failed to restore built-in banks.');
+                } finally {
+                  setRestoringBanks(false);
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400 dark:border-emerald-700 bg-white dark:bg-[#111A2E] px-3.5 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 cursor-pointer disabled:opacity-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{restoringBanks ? 'Restoring...' : 'Restore Built-In Banks'}</span>
+            </button>
+          )}
+        </div>
+      </section>
+
       <AdminAiKeyPoolPanel onNotify={report} />
+
+      <WipeContentModal
+        open={wipeScope !== null}
+        scope={wipeScope ?? 'all'}
+        onClose={() => setWipeScope(null)}
+        onCompleted={(res) => {
+          setWipeScope(null);
+          if (res.scope === 'all') {
+            report(
+              'ok',
+              `All Mock Tests (${res.mocksDeleted} cloud) & Question Bank (${res.questionsDeleted + res.dynamicQuestionsDeleted} cloud) cleared. Built-in banks hidden — ready for your own content.`
+            );
+          } else if (res.scope === 'mocks') {
+            report(
+              'ok',
+              `All Mock Tests removed (${res.mocksDeleted} cloud${res.builtInMocksHidden ? ' + built-in offline mocks cleared' : ''}).`
+            );
+          } else {
+            report(
+              'ok',
+              `All Questions removed (${res.questionsDeleted + res.dynamicQuestionsDeleted} cloud${res.builtInQuestionsHidden ? ' + built-in offline bank cleared' : ''}).`
+            );
+          }
+        }}
+        onError={(msg) => report('err', msg)}
+      />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Platform Feature Flags & Runtime Policy */}

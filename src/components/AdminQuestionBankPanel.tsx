@@ -5,20 +5,24 @@ import {
   Database,
   Download,
   Edit3,
+  RotateCcw,
   Search,
   ShieldCheck,
   Trash2,
   X,
   XCircle,
 } from 'lucide-react';
+import { useConfig } from '../context/ConfigContext';
 import {
   deleteQuestion,
   resolveReportedQueryWithOverride,
+  restoreBuiltInContentBanks,
   updateQuestionVerificationStatus,
 } from '../lib/firestoreService';
 import {
   buildQuestionBankExportJson,
   loadStaticQuestionsForTier,
+  subscribeBuiltInContentSuppression,
 } from '../lib/questionService';
 import {
   SUBJECT_LABELS,
@@ -32,7 +36,7 @@ import { isVerifiedForScoredExam } from '../utils/questionSchema';
 import { applyCorrectedQuestionOverrides } from '../utils/sessionAndOverrides';
 import { analyzePyqDataset, classifyQuestionCategory } from '../utils/sscExamIntelligence';
 import { recordAdminAuditEntry } from '../utils/adminAuditTrail';
-import { WipeQuestionsModal } from './WipeQuestionsModal';
+import { WipeContentModal, type WipeContentScope } from './WipeContentModal';
 
 interface AdminQuestionBankPanelProps {
   adminUid: string;
@@ -102,26 +106,33 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
   const [editCorrectIdx, setEditCorrectIdx] = useState<0 | 1 | 2 | 3>(0);
   const [editExplanation, setEditExplanation] = useState('');
   const [editTrick, setEditTrick] = useState('');
+  const { platformConfig } = useConfig();
   const [savingEdit, setSavingEdit] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [showWipeModal, setShowWipeModal] = useState(false);
+  const [wipeScope, setWipeScope] = useState<WipeContentScope | null>(null);
+  const [restoringBuiltIn, setRestoringBuiltIn] = useState(false);
   const [staticTier1, setStaticTier1] = useState<QuestionDoc[]>([]);
   const [staticTier2, setStaticTier2] = useState<QuestionDoc[]>([]);
 
   useEffect(() => {
     let alive = true;
-    void Promise.all([
-      loadStaticQuestionsForTier('tier1', 'all'),
-      loadStaticQuestionsForTier('tier2', 'all'),
-    ]).then(([t1, t2]) => {
-      if (!alive) return;
-      setStaticTier1(t1);
-      setStaticTier2(t2);
-    });
+    const reloadStatic = () => {
+      void Promise.all([
+        loadStaticQuestionsForTier('tier1', 'all'),
+        loadStaticQuestionsForTier('tier2', 'all'),
+      ]).then(([t1, t2]) => {
+        if (!alive) return;
+        setStaticTier1(t1);
+        setStaticTier2(t2);
+      });
+    };
+    reloadStatic();
+    const unsub = subscribeBuiltInContentSuppression(reloadStatic);
     return () => {
       alive = false;
+      unsub();
     };
-  }, []);
+  }, [platformConfig.disableBuiltInQuestionBank]);
 
   type BankOrigin = 'tier1' | 'tier2' | 'dynamic' | 'firestore';
   interface MergedBankItem {
@@ -371,14 +382,49 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => setShowWipeModal(true)}
+              onClick={() => setWipeScope('questions')}
               className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rose-300 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/30 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/50 cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Wipe Bank</span>
+              <span>Remove All Questions</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setWipeScope('all')}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Remove All Mocks &amp; Questions</span>
             </button>
           </div>
         </div>
+
+        {platformConfig.disableBuiltInQuestionBank && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300/80 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/30 px-4 py-3 text-xs">
+            <div className="text-amber-950 dark:text-amber-100">
+              <strong>Custom-Only Question Bank Active:</strong> Built-in offline questions are hidden so only questions you add will appear for students.
+            </div>
+            <button
+              type="button"
+              disabled={restoringBuiltIn}
+              onClick={async () => {
+                setRestoringBuiltIn(true);
+                try {
+                  await restoreBuiltInContentBanks({ questionBank: true });
+                  onNotify('ok', 'Restored built-in offline Question Bank.');
+                } catch (err) {
+                  onNotify('err', err instanceof Error ? err.message : 'Failed to restore built-in bank.');
+                } finally {
+                  setRestoringBuiltIn(false);
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400 dark:border-amber-700 bg-white dark:bg-[#111A2E] px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 dark:hover:bg-amber-900/40 cursor-pointer disabled:opacity-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{restoringBuiltIn ? 'Restoring...' : 'Restore Built-In Questions'}</span>
+            </button>
+          </div>
+        )}
 
         {/* Summary Metrics */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -851,13 +897,27 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
         </div>
       )}
 
-      <WipeQuestionsModal
-        open={showWipeModal}
-        liveQuestionCount={questions.length}
-        onClose={() => setShowWipeModal(false)}
-        onWiped={(deletedCount) => {
-          setShowWipeModal(false);
-          onNotify('ok', `Hard-deleted ${deletedCount} question(s) from the Question Bank.`);
+      <WipeContentModal
+        open={wipeScope !== null}
+        scope={wipeScope ?? 'questions'}
+        cloudQuestionCount={questions.length + dynamicQuestions.length}
+        builtInQuestionCount={
+          new Set([...staticTier1.map((q) => q.id), ...staticTier2.map((q) => q.id)]).size
+        }
+        onClose={() => setWipeScope(null)}
+        onCompleted={(res) => {
+          setWipeScope(null);
+          if (res.scope === 'all') {
+            onNotify(
+              'ok',
+              `Cleared all Mock Tests (${res.mocksDeleted} cloud) & Question Bank (${res.questionsDeleted + res.dynamicQuestionsDeleted} cloud) + hid built-in banks. Ready for your own content!`
+            );
+          } else {
+            onNotify(
+              'ok',
+              `Removed ${res.questionsDeleted + res.dynamicQuestionsDeleted} cloud/AI question(s)${res.builtInQuestionsHidden ? ' and cleared built-in offline bank (Total = 0)' : ''}.`
+            );
+          }
         }}
         onError={(msg) => onNotify('err', msg)}
       />

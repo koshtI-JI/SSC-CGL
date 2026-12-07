@@ -449,18 +449,26 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
   useEffect(() => {
     let alive = true;
-    void Promise.all([
-      loadStaticQuestionsForTier(selectedTier, 'all', correctedOverrides),
-      loadLocalMockManifest(selectedTier),
-    ]).then(([qs, mocks]) => {
-      if (!alive) return;
-      setStaticTierQuestions(qs);
-      setLocalMocks(mocks);
-    });
+    const reload = () => {
+      void Promise.all([
+        loadStaticQuestionsForTier(selectedTier, 'all', correctedOverrides),
+        loadLocalMockManifest(selectedTier),
+      ]).then(([qs, mocks]) => {
+        if (!alive) return;
+        setStaticTierQuestions(qs);
+        setLocalMocks(mocks);
+      });
+    };
+    reload();
     return () => {
       alive = false;
     };
-  }, [selectedTier, correctedOverrides]);
+  }, [
+    selectedTier,
+    correctedOverrides,
+    platformConfig.disableBuiltInQuestionBank,
+    platformConfig.disableBuiltInMockTests,
+  ]);
 
   const mergedQuestionPool = useMemo(() => {
     const map = new Map<string, QuestionDoc>();

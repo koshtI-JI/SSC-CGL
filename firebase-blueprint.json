@@ -53,6 +53,8 @@
         "activeCutoffCategory": { "type": "string", "enum": ["UR", "OBC", "EWS", "SC", "ST"], "maxLength": 8 },
         "minFullMockQuestions": { "type": "integer" },
         "cutoffBenchmarks": { "type": "array" },
+        "disableBuiltInQuestionBank": { "type": "boolean" },
+        "disableBuiltInMockTests": { "type": "boolean" },
         "updatedAtMs": { "type": "number" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },

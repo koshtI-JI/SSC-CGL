@@ -21,4 +21,13 @@ test('normalizePlatformConfig clamps auto-logout timeout and sanitizes fields cl
 
   const defaults = normalizePlatformConfig(null);
   assert.deepEqual(defaults, DEFAULT_PLATFORM_CONFIG);
+  assert.equal(defaults.disableBuiltInQuestionBank, false);
+  assert.equal(defaults.disableBuiltInMockTests, false);
+
+  const customOnly = normalizePlatformConfig({
+    disableBuiltInQuestionBank: true,
+    disableBuiltInMockTests: true,
+  });
+  assert.equal(customOnly.disableBuiltInQuestionBank, true);
+  assert.equal(customOnly.disableBuiltInMockTests, true);
 });

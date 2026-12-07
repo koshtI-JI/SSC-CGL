@@ -16,6 +16,8 @@ export interface PlatformConfig {
   activeCutoffCategory: SscCategoryKey;
   minFullMockQuestions: number;
   cutoffBenchmarks: CutoffBenchmarkConfig[];
+  disableBuiltInQuestionBank: boolean;
+  disableBuiltInMockTests: boolean;
   updatedAtMs: number;
 }
 
@@ -62,6 +64,8 @@ export const DEFAULT_PLATFORM_CONFIG: PlatformConfig = {
   activeCutoffCategory: 'UR',
   minFullMockQuestions: 90,
   cutoffBenchmarks: DEFAULT_CUTOFF_BENCHMARKS,
+  disableBuiltInQuestionBank: false,
+  disableBuiltInMockTests: false,
   updatedAtMs: 0,
 };
 
@@ -172,6 +176,8 @@ export function normalizePlatformConfig(
     activeCutoffCategory: activeCategory,
     minFullMockQuestions,
     cutoffBenchmarks: normalizeCutoffBenchmarks(src.cutoffBenchmarks),
+    disableBuiltInQuestionBank: Boolean(src.disableBuiltInQuestionBank),
+    disableBuiltInMockTests: Boolean(src.disableBuiltInMockTests),
     updatedAtMs:
       typeof src.updatedAtMs === 'number' && Number.isFinite(src.updatedAtMs)
         ? src.updatedAtMs

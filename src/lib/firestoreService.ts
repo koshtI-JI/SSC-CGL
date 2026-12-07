@@ -60,7 +60,12 @@ import {
   STARTER_TASKS,
   STARTER_TESTS,
 } from '../data/sscStarterBank';
-import { loadStaticQuestionsForTier } from './questionService';
+import {
+  getBuiltInContentSuppression,
+  loadStaticQuestionsForTier,
+  setBuiltInContentSuppression,
+  subscribeBuiltInContentSuppression,
+} from './questionService';
 import {
   applyActivityMultiplier,
   buildAdaptiveQuestionSelection,
@@ -1318,15 +1323,19 @@ export function subscribePlatformConfig(onChange: (cfg: PlatformConfig) => void)
 
   const emit = () => {
     const localCfg = readLocalDb().platformConfig;
+    let resolved: PlatformConfig;
     if (localCfg && latestRemote) {
       const localMs = extractCreatedOrUpdatedMs(localCfg.updatedAtMs);
       const remoteMs = extractCreatedOrUpdatedMs(latestRemote.updatedAtMs);
-      onChange(
-        normalizePlatformConfig(localMs >= remoteMs ? localCfg : latestRemote)
-      );
-      return;
+      resolved = normalizePlatformConfig(localMs >= remoteMs ? localCfg : latestRemote);
+    } else {
+      resolved = normalizePlatformConfig(localCfg ?? latestRemote ?? DEFAULT_PLATFORM_CONFIG);
     }
-    onChange(normalizePlatformConfig(localCfg ?? latestRemote ?? DEFAULT_PLATFORM_CONFIG));
+    setBuiltInContentSuppression({
+      disableQuestionBank: resolved.disableBuiltInQuestionBank,
+      disableMockTests: resolved.disableBuiltInMockTests,
+    });
+    onChange(resolved);
   };
 
   emit();
@@ -1356,6 +1365,11 @@ export async function savePlatformConfig(
     ...readLocalDb().platformConfig,
     ...config,
     updatedAtMs: Date.now(),
+  });
+
+  setBuiltInContentSuppression({
+    disableQuestionBank: normalized.disableBuiltInQuestionBank,
+    disableMockTests: normalized.disableBuiltInMockTests,
   });
 
   mutateLocalDb((draft) => {
@@ -2351,8 +2365,12 @@ export function subscribeQuestions(onChange: (questions: QuestionDoc[]) => void)
 
   const emit = () => {
     const localDb = readLocalDb();
+    const builtInDisabled =
+      getBuiltInContentSuppression().disableQuestionBank ||
+      Boolean(localDb.platformConfig?.disableBuiltInQuestionBank);
+    const activeStarterQuestions = builtInDisabled ? [] : starterQuestions;
     const remoteAndStarter = mergeByIdWithTombstones({
-      remoteItems: starterQuestions,
+      remoteItems: activeStarterQuestions,
       localItems: latestRemote,
       deletedIds: localDb.deletedIds.questions,
       getId: (q) => q.id,
@@ -2372,6 +2390,7 @@ export function subscribeQuestions(onChange: (questions: QuestionDoc[]) => void)
 
   emit();
   const unsubLocal = subscribeLocalDb(emit);
+  const unsubSuppression = subscribeBuiltInContentSuppression(emit);
   const q = query(collection(db, 'questions'), where('subject', 'in', ['quant', 'reasoning', 'english', 'ga']));
   const unsubRemote = onSnapshot(
     q,
@@ -2410,6 +2429,7 @@ export function subscribeQuestions(onChange: (questions: QuestionDoc[]) => void)
     unsubRemote();
     unsubOverrides();
     unsubLocal();
+    unsubSuppression();
   };
 }
 
@@ -2655,14 +2675,24 @@ export async function updateQuestionVerificationStatus(params: {
   });
 }
 
-export async function wipeAllQuestionsFromFirestore(): Promise<{
+export async function wipeAllQuestionsFromFirestore(options?: {
+  disableBuiltIn?: boolean;
+}): Promise<{
   deleted: number;
+  dynamicDeleted: number;
   remoteVerified: boolean;
   error?: string;
 }> {
-  const starterIds = STARTER_QUESTIONS.map((s) => s.seedId);
-  const localIds = Object.keys(readLocalDb().questions);
+  const disableBuiltIn = options?.disableBuiltIn !== false;
+  const starterIds = [
+    ...STARTER_QUESTIONS.map((s) => s.seedId),
+    ...getAllStaticGkQuestionDocs().map((q) => q.id),
+  ];
+  const localDb = readLocalDb();
+  const localIds = Object.keys(localDb.questions);
+  const localDynIds = Object.keys(localDb.dynamicQuestions ?? {});
   let remoteCount = 0;
+  let remoteDynCount = 0;
   let remoteVerified = false;
   let remoteError: string | undefined;
 
@@ -2682,6 +2712,22 @@ export async function wipeAllQuestionsFromFirestore(): Promise<{
         }
         await batch.commit();
         remoteCount += slice.length;
+      }
+      // Also wipe AI-saved dynamicQuestions
+      const dynSnap = await getDocs(
+        query(
+          collection(db, 'dynamicQuestions'),
+          where('subject', 'in', ['quant', 'reasoning', 'english', 'ga'])
+        )
+      ).catch(() => null);
+      if (dynSnap && !dynSnap.empty) {
+        for (let i = 0; i < dynSnap.docs.length; i += 400) {
+          const slice = dynSnap.docs.slice(i, i + 400);
+          const batch = writeBatch(db);
+          for (const d of slice) batch.delete(d.ref);
+          await batch.commit();
+          remoteDynCount += slice.length;
+        }
       }
       // Also purge obsolete overrides in corrected_questions_bank
       const ovSnap = await getDocs(
@@ -2711,17 +2757,32 @@ export async function wipeAllQuestionsFromFirestore(): Promise<{
     remoteError = 'Firestore quota active; remote questions could not be wiped.';
   }
 
-  const allWipedIds = Array.from(new Set([...(remoteVerified ? starterIds : [...localIds, ...starterIds])]));
+  const allWipedIds = Array.from(
+    new Set([...(remoteVerified ? starterIds : [...localIds, ...localDynIds, ...starterIds])])
+  );
   mutateLocalDb((draft) => {
     draft.questions = {};
+    draft.dynamicQuestions = {};
     draft.correctedQuestionsBank = {};
     for (const id of allWipedIds) {
       draft.deletedIds.questions = addTombstone(draft.deletedIds.questions, id);
     }
   });
 
+  if (disableBuiltIn) {
+    await savePlatformConfig({ disableBuiltInQuestionBank: true }).catch(() => {});
+  }
+
+  recordAdminAuditEntry({
+    action: 'bulk_action',
+    actor: 'admin',
+    targetId: 'question_bank',
+    summary: `Wiped Question Bank (${remoteCount} cloud, ${remoteDynCount} dynamic, builtInDisabled=${disableBuiltIn})`,
+  });
+
   return {
     deleted: remoteVerified ? Math.max(remoteCount, localIds.length) : localIds.length,
+    dynamicDeleted: remoteVerified ? Math.max(remoteDynCount, localDynIds.length) : localDynIds.length,
     remoteVerified,
     ...(remoteError ? { error: remoteError } : {}),
   };
@@ -2782,8 +2843,8 @@ export async function fetchQuestionsByIds(ids: string[]): Promise<QuestionDoc[]>
   if (stillMissing.length > 0) {
     try {
       const [t1Bank, t2Bank, packs] = await Promise.all([
-        loadStaticQuestionsForTier('tier1', 'all').catch(() => []),
-        loadStaticQuestionsForTier('tier2', 'all').catch(() => []),
+        loadStaticQuestionsForTier('tier1', 'all', undefined, { ignoreSuppression: true }).catch(() => []),
+        loadStaticQuestionsForTier('tier2', 'all', undefined, { ignoreSuppression: true }).catch(() => []),
         listOfflineMockPacks().catch(() => []),
       ]);
       for (const q of [...t1Bank, ...t2Bank]) {
@@ -2844,8 +2905,12 @@ export function subscribeMockTests(
 
   const emit = () => {
     const localDb = readLocalDb();
+    const builtInDisabled =
+      getBuiltInContentSuppression().disableMockTests ||
+      Boolean(localDb.platformConfig?.disableBuiltInMockTests);
+    const activeStarterTests = builtInDisabled ? [] : starterTests;
     const starterAndRemote = mergeByIdWithTombstones({
-      remoteItems: starterTests,
+      remoteItems: activeStarterTests,
       localItems: latestRemote,
       deletedIds: localDb.deletedIds.tests,
       getId: (t) => t.id,
@@ -2879,6 +2944,7 @@ export function subscribeMockTests(
 
   emit();
   const unsubLocal = subscribeLocalDb(emit);
+  const unsubSuppression = subscribeBuiltInContentSuppression(emit);
   const q = isAdmin
     ? query(collection(db, 'tests'), where('published', 'in', [true, false]))
     : query(collection(db, 'tests'), where('published', '==', true));
@@ -2897,6 +2963,7 @@ export function subscribeMockTests(
   return () => {
     unsubRemote();
     unsubLocal();
+    unsubSuppression();
   };
 }
 
@@ -2917,8 +2984,13 @@ export async function fetchMockTestById(testId: string): Promise<MockTestDoc | n
     }
   }
 
-  const starter = getNormalizedStarterTests().find((t) => t.id === testId);
-  if (starter) return starter;
+  const builtInDisabled =
+    getBuiltInContentSuppression().disableMockTests ||
+    Boolean(localDb.platformConfig?.disableBuiltInMockTests);
+  if (!builtInDisabled) {
+    const starter = getNormalizedStarterTests().find((t) => t.id === testId);
+    if (starter) return starter;
+  }
 
   try {
     const offlinePack = await getOfflineMockPack(testId);
@@ -3050,6 +3122,164 @@ export async function deleteMockTest(testId: string): Promise<void> {
     },
     applyLocal: () => applyLocal(false),
     op: { entity: 'testDelete', docId: testId },
+  });
+}
+
+export async function wipeAllMockTestsFromFirestore(options?: {
+  disableBuiltIn?: boolean;
+}): Promise<{
+  deleted: number;
+  remoteVerified: boolean;
+  error?: string;
+}> {
+  const disableBuiltIn = options?.disableBuiltIn !== false;
+  const starterIds = STARTER_TESTS.map((t) => t.seedId);
+  const localIds = Object.keys(readLocalDb().tests);
+  let remoteCount = 0;
+  let remoteVerified = false;
+  let remoteError: string | undefined;
+
+  if (!isFirestoreQuotaExceeded()) {
+    try {
+      const q = query(collection(db, 'tests'), where('published', 'in', [true, false]));
+      const snap = await getDocs(q);
+      const docs = snap.docs;
+      for (let i = 0; i < docs.length; i += 400) {
+        const slice = docs.slice(i, i + 400);
+        const batch = writeBatch(db);
+        for (const d of slice) {
+          batch.delete(d.ref);
+        }
+        await batch.commit();
+        remoteCount += slice.length;
+      }
+      remoteVerified = true;
+    } catch (err) {
+      if (isQuotaExceededError(err) || shouldFallbackToLocalOnError(err)) {
+        if (isQuotaExceededError(err)) markFirestoreQuotaExceeded(err);
+        remoteError = err instanceof Error ? err.message : 'Firestore unreachable during mock wipe.';
+      } else {
+        throw err;
+      }
+    }
+  } else {
+    remoteError = 'Firestore quota active; remote mock tests could not be wiped.';
+  }
+
+  const allWipedIds = Array.from(
+    new Set([...(remoteVerified ? starterIds : [...localIds, ...starterIds])])
+  );
+  mutateLocalDb((draft) => {
+    draft.tests = {};
+    for (const id of allWipedIds) {
+      draft.deletedIds.tests = addTombstone(draft.deletedIds.tests, id);
+    }
+  });
+  for (const id of localIds) {
+    removePendingOpsForTarget([`test:${id}`]);
+    void deleteOfflineMockPack(id);
+  }
+
+  if (disableBuiltIn) {
+    await savePlatformConfig({
+      disableBuiltInMockTests: true,
+      dailyAutoMockEnabled: false,
+    }).catch(() => {});
+  }
+
+  recordAdminAuditEntry({
+    action: 'bulk_action',
+    actor: 'admin',
+    targetId: 'mock_tests',
+    summary: `Wiped Mock Tests (${remoteCount} cloud, builtInDisabled=${disableBuiltIn})`,
+  });
+
+  return {
+    deleted: remoteVerified ? Math.max(remoteCount, localIds.length) : localIds.length,
+    remoteVerified,
+    ...(remoteError ? { error: remoteError } : {}),
+  };
+}
+
+export async function wipeAllQuestionsAndMocks(options?: {
+  clearQuestions?: boolean;
+  clearMocks?: boolean;
+  disableBuiltInQuestions?: boolean;
+  disableBuiltInMocks?: boolean;
+}): Promise<{
+  questionsDeleted: number;
+  dynamicQuestionsDeleted: number;
+  mocksDeleted: number;
+  remoteVerified: boolean;
+  error?: string;
+}> {
+  const clearQuestions = options?.clearQuestions !== false;
+  const clearMocks = options?.clearMocks !== false;
+  const disableBuiltInQuestions = options?.disableBuiltInQuestions ?? clearQuestions;
+  const disableBuiltInMocks = options?.disableBuiltInMocks ?? clearMocks;
+
+  let questionsDeleted = 0;
+  let dynamicQuestionsDeleted = 0;
+  let mocksDeleted = 0;
+  let remoteVerified = true;
+  const errors: string[] = [];
+
+  if (clearQuestions) {
+    const qRes = await wipeAllQuestionsFromFirestore({ disableBuiltIn: disableBuiltInQuestions });
+    questionsDeleted = qRes.deleted;
+    dynamicQuestionsDeleted = qRes.dynamicDeleted;
+    if (!qRes.remoteVerified) remoteVerified = false;
+    if (qRes.error) errors.push(qRes.error);
+  }
+  if (clearMocks) {
+    const mRes = await wipeAllMockTestsFromFirestore({ disableBuiltIn: disableBuiltInMocks });
+    mocksDeleted = mRes.deleted;
+    if (!mRes.remoteVerified) remoteVerified = false;
+    if (mRes.error) errors.push(mRes.error);
+  }
+
+  return {
+    questionsDeleted,
+    dynamicQuestionsDeleted,
+    mocksDeleted,
+    remoteVerified,
+    ...(errors.length > 0 ? { error: errors.join(' ') } : {}),
+  };
+}
+
+export async function restoreBuiltInContentBanks(targets: {
+  questionBank?: boolean;
+  mockTests?: boolean;
+}): Promise<void> {
+  const patch: Partial<PlatformConfig> = {};
+  if (targets.questionBank) {
+    patch.disableBuiltInQuestionBank = false;
+  }
+  if (targets.mockTests) {
+    patch.disableBuiltInMockTests = false;
+  }
+  mutateLocalDb((draft) => {
+    if (targets.questionBank) {
+      const starterIds = [
+        ...STARTER_QUESTIONS.map((s) => s.seedId),
+        ...getAllStaticGkQuestionDocs().map((q) => q.id),
+      ];
+      for (const id of starterIds) {
+        draft.deletedIds.questions = removeTombstone(draft.deletedIds.questions, id);
+      }
+    }
+    if (targets.mockTests) {
+      for (const t of STARTER_TESTS) {
+        draft.deletedIds.tests = removeTombstone(draft.deletedIds.tests, t.seedId);
+      }
+    }
+  });
+  await savePlatformConfig(patch);
+  recordAdminAuditEntry({
+    action: 'bulk_action',
+    actor: 'admin',
+    targetId: 'builtin_banks',
+    summary: `Restored built-in banks (questionBank=${Boolean(targets.questionBank)}, mockTests=${Boolean(targets.mockTests)})`,
   });
 }
 

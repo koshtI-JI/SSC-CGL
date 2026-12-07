@@ -6,6 +6,7 @@ import {
   subscribeScoringConfig,
 } from '../lib/firestoreService';
 import { DEFAULT_SCORING_CONFIG, type ScoringConfig } from '../types/exam';
+import { setBuiltInContentSuppression } from '../lib/questionService';
 import {
   DEFAULT_PLATFORM_CONFIG,
   normalizePlatformConfig,
@@ -36,7 +37,12 @@ export const ConfigProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setScoringReady(true);
     });
     const unsubPlatform = subscribePlatformConfig((cfg) => {
-      setPlatformConfig(normalizePlatformConfig(cfg));
+      const normalized = normalizePlatformConfig(cfg);
+      setBuiltInContentSuppression({
+        disableQuestionBank: normalized.disableBuiltInQuestionBank,
+        disableMockTests: normalized.disableBuiltInMockTests,
+      });
+      setPlatformConfig(normalized);
       setPlatformReady(true);
     });
     return () => {

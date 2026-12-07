@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CalendarDays, Clock, FileCheck2, Play, X } from 'lucide-react';
-import { loadLocalMockManifest } from '../lib/questionService';
+import {
+  loadLocalMockManifest,
+  subscribeBuiltInContentSuppression,
+} from '../lib/questionService';
 import type { MockTestDoc } from '../types/exam';
 
 interface YearWisePyqModalProps {
@@ -54,8 +57,12 @@ export const YearWisePyqModal: React.FC<YearWisePyqModalProps> = ({
       }
     };
     void load();
+    const unsub = subscribeBuiltInContentSuppression(() => {
+      void load();
+    });
     return () => {
       mounted = false;
+      unsub();
     };
   }, []);
 

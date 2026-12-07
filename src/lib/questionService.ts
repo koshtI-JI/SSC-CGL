@@ -75,6 +75,91 @@ export interface HybridQuestionResult {
   fallbackMessage: string | null;
 }
 
+export interface BuiltInContentSuppression {
+  disableQuestionBank: boolean;
+  disableMockTests: boolean;
+}
+
+const BUILTIN_SUPPRESSION_STORAGE_KEY = 'getcgl_builtin_suppression_v1';
+
+function readPersistedBuiltInSuppression(): BuiltInContentSuppression {
+  if (typeof localStorage === 'undefined') {
+    return { disableQuestionBank: false, disableMockTests: false };
+  }
+  try {
+    const raw = localStorage.getItem(BUILTIN_SUPPRESSION_STORAGE_KEY);
+    if (!raw) return { disableQuestionBank: false, disableMockTests: false };
+    const parsed = JSON.parse(raw) as Partial<BuiltInContentSuppression>;
+    return {
+      disableQuestionBank: Boolean(parsed?.disableQuestionBank),
+      disableMockTests: Boolean(parsed?.disableMockTests),
+    };
+  } catch {
+    return { disableQuestionBank: false, disableMockTests: false };
+  }
+}
+
+let builtInSuppression: BuiltInContentSuppression = readPersistedBuiltInSuppression();
+const builtInSuppressionListeners = new Set<(state: BuiltInContentSuppression) => void>();
+
+export function getBuiltInContentSuppression(): BuiltInContentSuppression {
+  return { ...builtInSuppression };
+}
+
+export function clearBuiltInContentCaches(): void {
+  tierBankCache.clear();
+  tierBankPromises.clear();
+  mockManifestCache = null;
+  mockManifestPromise = null;
+  mockDetailCache.clear();
+}
+
+export function setBuiltInContentSuppression(
+  next: Partial<BuiltInContentSuppression>
+): BuiltInContentSuppression {
+  const updated: BuiltInContentSuppression = {
+    disableQuestionBank:
+      typeof next.disableQuestionBank === 'boolean'
+        ? next.disableQuestionBank
+        : builtInSuppression.disableQuestionBank,
+    disableMockTests:
+      typeof next.disableMockTests === 'boolean'
+        ? next.disableMockTests
+        : builtInSuppression.disableMockTests,
+  };
+  const changed =
+    updated.disableQuestionBank !== builtInSuppression.disableQuestionBank ||
+    updated.disableMockTests !== builtInSuppression.disableMockTests;
+  builtInSuppression = updated;
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(BUILTIN_SUPPRESSION_STORAGE_KEY, JSON.stringify(updated));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+  if (changed) {
+    clearBuiltInContentCaches();
+    for (const listener of builtInSuppressionListeners) {
+      try {
+        listener({ ...updated });
+      } catch {
+        // Isolate subscriber errors
+      }
+    }
+  }
+  return { ...updated };
+}
+
+export function subscribeBuiltInContentSuppression(
+  listener: (state: BuiltInContentSuppression) => void
+): () => void {
+  builtInSuppressionListeners.add(listener);
+  return () => {
+    builtInSuppressionListeners.delete(listener);
+  };
+}
+
 const tierBankCache = new Map<string, QuestionDoc[]>();
 const tierBankPromises = new Map<string, Promise<QuestionDoc[]>>();
 let mockManifestCache: LocalMockManifestEntry[] | null = null;
@@ -114,8 +199,12 @@ function safeNormalizeStaticQuestion(raw: Record<string, unknown>, idx: number, 
 
 export async function loadStaticSubjectBank(
   tier: 'tier1' | 'tier2',
-  subject: SubjectKey
+  subject: SubjectKey,
+  options?: { ignoreSuppression?: boolean }
 ): Promise<QuestionDoc[]> {
+  if (builtInSuppression.disableQuestionBank && !options?.ignoreSuppression) {
+    return [];
+  }
   const cacheKey = `${tier}:${subject}`;
   const cached = tierBankCache.get(cacheKey);
   if (cached) return cached;
@@ -152,11 +241,15 @@ export async function loadStaticSubjectBank(
 export async function loadStaticQuestionsForTier(
   tier: 'tier1' | 'tier2',
   subject?: SubjectKey | 'all',
-  overrides?: Record<string, CorrectedQuestionOverrideDoc> | Map<string, CorrectedQuestionOverrideDoc>
+  overrides?: Record<string, CorrectedQuestionOverrideDoc> | Map<string, CorrectedQuestionOverrideDoc>,
+  options?: { ignoreSuppression?: boolean }
 ): Promise<QuestionDoc[]> {
+  if (builtInSuppression.disableQuestionBank && !options?.ignoreSuppression) {
+    return [];
+  }
   const subjectsToLoad: SubjectKey[] = subject && subject !== 'all' ? [subject] : ALL_SUBJECTS;
   const loadedArrays = await Promise.all(
-    subjectsToLoad.map((sub) => loadStaticSubjectBank(tier, sub))
+    subjectsToLoad.map((sub) => loadStaticSubjectBank(tier, sub, options))
   );
   const byId = new Map<string, QuestionDoc>();
   for (const list of loadedArrays) {
@@ -184,8 +277,12 @@ export async function loadStaticQuestionsForTier(
 }
 
 export async function loadLocalMockManifest(
-  tier: 'tier1' | 'tier2' | 'all' = 'all'
+  tier: 'tier1' | 'tier2' | 'all' = 'all',
+  options?: { ignoreSuppression?: boolean }
 ): Promise<MockTestDoc[]> {
+  if (builtInSuppression.disableMockTests && !options?.ignoreSuppression) {
+    return [];
+  }
   if (!mockManifestCache) {
     if (!mockManifestPromise) {
       mockManifestPromise = (async () => {
@@ -230,8 +327,10 @@ export async function loadLocalMockManifest(
 
 export async function loadLocalMockDetail(
   mockId: string,
-  overrides?: Record<string, CorrectedQuestionOverrideDoc> | Map<string, CorrectedQuestionOverrideDoc>
+  overrides?: Record<string, CorrectedQuestionOverrideDoc> | Map<string, CorrectedQuestionOverrideDoc>,
+  options?: { ignoreSuppression?: boolean }
 ): Promise<{ test: MockTestDoc; questions: QuestionDoc[] } | null> {
+  if (builtInSuppression.disableMockTests && !options?.ignoreSuppression) return null;
   if (!mockId || !/^mock_\d+$/i.test(mockId)) return null;
   if (typeof fetch === 'undefined' || typeof window === 'undefined') return null;
 
