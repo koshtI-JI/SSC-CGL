@@ -21,6 +21,7 @@ import {
   subscribeRevisionVault,
   subscribeSessionLogs,
   subscribeStudentInvite,
+  subscribeStudentProfile,
   subscribeStudentsAdmin,
   subscribeSupportTickets,
   subscribeSyncHealthState,
@@ -230,6 +231,9 @@ export function useLiveDataSync(options: LiveDataSyncOptions) {
         subscribeStudentInvite(activeUid, (inv) => {
           setInvites(inv ? [inv] : []);
           setInvitesLoaded(true);
+        }),
+        subscribeStudentProfile(activeUid, (prof) => {
+          setStudents(prof ? [prof] : []);
         }),
         subscribeRevisionVault(activeUid, setRevisionItems),
         subscribeTestDrafts(activeUid, setTestDrafts),

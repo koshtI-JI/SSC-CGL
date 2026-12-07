@@ -181,3 +181,17 @@ test('groupRoomFirestore uses rule-compliant filtered queries for groupRooms, pa
     'onSnapshot on groupRooms subcollections must use where(roomId, ==, roomId) to satisfy firestore.rules allow list'
   );
 });
+
+test('firestoreService has zero unfiltered getDocs/onSnapshot bare collection queries', () => {
+  const src = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/lib/firestoreService.ts'),
+    'utf8'
+  );
+  const bareMatch = src.match(/\b(getDocs|onSnapshot)\(\s*collection\([^)]+\)/);
+  assert.equal(
+    bareMatch,
+    null,
+    `Found bare collection query without query(..., where(...)): ${bareMatch?.[0] ?? ''}`
+  );
+});
+

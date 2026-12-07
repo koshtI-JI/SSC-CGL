@@ -12,6 +12,7 @@ import {
   updateDoc,
   where,
   writeBatch,
+  type DocumentReference,
   type Unsubscribe,
 } from 'firebase/firestore';
 import { aiGenerateDailyPack, aiGenerateQuestions, registerAiUsageReporter, type AiUsageEvent } from './aiClient';
@@ -200,6 +201,14 @@ import {
 import { cleanupObsoleteAppCaches } from '../utils/cacheCleanup';
 import { purgeExpiredGroupRoomsFromFirestore } from './groupRoomFirestore';
 import { repositoryAuthService, repositorySyncService } from '../storage/repositoryDataAdapter';
+import {
+  buildFreshLeaderboardPatch,
+  buildFreshStudentProfilePatch,
+  clearStudentBrowserState,
+  purgeStudentFromLocalDbDraft,
+  setAppliedResetEpochMs,
+  shouldApplyRemoteAccountReset,
+} from '../utils/studentAccountReset';
 
 function makeId(prefix: string): string {
   const rand = Math.random().toString(36).slice(2, 8);
@@ -713,9 +722,20 @@ export async function verifyStudentLogin(
     }
   }
 
-  const localStudent = localDbBefore.students[uid] ?? null;
+  const remoteResetApplied =
+    Boolean(remoteStudent) &&
+    shouldApplyRemoteAccountReset(uid, remoteStudent?.lastResetAtMs);
+  if (remoteResetApplied && remoteStudent?.lastResetAtMs) {
+    await applyLocalStudentAccountReset(uid, remoteStudent.lastResetAtMs);
+  }
+
+  const localStudent = remoteResetApplied ? null : (localDbBefore.students[uid] ?? null);
+  const remoteHasNewerReset =
+    (remoteStudent?.lastResetAtMs ?? 0) > (localStudent?.lastResetAtMs ?? 0);
   const effectiveProfileBase =
-    localStudent && extractCreatedOrUpdatedMs(localStudent.updatedAt) >= extractCreatedOrUpdatedMs(remoteStudent?.updatedAt)
+    !remoteHasNewerReset &&
+    localStudent &&
+    extractCreatedOrUpdatedMs(localStudent.updatedAt) >= extractCreatedOrUpdatedMs(remoteStudent?.updatedAt)
       ? localStudent
       : remoteStudent ?? localStudent;
 
@@ -804,7 +824,7 @@ export async function verifyStudentLogin(
       mutateLocalDb((draft) => {
         draft.vipInvites[invite.id] = invite;
         draft.students[uid] = syncedStudent;
-        if (remoteLb && !draft.leaderboard[uid]) {
+        if (remoteLb && (remoteResetApplied || remoteHasNewerReset || !draft.leaderboard[uid])) {
           draft.leaderboard[uid] = remoteLb;
         }
       });
@@ -912,7 +932,15 @@ export async function restoreStudentSession(
     const studentSnap = await getDoc(doc(db, 'students', uid));
     if (studentSnap.exists()) {
       const remote = studentSnap.data() as StudentProfile;
+      const remoteResetApplied = shouldApplyRemoteAccountReset(uid, remote.lastResetAtMs);
+      if (remoteResetApplied && remote.lastResetAtMs) {
+        await applyLocalStudentAccountReset(uid, remote.lastResetAtMs);
+      }
+      const remoteHasNewerReset =
+        (remote.lastResetAtMs ?? 0) > (localStudent?.lastResetAtMs ?? 0);
       if (
+        !remoteResetApplied &&
+        !remoteHasNewerReset &&
         localStudent &&
         extractCreatedOrUpdatedMs(localStudent.updatedAt) > extractCreatedOrUpdatedMs(remote.updatedAt)
       ) {
@@ -1879,7 +1907,13 @@ export async function purgeLegacyPlaintextFieldsFromFirestore(): Promise<{
     };
   }
   try {
-    const snap = await getDocs(collection(db, 'vipInvites'));
+    const snap = await getDocs(
+      query(
+        collection(db, 'vipInvites'),
+        where('slotNumber', '>=', 1),
+        where('slotNumber', '<=', 5)
+      )
+    );
     const batch = writeBatch(db);
     let purged = 0;
     for (const d of snap.docs) {
@@ -1965,8 +1999,15 @@ export async function deleteVipInvite(inviteId: string): Promise<void> {
       batch.delete(doc(db, 'proctorRooms', inviteId));
 
       const [candsSnap, draftsSnap] = await Promise.all([
-        getDocs(collection(db, 'proctorRooms', inviteId, 'candidates')).catch(() => null),
-        getDocs(collection(db, 'students', inviteId, 'testDrafts')).catch(() => null),
+        getDocs(
+          query(
+            collection(db, 'proctorRooms', inviteId, 'candidates'),
+            where('sender', 'in', ['student', 'admin'])
+          )
+        ).catch(() => null),
+        getDocs(
+          query(collection(db, 'students', inviteId, 'testDrafts'), where('uid', '==', inviteId))
+        ).catch(() => null),
       ]);
       if (candsSnap) {
         for (const c of candsSnap.docs) batch.delete(c.ref);
@@ -2117,6 +2158,64 @@ export function subscribeStudentsAdmin(onChange: (students: StudentProfile[]) =>
     },
     (err) => {
       handleSubscriptionError(err, OperationType.LIST, path);
+      emit();
+    }
+  );
+
+  return () => {
+    unsubRemote();
+    unsubLocal();
+  };
+}
+
+export function subscribeStudentProfile(
+  uid: string,
+  onChange: (student: StudentProfile | null) => void
+): Unsubscribe {
+  const cleanUid = uid.trim();
+  if (!cleanUid) {
+    onChange(null);
+    return () => {};
+  }
+  const path = `students/${cleanUid}`;
+  let latestRemote: StudentProfile | null = null;
+
+  const emit = () => {
+    const localDb = readLocalDb();
+    const localProfile = localDb.students[cleanUid] ?? null;
+    if (!latestRemote && !localProfile) {
+      onChange(null);
+      return;
+    }
+    if (latestRemote && !localProfile) {
+      onChange(latestRemote);
+      return;
+    }
+    if (!latestRemote && localProfile) {
+      onChange(localProfile);
+      return;
+    }
+    const remoteResetMs = latestRemote!.lastResetAtMs ?? 0;
+    const localResetMs = localProfile!.lastResetAtMs ?? 0;
+    if (remoteResetMs > localResetMs) {
+      onChange(latestRemote!);
+      return;
+    }
+    const remoteUpdated = extractCreatedOrUpdatedMs(latestRemote!.updatedAt);
+    const localUpdated = extractCreatedOrUpdatedMs(localProfile!.updatedAt);
+    onChange(remoteUpdated >= localUpdated ? latestRemote! : localProfile!);
+  };
+
+  emit();
+  const unsubLocal = subscribeLocalDb(emit);
+  const unsubRemote = onSnapshot(
+    doc(db, 'students', cleanUid),
+    (snap) => {
+      latestRemote = snap.exists() ? (snap.data() as StudentProfile) : null;
+      emit();
+    },
+    (err) => {
+      handleSubscriptionError(err, OperationType.GET, path);
       emit();
     }
   );
@@ -2585,7 +2684,12 @@ export async function wipeAllQuestionsFromFirestore(): Promise<{
         remoteCount += slice.length;
       }
       // Also purge obsolete overrides in corrected_questions_bank
-      const ovSnap = await getDocs(collection(db, 'corrected_questions_bank')).catch(() => null);
+      const ovSnap = await getDocs(
+        query(
+          collection(db, 'corrected_questions_bank'),
+          where('subject', 'in', ['quant', 'reasoning', 'english', 'ga'])
+        )
+      ).catch(() => null);
       if (ovSnap && !ovSnap.empty) {
         for (let i = 0; i < ovSnap.docs.length; i += 400) {
           const slice = ovSnap.docs.slice(i, i + 400);
@@ -4295,9 +4399,12 @@ export async function endProctorWatch(uid: string, _sessionId: string): Promise<
   try {
     // Hard Deletion Policy: physically delete temporary WebRTC signaling doc and ICE candidates
     // instead of leaving an inactive `status: 'ended'` document behind.
-    const candsSnap = await getDocs(collection(db, 'proctorRooms', uid, 'candidates')).catch(
-      () => null
-    );
+    const candsSnap = await getDocs(
+      query(
+        collection(db, 'proctorRooms', uid, 'candidates'),
+        where('sender', 'in', ['student', 'admin'])
+      )
+    ).catch(() => null);
     const batch = writeBatch(db);
     if (candsSnap) {
       for (const c of candsSnap.docs) {
@@ -5773,31 +5880,44 @@ export function subscribeTestDrafts(
   uid: string,
   onChange: (drafts: TestDraftDoc[]) => void
 ): Unsubscribe {
-  const localInitial = readAllLocalDrafts(uid);
-  onChange(localInitial);
+  let latestRemote: TestDraftDoc[] = [];
 
+  const emit = () => {
+    const byId = new Map<string, TestDraftDoc>();
+    for (const l of readAllLocalDrafts(uid)) {
+      byId.set(l.testId, l);
+    }
+    for (const remote of latestRemote) {
+      const prev = byId.get(remote.testId);
+      if (!prev || (remote.updatedAtMs || 0) >= (prev.updatedAtMs || 0)) {
+        byId.set(remote.testId, remote);
+      }
+    }
+    const merged = Array.from(byId.values()).sort((a, b) => b.updatedAtMs - a.updatedAtMs);
+    onChange(merged);
+  };
+
+  emit();
+  const unsubLocal = subscribeLocalDb(emit);
   const q = query(collection(db, 'students', uid, 'testDrafts'), where('uid', '==', uid));
-  return onSnapshot(
+  const unsubRemote = onSnapshot(
     q,
     (snap) => {
-      const byId = new Map<string, TestDraftDoc>();
-      for (const l of readAllLocalDrafts(uid)) {
-        byId.set(l.testId, l);
-      }
-      for (const d of snap.docs) {
-        const remote = { id: d.id, ...(d.data() as Omit<TestDraftDoc, 'id'>) };
-        const prev = byId.get(remote.testId);
-        if (!prev || (remote.updatedAtMs || 0) >= (prev.updatedAtMs || 0)) {
-          byId.set(remote.testId, remote);
-        }
-      }
-      const merged = Array.from(byId.values()).sort((a, b) => b.updatedAtMs - a.updatedAtMs);
-      onChange(merged);
+      latestRemote = snap.docs.map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<TestDraftDoc, 'id'>),
+      }));
+      emit();
     },
     () => {
-      onChange(readAllLocalDrafts(uid));
+      emit();
     }
   );
+
+  return () => {
+    unsubRemote();
+    unsubLocal();
+  };
 }
 
 export async function deleteTestDraft(uid: string, testId: string): Promise<void> {
@@ -7637,7 +7757,12 @@ export async function cleanupObsoleteQuestionOverrides(): Promise<{
     };
   }
   try {
-    const ovSnap = await getDocs(collection(db, 'corrected_questions_bank'));
+    const ovSnap = await getDocs(
+      query(
+        collection(db, 'corrected_questions_bank'),
+        where('subject', 'in', ['quant', 'reasoning', 'english', 'ga'])
+      )
+    );
     let migratedCount = 0;
     let deletedOverrides = 0;
     const nowMs = Date.now();
@@ -7757,7 +7882,7 @@ export async function deduplicateCanonicalQuestions(): Promise<{
           where('subject', 'in', ['quant', 'reasoning', 'english', 'ga'])
         )
       ),
-      getDocs(collection(db, 'tests')),
+      getDocs(query(collection(db, 'tests'), where('published', 'in', [true, false]))),
     ]);
 
     const remoteQuestions = mapNormalizedQuestions(
@@ -8345,7 +8470,7 @@ export function subscribeDailyStatsForStudent(
   const unsubRemote =
     cleanUid && cleanUid !== ADMIN_PREVIEW_UID
       ? onSnapshot(
-          collection(db, 'students', cleanUid, 'dailyStats'),
+          query(collection(db, 'students', cleanUid, 'dailyStats'), where('uid', '==', cleanUid)),
           (snap) => {
             const next: Record<string, DailyStatsDoc> = {};
             for (const d of snap.docs) {
@@ -8388,7 +8513,7 @@ export function subscribePermanentDailyReports(
   const unsubLocal = subscribeLocalDb(emit);
   const q = uid
     ? query(collection(db, 'permanentDailyReports'), where('uid', '==', uid))
-    : collection(db, 'permanentDailyReports');
+    : query(collection(db, 'permanentDailyReports'), where('dateKey', '>=', '2000-01-01'));
   const unsubRemote = onSnapshot(
     q,
     (snap) => {
@@ -8521,7 +8646,7 @@ export function subscribeAiUsageStats(onChange: (stats: AiUsageStatDoc[]) => voi
   emit();
   const unsubLocal = subscribeLocalDb(emit);
   const unsubRemote = onSnapshot(
-    collection(db, 'aiUsageStats'),
+    query(collection(db, 'aiUsageStats'), where('totalTokens', '>=', 0)),
     (snap) => {
       latestRemote = snap.docs.map((d) => ({
         id: d.id,
@@ -8548,13 +8673,42 @@ export function initializeAiUsageTelemetryPersistence(getActor: () => { uid?: st
 }
 
 /**
- * Resets a student's transient learning state (attempts, XP ledger, dailyStats, revisionVault, testDrafts, leaderboard counters)
- * while strictly preserving permanentDailyReports for immutable administrative history.
+ * Applies a student account reset locally on the student's browser (including cross-device
+ * resets triggered remotely by Admin), purging local fallback DB records, pending sync ops,
+ * per-student localStorage keys, in-memory caches, and IndexedDB exam drafts.
+ */
+export async function applyLocalStudentAccountReset(
+  uid: string,
+  resetAtMs: number
+): Promise<void> {
+  const cleanUid = uid.trim();
+  if (!cleanUid || cleanUid === ADMIN_PREVIEW_UID) return;
+  const epochMs = Number.isFinite(resetAtMs) && resetAtMs > 0 ? Math.round(resetAtMs) : Date.now();
+
+  mutateLocalDb((draft) => {
+    purgeStudentFromLocalDbDraft(draft, cleanUid, epochMs);
+  });
+  await clearStudentBrowserState(cleanUid);
+  setAppliedResetEpochMs(cleanUid, epochMs);
+}
+
+/**
+ * Completely resets a student's account back to 0 — identical to a brand-new account —
+ * wiping all Firestore learning collections/subcollections, syllabus tracker state,
+ * progress backups, daily reports, session logs, support tickets, local fallback DB,
+ * pending sync ops, and browser caches, while strictly preserving login credentials & slot.
  */
 export async function adminResetStudentAccount(
   uid: string,
   adminActor: string = 'admin'
-): Promise<{ clearedAttempts: number; clearedVault: number }> {
+): Promise<{
+  clearedAttempts: number;
+  clearedVault: number;
+  clearedSessions: number;
+  clearedReports: number;
+  clearedDrafts: number;
+  remoteVerified: boolean;
+}> {
   const cleanUid = uid.trim();
   if (!cleanUid || cleanUid === ADMIN_PREVIEW_UID) {
     throw new DomainValidationError('Invalid student UID for reset.');
@@ -8563,72 +8717,107 @@ export async function adminResetStudentAccount(
   const nowMs = Date.now();
   let clearedAttempts = 0;
   let clearedVault = 0;
+  let clearedSessions = 0;
+  let clearedReports = 0;
+  let clearedDrafts = 0;
+  let remoteVerified = false;
 
   mutateLocalDb((draft) => {
-    for (const [attId, att] of Object.entries(draft.attempts)) {
-      if (att.uid === cleanUid) {
-        delete draft.attempts[attId];
-        delete draft.attemptResponses[attId];
-        clearedAttempts += 1;
-      }
-    }
-    for (const [xpId, xp] of Object.entries(draft.xpLedger)) {
-      if (xp.uid === cleanUid) {
-        delete draft.xpLedger[xpId];
-      }
-    }
-    if (draft.revisionVault[cleanUid]) {
-      clearedVault = Object.keys(draft.revisionVault[cleanUid]).length;
-      delete draft.revisionVault[cleanUid];
-    }
-    if (draft.dailyStats?.[cleanUid]) {
-      delete draft.dailyStats[cleanUid];
-    }
-    if (draft.leaderboard[cleanUid]) {
-      draft.leaderboard[cleanUid] = {
-        ...draft.leaderboard[cleanUid],
-        totalXp: 0,
-        testsAttempted: 0,
-        bestScore: 0,
-        avgAccuracy: 0,
-        totalTimeSec: 0,
-        accuracyCorrectTotal: 0,
-        accuracyAttemptedTotal: 0,
-        bestScorePercent: 0,
-        bestScoreMax: 0,
-        updatedAt: nowMs,
-      };
-    }
-    if (draft.students[cleanUid]) {
-      draft.students[cleanUid] = {
-        ...draft.students[cleanUid],
-        syllabusMastery: {},
-        lastResetAtMs: nowMs,
-        updatedAt: nowMs,
-      };
-    }
+    const counts = purgeStudentFromLocalDbDraft(draft, cleanUid, nowMs);
+    clearedAttempts = counts.clearedAttempts;
+    clearedVault = counts.clearedVault;
+    clearedSessions = counts.clearedSessionLogs;
+    clearedReports = counts.clearedPermanentReports;
   });
+
+  await clearStudentBrowserState(cleanUid);
+  setAppliedResetEpochMs(cleanUid, nowMs);
+
+  // Clear canonical 4-Level Syllabus Tracker storage for this student
+  await repositorySyncService.saveStudentSyllabusProgress(cleanUid, {}).catch(() => {});
 
   if (!isFirestoreQuotaExceeded() && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
     try {
-      const [attSnap, xpSnap, revSnap, dsSnap, draftsSnap] = await Promise.all([
-        getDocs(query(collection(db, 'attempts'), where('uid', '==', cleanUid))),
-        getDocs(query(collection(db, 'xpLedger'), where('uid', '==', cleanUid))),
-        getDocs(collection(db, 'students', cleanUid, 'revisionVault')),
-        getDocs(collection(db, 'students', cleanUid, 'dailyStats')),
-        getDocs(collection(db, 'students', cleanUid, 'testDrafts')),
+      const safeQueryDocs = async (q: ReturnType<typeof query>) => {
+        try {
+          return await getDocs(q);
+        } catch (err) {
+          if (isQuotaExceededError(err)) markFirestoreQuotaExceeded(err);
+          return null;
+        }
+      };
+
+      const [
+        attSnap,
+        xpSnap,
+        revSnap,
+        dsSnap,
+        draftsSnap,
+        sessionSnap,
+        reportsSnap,
+        ticketsSnap,
+        queriesSnap,
+        backupsSnap,
+      ] = await Promise.all([
+        safeQueryDocs(query(collection(db, 'attempts'), where('uid', '==', cleanUid))),
+        safeQueryDocs(query(collection(db, 'xpLedger'), where('uid', '==', cleanUid))),
+        safeQueryDocs(query(collection(db, 'students', cleanUid, 'revisionVault'), where('uid', '==', cleanUid))),
+        safeQueryDocs(query(collection(db, 'students', cleanUid, 'dailyStats'), where('uid', '==', cleanUid))),
+        safeQueryDocs(query(collection(db, 'students', cleanUid, 'testDrafts'), where('uid', '==', cleanUid))),
+        safeQueryDocs(query(collection(db, 'sessionLogs'), where('uid', '==', cleanUid))),
+        safeQueryDocs(query(collection(db, 'permanentDailyReports'), where('uid', '==', cleanUid))),
+        safeQueryDocs(query(collection(db, 'supportTickets'), where('uid', '==', cleanUid))),
+        safeQueryDocs(query(collection(db, 'reportedQueries'), where('uid', '==', cleanUid))),
+        safeQueryDocs(query(collection(db, 'progressBackups'), where('uid', '==', cleanUid))),
       ]);
 
-      const refsToDelete = [
-        ...attSnap.docs.map((d) => d.ref),
-        ...xpSnap.docs.map((d) => d.ref),
-        ...revSnap.docs.map((d) => d.ref),
-        ...dsSnap.docs.map((d) => d.ref),
-        ...draftsSnap.docs.map((d) => d.ref),
-      ];
-      clearedAttempts = Math.max(clearedAttempts, attSnap.size);
-      clearedVault = Math.max(clearedVault, revSnap.size);
+      // Also collect all responses subcollection documents under each attempt
+      const responseSnaps = await Promise.all(
+        (attSnap?.docs ?? []).map((attDoc) =>
+          safeQueryDocs(
+            query(collection(db, 'attempts', attDoc.id, 'responses'), where('uid', '==', cleanUid))
+          )
+        )
+      );
 
+      const refsByPath = new Map<string, DocumentReference<unknown>>();
+      const addSnapRefs = (snap: Awaited<ReturnType<typeof safeQueryDocs>>) => {
+        if (!snap) return;
+        for (const d of snap.docs) {
+          refsByPath.set(d.ref.path, d.ref);
+        }
+      };
+
+      for (const rSnap of responseSnaps) addSnapRefs(rSnap);
+      addSnapRefs(attSnap);
+      addSnapRefs(xpSnap);
+      addSnapRefs(revSnap);
+      addSnapRefs(dsSnap);
+      addSnapRefs(draftsSnap);
+      addSnapRefs(sessionSnap);
+      addSnapRefs(reportsSnap);
+      addSnapRefs(ticketsSnap);
+      addSnapRefs(queriesSnap);
+      addSnapRefs(backupsSnap);
+
+      // Direct lookup for deterministic progressBackups/backup_{uid} doc
+      try {
+        const directBackupRef = doc(db, 'progressBackups', `backup_${cleanUid}`);
+        const directBackupSnap = await getDoc(directBackupRef);
+        if (directBackupSnap.exists()) {
+          refsByPath.set(directBackupRef.path, directBackupRef);
+        }
+      } catch (err) {
+        if (isQuotaExceededError(err)) markFirestoreQuotaExceeded(err);
+      }
+
+      clearedAttempts = Math.max(clearedAttempts, attSnap?.size ?? 0);
+      clearedVault = Math.max(clearedVault, revSnap?.size ?? 0);
+      clearedSessions = Math.max(clearedSessions, sessionSnap?.size ?? 0);
+      clearedReports = Math.max(clearedReports, reportsSnap?.size ?? 0);
+      clearedDrafts = Math.max(clearedDrafts, draftsSnap?.size ?? 0);
+
+      const refsToDelete = Array.from(refsByPath.values());
       for (let i = 0; i < refsToDelete.length; i += 400) {
         const slice = refsToDelete.slice(i, i + 400);
         const batch = writeBatch(db);
@@ -8639,15 +8828,7 @@ export async function adminResetStudentAccount(
       const lbSnap = await getDoc(doc(db, 'leaderboard', cleanUid));
       if (lbSnap.exists()) {
         await updateDoc(doc(db, 'leaderboard', cleanUid), {
-          totalXp: 0,
-          testsAttempted: 0,
-          bestScore: 0,
-          avgAccuracy: 0,
-          totalTimeSec: 0,
-          accuracyCorrectTotal: 0,
-          accuracyAttemptedTotal: 0,
-          bestScorePercent: 0,
-          bestScoreMax: 0,
+          ...buildFreshLeaderboardPatch(),
           updatedAt: serverTimestamp(),
         });
       }
@@ -8655,11 +8836,12 @@ export async function adminResetStudentAccount(
       const stSnap = await getDoc(doc(db, 'students', cleanUid));
       if (stSnap.exists()) {
         await updateDoc(doc(db, 'students', cleanUid), {
-          syllabusMastery: {},
-          lastResetAtMs: nowMs,
+          ...buildFreshStudentProfilePatch(nowMs),
           updatedAt: serverTimestamp(),
         });
       }
+
+      remoteVerified = true;
     } catch (err) {
       if (isQuotaExceededError(err)) markFirestoreQuotaExceeded(err);
     }
@@ -8669,8 +8851,15 @@ export async function adminResetStudentAccount(
     action: 'student_account_reset',
     actor: adminActor,
     targetId: cleanUid,
-    summary: `Reset student account (attempts=${clearedAttempts}, vault=${clearedVault}); permanentDailyReports preserved.`,
+    summary: `Full 0-state account reset (attempts=${clearedAttempts}, vault=${clearedVault}, sessions=${clearedSessions}, reports=${clearedReports}, drafts=${clearedDrafts}, remoteVerified=${remoteVerified}); login credentials preserved.`,
   });
 
-  return { clearedAttempts, clearedVault };
+  return {
+    clearedAttempts,
+    clearedVault,
+    clearedSessions,
+    clearedReports,
+    clearedDrafts,
+    remoteVerified,
+  };
 }

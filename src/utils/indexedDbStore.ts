@@ -390,6 +390,19 @@ export async function deleteOfflineExamDraft(uid: string, testId: string): Promi
   return idbDelete('exam_drafts', `${uid}::${testId}`);
 }
 
+export async function clearOfflineExamDraftsForStudent(uid: string): Promise<number> {
+  if (!uid) return 0;
+  const allDrafts = await idbGetAll<TestDraftDoc>('exam_drafts');
+  let removed = 0;
+  for (const draft of allDrafts) {
+    if (draft?.uid === uid && draft?.testId) {
+      const ok = await deleteOfflineExamDraft(uid, draft.testId);
+      if (ok) removed += 1;
+    }
+  }
+  return removed;
+}
+
 export function computeOfflineReadinessSummary(params: {
   tests: MockTestDoc[];
   questions: QuestionDoc[];

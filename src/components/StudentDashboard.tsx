@@ -347,7 +347,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   useEffect(() => {
     setGiftPrefs(loadGiftPreferences(student.uid));
     setCalcStats(loadCalcDrillStats(student.uid));
-  }, [student.uid]);
+    setVocabTick((t) => t + 1);
+  }, [student.uid, student.lastResetAtMs]);
   const [showGlobalSearch, setShowGlobalSearch] = useState(false);
   const [globalSearchNotes, setGlobalSearchNotes] = useState<SyllabusNoteDoc[]>([]);
   const [globalSearchGroups, setGlobalSearchGroups] = useState<GroupRoomDoc[]>([]);
@@ -386,6 +387,14 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     }
     return 100;
   });
+  useEffect(() => {
+    const profileGoal = Number(student.dailyQuestionTarget);
+    if (Number.isFinite(profileGoal) && profileGoal >= 100 && profileGoal <= 1000) {
+      setDailyGoal(Math.round(profileGoal));
+    } else {
+      setDailyGoal(100);
+    }
+  }, [student.uid, student.dailyQuestionTarget, student.lastResetAtMs]);
   const [rankPromotion, setRankPromotion] = useState<{ from: RankTierInfo; to: RankTierInfo } | null>(
     null
   );
@@ -492,7 +501,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [student.uid, activeTab]);
+  }, [student.uid, student.lastResetAtMs, activeTab]);
 
   // Offline IndexedDB Mock Cache State
   const [offlineSummary, setOfflineSummary] = useState<OfflineReadinessSummary>({

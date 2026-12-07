@@ -631,6 +631,13 @@ function canAttemptAiCall(env?: AiClientEnvLike): boolean {
 export async function refreshServerAiStatus(): Promise<boolean> {
   if (typeof window === 'undefined') return false;
   const baseUrl = getGatewayBaseUrlForAi();
+  const isStaticGitHubPagesHost =
+    !baseUrl &&
+    typeof window.location?.hostname === 'string' &&
+    window.location.hostname.toLowerCase().endsWith('.github.io');
+  if (isStaticGitHubPagesHost) {
+    return serverProxyConfigured;
+  }
   const token = getGatewayAuthTokenForAi();
   try {
     if (token) {

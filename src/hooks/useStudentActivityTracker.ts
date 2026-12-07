@@ -29,6 +29,8 @@ export function useStudentActivityTracker({
   const titleRef = useRef<string>('Student Dashboard');
 
   const lastSyncedSignatureRef = useRef<string>('');
+  const latestResetEpochRef = useRef<number>(student?.lastResetAtMs ?? 0);
+  latestResetEpochRef.current = student?.lastResetAtMs ?? 0;
 
   const [liveSessionId, setLiveSessionId] = useState<string | null>(null);
   const [liveActiveSec, setLiveActiveSec] = useState(0);
@@ -118,7 +120,10 @@ export function useStudentActivityTracker({
     }
 
     let cancelled = false;
+    const currentResetEpoch = student.lastResetAtMs ?? 0;
     activeSecRef.current = 0;
+    lastUiSyncSecRef.current = 0;
+    lastSyncedSignatureRef.current = '';
     testsCompletedRef.current = 0;
     questionsAttemptedRef.current = 0;
     subjectsRef.current = new Set();
@@ -234,11 +239,14 @@ export function useStudentActivityTracker({
         window.removeEventListener(evt, markInteraction);
       }
       if (sessionIdRef.current) {
-        flushUpdate('ended');
+        // Skip flushing the old session if it was torn down due to an Admin account reset
+        if (latestResetEpochRef.current === currentResetEpoch) {
+          flushUpdate('ended');
+        }
         sessionIdRef.current = null;
       }
     };
-  }, [student?.uid, flushUpdate]);
+  }, [student?.uid, student?.lastResetAtMs, flushUpdate]);
 
   return {
     liveSessionId,

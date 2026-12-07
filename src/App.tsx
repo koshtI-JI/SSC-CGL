@@ -46,6 +46,7 @@ import { ADMIN_PREVIEW_UID } from './lib/firebase';
 import { signOutFirebaseAuth } from './lib/firebaseAuthBridge';
 import {
   acknowledgeResolvedTicket,
+  applyLocalStudentAccountReset,
   ensureAdminStudentPreviewProfile,
   ensureDailyAutomationSuite,
   initializeAiUsageTelemetryPersistence,
@@ -58,6 +59,7 @@ import {
   updateStudentGamificationState,
   upsertStudentPresence,
 } from './lib/firestoreService';
+import { shouldApplyRemoteAccountReset } from './utils/studentAccountReset';
 import type {
   CameraPolicy,
   MockTestDoc,
@@ -554,11 +556,49 @@ function AppWorkspace(props: {
     };
   }, [phase, scoringConfig, platformConfig.dailyAutoMockEnabled, revisionItems, attempts, tests]);
 
-  // Permanent non-deletable Progress Backup sync for signed-in student
+  // Apply cross-device Admin account resets live as soon as students/{uid} updates
   useEffect(() => {
     if (phase !== 'student_ready' || !studentProfile) return;
+    const liveStudent = students.find((s) => s.uid === studentProfile.uid);
+    if (!liveStudent) return;
+
+    if (shouldApplyRemoteAccountReset(liveStudent.uid, liveStudent.lastResetAtMs)) {
+      let cancelled = false;
+      void applyLocalStudentAccountReset(liveStudent.uid, liveStudent.lastResetAtMs!).then(() => {
+        if (cancelled) return;
+        setBackupDoc(null);
+        backupGateRef.current = null;
+        setActiveExamTest(null);
+        setActiveOverrideQuestions(null);
+        setActiveIncompleteAttemptId(null);
+        setStudentProfile(liveStudent);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    if (
+      (liveStudent.lastResetAtMs ?? 0) > (studentProfile.lastResetAtMs ?? 0) ||
+      liveStudent.selectedTier !== studentProfile.selectedTier ||
+      liveStudent.dailyQuestionTarget !== studentProfile.dailyQuestionTarget
+    ) {
+      setStudentProfile(liveStudent);
+    }
+  }, [phase, studentProfile, students, setStudentProfile]);
+
+  // Permanent Progress Backup sync for signed-in student
+  useEffect(() => {
+    if (phase !== 'student_ready' || !studentProfile) return;
+    const liveStudent = students.find((s) => s.uid === studentProfile.uid);
+    if (liveStudent && shouldApplyRemoteAccountReset(liveStudent.uid, liveStudent.lastResetAtMs)) {
+      return;
+    }
     const myLb = leaderboard.find((l) => l.uid === studentProfile.uid) ?? null;
     const totalStudySec = activeStudentSummary?.totalStudySec ?? 0;
+    if (attempts.length === 0 && (myLb?.totalXp ?? 0) === 0 && totalStudySec < 60) {
+      return;
+    }
     const gate = shouldSyncProgressBackupRemote(
       backupGateRef.current,
       {
@@ -590,7 +630,7 @@ function AppWorkspace(props: {
     return () => {
       cancelled = true;
     };
-  }, [phase, studentProfile, attempts, leaderboard, activeStudentSummary?.totalStudySec]);
+  }, [phase, studentProfile, students, attempts, leaderboard, activeStudentSummary?.totalStudySec]);
 
   const handleStudentLogin = (student: StudentProfile, authProof?: GatewayAuthProof) => {
     const issuedAtMs = Date.now();

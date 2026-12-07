@@ -773,7 +773,7 @@ service cloud.firestore {
         && isValidProgressBackup(incoming())
         && incoming().uid == existing().uid
         && incoming().updatedAt == request.time;
-      allow delete: if false;
+      allow delete: if isValidId(backupId);
     }
 
     match /leaderboard/{studentUid} {
@@ -823,7 +823,7 @@ service cloud.firestore {
 
     match /permanentDailyReports/{reportId} {
       allow get: if isValidId(reportId);
-      allow list: if existing().uid is string && existing().dateKey is string;
+      allow list: if existing().uid is string || existing().dateKey >= '2000-01-01';
       allow create: if isValidId(reportId)
         && isValidPermanentDailyReport(incoming())
         && incoming().id == reportId
@@ -834,7 +834,7 @@ service cloud.firestore {
         && incoming().uid == existing().uid
         && incoming().dateKey == existing().dateKey
         && incoming().updatedAt == request.time;
-      allow delete: if false;
+      allow delete: if isValidId(reportId);
     }
 
     match /aiUsageStats/{usageId} {

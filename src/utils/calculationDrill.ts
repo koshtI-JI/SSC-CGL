@@ -259,3 +259,14 @@ export function recordCalcDrillResult(
   }
   return next;
 }
+
+export function clearCalcDrillStatsForUser(uid: string): void {
+  memoryCalcStats.delete(uid);
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.removeItem(`${CALC_STATS_STORAGE_PREFIX}${uid}`);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+}

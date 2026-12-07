@@ -289,7 +289,7 @@ export const AdminUserManagementTab: React.FC<AdminUserManagementTabProps> = ({
       setConfirmResetUid(null);
       onNotify(
         'ok',
-        `Reset ${row.displayName} (${row.loginId}): cleared ${res.clearedAttempts} attempt(s) and ${res.clearedVault} revision item(s). Login credentials & permanent daily logs preserved.`
+        `Full 0-state reset complete for ${row.displayName} (${row.loginId}): cleared ${res.clearedAttempts} attempt(s), ${res.clearedVault} vault item(s), ${res.clearedSessions} study session(s), ${res.clearedReports} daily report(s), and all XP/syllabus/local caches. Login credentials preserved.`
       );
     } catch (err) {
       onNotify('err', err instanceof Error ? err.message : 'Failed to reset student account.');
@@ -1029,7 +1029,7 @@ export const AdminUserManagementTab: React.FC<AdminUserManagementTabProps> = ({
 
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Resetting clears attempts, XP &amp; vault while keeping login credentials and permanent daily logs.
+                  Resetting wipes all attempts, XP, study sessions, daily reports, syllabus progress, vault &amp; local caches back to 0 (like a brand-new account) while keeping login credentials.
                 </span>
                 <button
                   type="button"

@@ -288,3 +288,16 @@ export function toggleStarredId(uid: string, bucket: StarredBucket, id: string):
   saveStarredStore(uid, store);
   return [...store[bucket]];
 }
+
+export function clearGiftAndStarredForUser(uid: string): void {
+  memoryGiftPrefs.delete(uid);
+  memoryStarred.delete(uid);
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.removeItem(`${GIFT_PREFS_PREFIX}${uid}`);
+      localStorage.removeItem(`${STARRED_PREFIX}${uid}`);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+}

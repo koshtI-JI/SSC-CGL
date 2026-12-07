@@ -48,6 +48,17 @@ export function getAllVocabSrsStates(uid: string): Record<string, VocabSrsState>
   return loadVocabSrsMap(uid);
 }
 
+export function clearVocabSrsForUser(uid: string): void {
+  memoryVocabSrs.delete(uid);
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.removeItem(`${VOCAB_SRS_STORAGE_PREFIX}${uid}`);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+}
+
 export function isVocabCardDue(state: VocabSrsState | undefined, nowMs = Date.now()): boolean {
   if (!state) return true;
   return isRevisionDueNow({ mastered: false, nextReviewAtMs: state.nextReviewAtMs }, nowMs);
