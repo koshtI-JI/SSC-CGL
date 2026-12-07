@@ -65,6 +65,11 @@ test('repository deploy.yml satisfies all automated /SSC-CGL/ deployment invaria
   const yaml = fs.readFileSync(workflowPath, 'utf8');
   const res = validatePagesDeployWorkflow(yaml);
   assert.deepEqual(res, { ok: true, errors: [] });
+  assert.match(
+    yaml,
+    /npm ci[^\n]*\|\|\s*npm install/,
+    'deploy.yml must fall back to npm install if a committed package-lock.json is out of sync with package.json'
+  );
 });
 
 test('buildStaticDataUrl resolves BASE_URL cleanly for both root and /SSC-CGL/ hosting', () => {
