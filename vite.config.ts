@@ -1,12 +1,29 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+
+function emitVersionJsonPlugin(buildId: string): Plugin {
+  return {
+    name: 'emit-version-json',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: `${JSON.stringify({ buildId }, null, 2)}\n`,
+      });
+    },
+  };
+}
 
 export default defineConfig(() => {
-  const base = process.env.BASE_PATH || '/';
+  const base =
+    process.env.BASE_PATH ||
+    (process.env.GITHUB_ACTIONS === 'true' ? '/SSC-CGL/' : '/');
   const releaseMode =
     process.env.APP_RELEASE_MODE === 'maintenance' ? 'maintenance' : 'standard';
+  const buildId = Date.now().toString();
   const appVersion =
     process.env.APP_VERSION ||
     (process.env.GITHUB_SHA ? `2.5.0-${process.env.GITHUB_SHA.slice(0, 7)}` : '2.5.0');
@@ -16,13 +33,14 @@ export default defineConfig(() => {
     base,
 
     define: {
+      'import.meta.env.VITE_BUILD_ID': JSON.stringify(buildId),
       __APP_VERSION__: JSON.stringify(appVersion),
       __APP_BUILD_TIME__: JSON.stringify(appBuildTime),
       __APP_CACHE_VERSION__: JSON.stringify('network-direct-no-sw'),
       __APP_RELEASE_MODE__: JSON.stringify(releaseMode),
     },
 
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), emitVersionJsonPlugin(buildId)],
 
     resolve: {
       dedupe: ['react', 'react-dom'],

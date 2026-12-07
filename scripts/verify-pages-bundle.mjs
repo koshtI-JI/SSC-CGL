@@ -20,11 +20,23 @@ if (!fs.existsSync(absDist)) {
   process.exit(1);
 }
 
-const requiredFiles = ['index.html', '404.html', 'app-control.json', '.nojekyll'];
+const requiredFiles = ['index.html', '404.html', 'app-control.json', 'version.json', '.nojekyll'];
 for (const rel of requiredFiles) {
   const full = path.join(absDist, rel);
   if (!fs.existsSync(full)) {
     errors.push(`Missing required file in ${distDirArg}/: ${rel}`);
+  }
+}
+
+const versionPath = path.join(absDist, 'version.json');
+if (fs.existsSync(versionPath)) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(versionPath, 'utf8'));
+    if (typeof parsed?.buildId !== 'string' || !parsed.buildId.trim()) {
+      errors.push('dist/version.json must contain a non-empty string "buildId".');
+    }
+  } catch {
+    errors.push('dist/version.json is not valid JSON.');
   }
 }
 

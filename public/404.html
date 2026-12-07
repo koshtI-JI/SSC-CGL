@@ -24,7 +24,7 @@
           routeSuffix = '/';
         }
         var hashTarget = routeSuffix && routeSuffix !== '/' ? '#' + routeSuffix : '#/';
-        loc.replace(loc.origin + basePath + hashTarget);
+        loc.replace(loc.origin + basePath + (loc.search || '') + hashTarget);
       })();
     </script>
   </head>

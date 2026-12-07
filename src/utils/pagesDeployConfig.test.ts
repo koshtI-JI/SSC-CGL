@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { buildStaticDataUrl } from '../lib/questionService';
 import {
   normalizePagesBasePath,
   validateBuiltPagesIndexHtml,
@@ -58,10 +59,16 @@ test('validateBuiltPagesIndexHtml accepts valid compiled /SSC-CGL/ production HT
   assert.deepEqual(res, { ok: true, errors: [] });
 });
 
-test('repository deploy-pages.yml satisfies all automated /SSC-CGL/ deployment invariants', () => {
-  const workflowPath = path.join(ROOT, '.github', 'workflows', 'deploy-pages.yml');
-  assert.equal(fs.existsSync(workflowPath), true, '.github/workflows/deploy-pages.yml must exist');
+test('repository deploy.yml satisfies all automated /SSC-CGL/ deployment invariants', () => {
+  const workflowPath = path.join(ROOT, '.github', 'workflows', 'deploy.yml');
+  assert.equal(fs.existsSync(workflowPath), true, '.github/workflows/deploy.yml must exist');
   const yaml = fs.readFileSync(workflowPath, 'utf8');
   const res = validatePagesDeployWorkflow(yaml);
   assert.deepEqual(res, { ok: true, errors: [] });
+});
+
+test('buildStaticDataUrl resolves BASE_URL cleanly for both root and /SSC-CGL/ hosting', () => {
+  assert.equal(buildStaticDataUrl('data/mocks/manifest.json', '/SSC-CGL/'), '/SSC-CGL/data/mocks/manifest.json');
+  assert.equal(buildStaticDataUrl('/data/tier1/quant.json', '/SSC-CGL'), '/SSC-CGL/data/tier1/quant.json');
+  assert.equal(buildStaticDataUrl('data/computer_lessons.json', '/'), '/data/computer_lessons.json');
 });

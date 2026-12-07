@@ -101,6 +101,7 @@ import {
 import { ExamCalculator } from './ExamCalculator';
 import { ExamRoughPadModal } from './ExamRoughPadModal';
 import { GroupResultReviewView } from './GroupResultReviewView';
+import { acquireExamReloadLock } from '../utils/autoReloadWatcher';
 import { QuestionTimeGraph } from './QuestionTimeGraph';
 import { ReportQuestionModal } from './ReportQuestionModal';
 import { SUBJECT_TARGET_PACE_SEC } from '../utils/studentAnalyticsEngine';
@@ -247,6 +248,9 @@ export const TcsIonTestEngine: React.FC<TcsIonTestEngineProps> = ({
   const [submittedResponsesSnapshot, setSubmittedResponsesSnapshot] = useState<Record<string, QuestionResponseState> | null>(null);
   const [masteredVaultCount, setMasteredVaultCount] = useState(0);
   const questionIdsKey = test.questionIds.join(',');
+
+  // Defer live-build auto-reloads while an exam session is mounted so timed tests are never interrupted
+  useEffect(() => acquireExamReloadLock(), []);
 
   // Keep latest live group room synchronized whenever parent pushes WebSocket/Firestore updates
   useEffect(() => {

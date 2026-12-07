@@ -85,6 +85,17 @@ let computerDatasetPromise: Promise<ComputerLessonsDataset> | null = null;
 
 const ALL_SUBJECTS: SubjectKey[] = ['quant', 'reasoning', 'english', 'ga'];
 
+export function buildStaticDataUrl(relativePath: string, baseUrlOverride?: string): string {
+  const envBase =
+    typeof import.meta !== 'undefined' && import.meta.env && typeof import.meta.env.BASE_URL === 'string'
+      ? import.meta.env.BASE_URL
+      : '/';
+  const rawBase = (baseUrlOverride ?? envBase).trim() || '/';
+  const normalizedBase = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+  const cleanRel = relativePath.replace(/^\/+/, '');
+  return `${normalizedBase}${cleanRel}`;
+}
+
 function safeNormalizeStaticQuestion(raw: Record<string, unknown>, idx: number, fallbackTier: 'tier1' | 'tier2'): QuestionDoc | null {
   const id = String(raw.id || raw.seedId || `static_${fallbackTier}_${idx}`);
   const norm = normalizeQuestionDoc(
@@ -117,7 +128,7 @@ export async function loadStaticSubjectBank(
       return [];
     }
     try {
-      const res = await fetch(`/data/${tier}/${subject}.json`);
+      const res = await fetch(buildStaticDataUrl(`data/${tier}/${subject}.json`));
       if (!res.ok) return [];
       const raw = (await res.json()) as unknown;
       if (!Array.isArray(raw)) return [];
@@ -180,7 +191,7 @@ export async function loadLocalMockManifest(
       mockManifestPromise = (async () => {
         if (typeof fetch === 'undefined' || typeof window === 'undefined') return [];
         try {
-          const res = await fetch('/data/mocks/manifest.json');
+          const res = await fetch(buildStaticDataUrl('data/mocks/manifest.json'));
           if (!res.ok) return [];
           const data = (await res.json()) as unknown;
           if (!Array.isArray(data)) return [];
@@ -227,7 +238,7 @@ export async function loadLocalMockDetail(
   let testDoc = mockDetailCache.get(mockId) ?? null;
   if (!testDoc) {
     try {
-      const res = await fetch(`/data/mocks/${mockId}.json`);
+      const res = await fetch(buildStaticDataUrl(`data/mocks/${mockId}.json`));
       if (!res.ok) return null;
       const raw = (await res.json()) as {
         id: string;
@@ -290,7 +301,7 @@ export async function loadComputerLessonsData(): Promise<ComputerLessonsDataset>
     };
     if (typeof fetch === 'undefined' || typeof window === 'undefined') return empty;
     try {
-      const res = await fetch('/data/computer_lessons.json');
+      const res = await fetch(buildStaticDataUrl('data/computer_lessons.json'));
       if (!res.ok) return empty;
       const raw = (await res.json()) as Partial<ComputerLessonsDataset>;
       const lessons = Array.isArray(raw.lessons) ? raw.lessons : [];
