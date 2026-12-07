@@ -1,14 +1,14 @@
 import { createRoot } from 'react-dom/client';
+import { registerSW } from 'virtual:pwa-register';
 import App from '@app-entry';
 import { AppErrorBoundary } from './components/AppErrorBoundary.tsx';
 import { startLiveBuildWatcher } from './utils/autoReloadWatcher.ts';
-import { runLegacyServiceWorkerCleanup } from './utils/legacySwCleanup.ts';
 import './index.css';
 
-// Earliest-startup scoped cleanup: unregisters any legacy Path to CGL Service Worker
-// and deletes ONLY owned Path to CGL Cache Storage entries. Never registers a new SW
-// and never modifies IndexedDB, LocalStorage, or unrelated origin caches.
-void runLegacyServiceWorkerCleanup();
+// Register VitePWA Workbox Service Worker for offline study & mobile installation
+if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+  registerSW({ immediate: true });
+}
 
 export function startAutoReloadWatcher(): () => void {
   if (!import.meta.env.PROD) {

@@ -126,7 +126,18 @@ describe('Authentic SSC CGL PYQ Static Question Bank & Mocks Integrity', () => {
       }>
     >('mocks/manifest.json');
 
-    assert.equal(manifest.length, 30, 'Expected 30 clean official-pattern mocks');
+    assert.equal(manifest.length, 42, 'Expected 42 clean official-pattern mocks (30 core + 8 year-wise + 4 Sep 2025 shift/pattern papers)');
+    const yearWisePapers = manifest.filter((m) => /\b202[2-5]\b/.test(m.title));
+    assert.ok(
+      yearWisePapers.length >= 12,
+      `Expected at least 12 Year-Wise SSC CGL (2022–2025) papers in manifest, got ${yearWisePapers.length}`
+    );
+    const sep2025Papers = manifest.filter((m) => /12 Sep 2025|2025 New-Pattern/i.test(m.title));
+    assert.equal(
+      sep2025Papers.length,
+      4,
+      `Expected 4 dedicated 12 Sep 2025 & New-Pattern mocks, got ${sep2025Papers.length}`
+    );
 
     const tierIdSets: Record<'tier1' | 'tier2', Set<string>> = {
       tier1: new Set(),
@@ -141,7 +152,7 @@ describe('Authentic SSC CGL PYQ Static Question Bank & Mocks Integrity', () => {
       }
     }
 
-    // Ensure no stale mock_031..mock_100 files linger on disk
+    // Ensure no stale mock_039..mock_100 files linger on disk
     const mockFilesOnDisk = fs
       .readdirSync(path.join(DATA_DIR, 'mocks'))
       .filter((f) => /^mock_\d+\.json$/i.test(f));

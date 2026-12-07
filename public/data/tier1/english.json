@@ -2720,6 +2720,2326 @@
     "createdBy": "ssc_pyq_curated_bank"
   },
   {
+    "id": "pyq_ex_002",
+    "subject": "english",
+    "topic": "Antonyms",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__vocab",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the most appropriate ANTONYM of the given word: BENEVOLENT",
+    "questionHi": "दिए गए शब्द का सबसे उपयुक्त विलोम (Antonym) चुनिए: BENEVOLENT",
+    "optionsEn": [
+      "Kind",
+      "Generous",
+      "Malevolent",
+      "Compassionate"
+    ],
+    "optionsHi": [
+      "दयालु (Kind)",
+      "उदार (Generous)",
+      "दुर्भावनापूर्ण (Malevolent)",
+      "करुणामय (Compassionate)"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Benevolent (root \"bene\" = good) means kind and charitable; its exact antonym is Malevolent (\"mal\" = bad/evil).",
+    "explanationHi": "Benevolent का अर्थ परोपकारी होता है; इसका सटीक विलोम Malevolent है।",
+    "shortTrick": "Root pair: bene- (good) vs mal- (bad).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_ex_003",
+    "subject": "english",
+    "topic": "One-Word Substitution",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__ows",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the option that can be used as a one-word substitute for: \"A person who knows and speaks many languages\".",
+    "questionHi": "\"जो व्यक्ति कई भाषाएँ जानता और बोलता हो\" के लिए एक शब्द चुनिए।",
+    "optionsEn": [
+      "Polyglot",
+      "Monoglot",
+      "Bibliophile",
+      "Philanthropist"
+    ],
+    "optionsHi": [
+      "Polyglot (बहुभाषी)",
+      "Monoglot",
+      "Bibliophile",
+      "Philanthropist"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Poly (many) + glot (tongue/language) = Polyglot. Bibliophile = lover of books; Philanthropist = lover of mankind.",
+    "explanationHi": "Poly (अनेक) + glot (भाषा) = Polyglot (बहुभाषी)।",
+    "shortTrick": "Poly = many, glot = language.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_ex_004",
+    "subject": "english",
+    "topic": "Idioms & Phrases",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__idioms",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the most appropriate meaning of the given idiom: \"Burn the midnight oil\".",
+    "questionHi": "दिए गए मुहावरे का सबसे उपयुक्त अर्थ चुनिए: \"Burn the midnight oil\"।",
+    "optionsEn": [
+      "Waste fuel carelessly",
+      "Work or study late into the night",
+      "Start an unnecessary quarrel",
+      "Give up an effort early"
+    ],
+    "optionsHi": [
+      "ईंधन बर्बाद करना",
+      "देर रात तक परिश्रम या अध्ययन करना",
+      "बेवजह झगड़ा शुरू करना",
+      "जल्दी हार मान लेना"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "\"Burn the midnight oil\" means to read, study, or work diligently late into the night.",
+    "explanationHi": "\"Burn the midnight oil\" का अर्थ देर रात तक कड़ी मेहनत या पढ़ाई करना होता है।",
+    "shortTrick": "Classic SSC CGL idiom for late-night studying.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_ex_005",
+    "subject": "english",
+    "topic": "Error Spotting",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__error",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Identify the segment with a grammatical error: \"Scarcely had the train left the station / than it began / to rain heavily.\"",
+    "questionHi": "व्याकरणिक त्रुटि वाला भाग पहचानिए: \"Scarcely had the train left the station / than it began / to rain heavily.\"",
+    "optionsEn": [
+      "Scarcely had the train left",
+      "the station",
+      "than it began",
+      "to rain heavily"
+    ],
+    "optionsHi": [
+      "Scarcely had the train left",
+      "the station",
+      "than it began",
+      "to rain heavily"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "\"Hardly / Scarcely\" is always paired with \"when\" (or \"before\"), never \"than\". Correct form: \"when it began\".",
+    "explanationHi": "\"Hardly / Scarcely\" के साथ हमेशा \"when\" का प्रयोग होता है, \"than\" का नहीं।",
+    "shortTrick": "No sooner ... than | Hardly / Scarcely ... when.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_ex_006",
+    "subject": "english",
+    "topic": "Active & Passive Voice",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__voice",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the correct PASSIVE form of: \"The chef prepared a delicious meal.\"",
+    "questionHi": "दिए गए वाक्य का सही Passive Voice चुनिए: \"The chef prepared a delicious meal.\"",
+    "optionsEn": [
+      "A delicious meal is prepared by the chef.",
+      "A delicious meal was prepared by the chef.",
+      "A delicious meal had been prepared by the chef.",
+      "A delicious meal was being prepared by the chef."
+    ],
+    "optionsHi": [
+      "A delicious meal is prepared by the chef.",
+      "A delicious meal was prepared by the chef.",
+      "A delicious meal had been prepared by the chef.",
+      "A delicious meal was being prepared by the chef."
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Simple Past Active (V2: prepared) converts to Passive using \"was/were + V3\": \"A delicious meal was prepared by the chef.\"",
+    "explanationHi": "Simple Past (V2) का Passive \"was/were + V3\" होता है।",
+    "shortTrick": "V2 -> was/were + V3.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_ex_007",
+    "subject": "english",
+    "topic": "Direct & Indirect Speech",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__narration",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the correct INDIRECT form of: He said to me, \"Where do you live?\"",
+    "questionHi": "दिए गए वाक्य का सही Indirect Speech चुनिए: He said to me, \"Where do you live?\"",
+    "optionsEn": [
+      "He asked me where did I live.",
+      "He asked me where I lived.",
+      "He asked me that where I lived.",
+      "He told me where do I live."
+    ],
+    "optionsHi": [
+      "He asked me where did I live.",
+      "He asked me where I lived.",
+      "He asked me that where I lived.",
+      "He told me where do I live."
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Wh-questions in indirect speech use assertive word order (Subject + Verb) without \"that\" or auxiliary \"did\": \"He asked me where I lived.\"",
+    "explanationHi": "Wh-प्रश्न के Indirect रूप में \"that\" नहीं लगता और वाक्य सामान्य क्रम (Subject + V2) में होता है।",
+    "shortTrick": "Never use \"that\" before Wh-word; use Subject + V2 (not did + Subject).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_ex_009",
+    "subject": "english",
+    "topic": "Fill in the Blanks",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__fib",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "She is senior ______ me by three years in the department.",
+    "questionHi": "रिक्त स्थान भरिए: She is senior ______ me by three years in the department.",
+    "optionsEn": [
+      "than",
+      "to",
+      "from",
+      "over"
+    ],
+    "optionsHi": [
+      "than",
+      "to",
+      "from",
+      "over"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Latin comparatives ending in -ior (senior, junior, superior, inferior, prior, prefer) always take the preposition \"to\", not \"than\".",
+    "explanationHi": "Senior, junior, superior, inferior और prefer के साथ हमेशा \"to\" लगता है, \"than\" नहीं।",
+    "shortTrick": "-ior adjectives -> always \"to\".",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_ex_010",
+    "subject": "english",
+    "topic": "Sentence Improvement",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__improvement",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Improve the bracketed part: \"Neither the manager nor the employees (was) present at the meeting.\"",
+    "questionHi": "कोष्ठक वाले भाग को सुधारिए: \"Neither the manager nor the employees (was) present at the meeting.\"",
+    "optionsEn": [
+      "were",
+      "is",
+      "has been",
+      "No improvement"
+    ],
+    "optionsHi": [
+      "were",
+      "is",
+      "has been",
+      "कोई सुधार नहीं"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "With \"Neither...nor\", the verb agrees with the nearest subject (\"employees\" — plural), so \"were\" is correct.",
+    "explanationHi": "\"Neither...nor\" में क्रिया निकटतम कर्ता (\"employees\" — बहुवचन) के अनुसार होती है, अतः \"were\" सही है।",
+    "shortTrick": "Rule of Proximity: verb matches subject closest to it.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e01",
+    "subject": "english",
+    "topic": "Active & Passive Voice",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__voice",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Convert from passive voice to active voice: \"It was being reported by several sources that the mission had been compromised internally.\"",
+    "questionHi": "कर्मवाच्य से कर्तृवाच्य में बदलें: \"It was being reported by several sources that the mission had been compromised internally.\"",
+    "optionsEn": [
+      "Several sources were reporting that the mission had been compromised internally.",
+      "The mission was compromised, several sources reported.",
+      "The sources were reporting an internal mission compromise.",
+      "The mission had compromised several internal sources."
+    ],
+    "optionsHi": [
+      "Several sources were reporting that the mission had been compromised internally.",
+      "The mission was compromised, several sources reported.",
+      "The sources were reporting an internal mission compromise.",
+      "The mission had compromised several internal sources."
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Past Continuous Passive (\"was being reported by several sources\") converts to Past Continuous Active (\"Several sources were reporting\"), keeping the subordinate that-clause intact.",
+    "explanationHi": "Past Continuous Passive (\"was being reported\") का Active रूप \"were reporting\" होता है, और शेष उपवाक्य यथावत रहता है।",
+    "shortTrick": "Match tense strictly: was being reported -> were reporting.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e02",
+    "subject": "english",
+    "topic": "Para-Jumbles (PQRS)",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__pqrs",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Rearrange the four sentences into a logical paragraph: (1) It is a process that involves systematic examination of a subject to uncover new facts. (2) Research serves as a fundamental pillar of academic and scientific advancement. (3) This may be either theoretical or applied to address a practical problem. (4) The results of this investigation are then recorded and peer-reviewed.",
+    "questionHi": "चारों वाक्यों को तार्किक अनुच्छेद के क्रम में व्यवस्थित कीजिए: (1) It is a process that involves systematic examination of a subject to uncover new facts. (2) Research serves as a fundamental pillar of academic and scientific advancement. (3) This may be either theoretical or applied to address a practical problem. (4) The results of this investigation are then recorded and peer-reviewed.",
+    "optionsEn": [
+      "2, 1, 3, 4",
+      "1, 2, 4, 3",
+      "4, 3, 2, 1",
+      "3, 4, 1, 2"
+    ],
+    "optionsHi": [
+      "2, 1, 3, 4",
+      "1, 2, 4, 3",
+      "4, 3, 2, 1",
+      "3, 4, 1, 2"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Sentence 2 introduces \"Research\"; (1) defines it (\"It is a process...\"); (3) classifies its two types (\"This may be...\"); and (4) concludes with peer-reviewing the results (\"then recorded\"). Sequence: 2, 1, 3, 4.",
+    "explanationHi": "वाक्य 2 विषय (\"Research\") का परिचय देता है, (1) परिभाषा, (3) प्रकार और (4) परिणाम व निष्कर्ष बताता है। सही क्रम: 2, 1, 3, 4।",
+    "shortTrick": "Follow Noun (Research) -> Pronoun (It) -> Classification (This) -> Outcome (then).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e03",
+    "subject": "english",
+    "topic": "Error Spotting",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__error",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Find the part of the sentence that contains a grammatical error: \"That the report overlooked several underlying causes (1)/ behind the public unrest were surprising (2)/ given the volume of evidence (3)/ collected over the past few months. (4)\"",
+    "questionHi": "वाक्य के किस भाग में व्याकरणिक त्रुटि है: \"That the report overlooked several underlying causes (1)/ behind the public unrest were surprising (2)/ given the volume of evidence (3)/ collected over the past few months. (4)\"",
+    "optionsEn": [
+      "(1)",
+      "(2)",
+      "(3)",
+      "(4)"
+    ],
+    "optionsHi": [
+      "भाग (1)",
+      "भाग (2)",
+      "भाग (3)",
+      "भाग (4)"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "The subject of the main verb is the entire singular noun clause \"That the report overlooked several underlying causes...\", which requires the singular verb \"was surprising\" instead of \"were surprising\" in part (2).",
+    "explanationHi": "पूरा उपवाक्य (\"That the report overlooked...\") एकवचन कर्ता है, अतः भाग (2) में \"were surprising\" के स्थान पर \"was surprising\" होना चाहिए।",
+    "shortTrick": "A \"That...\" noun clause as subject ALWAYS takes a singular verb (was, not were).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e04",
+    "subject": "english",
+    "topic": "Spelling Test",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__spelling",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Spot the correctly spelt medical term denoting a cerebrospinal fluid (CSF) shunt procedure:",
+    "questionHi": "सेरेब्रोस्पाइनल फ्लूइड (CSF) शंट प्रक्रिया के लिए सही वर्तनी वाला चिकित्सा शब्द चुनिए:",
+    "optionsEn": [
+      "Ventriculoatrial",
+      "Ventriculoartial",
+      "Ventriculoatriall",
+      "Ventriculoateriel"
+    ],
+    "optionsHi": [
+      "Ventriculoatrial",
+      "Ventriculoartial",
+      "Ventriculoatriall",
+      "Ventriculoateriel"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Ventriculoatrial (ventriculo- + atrial, linking a brain ventricle to the heart’s atrium) is the exact standard medical spelling.",
+    "explanationHi": "Ventriculoatrial (ventriculo + atrial) मानक सही चिकित्सा वर्तनी है।",
+    "shortTrick": "Split compound roots: ventriculo + atrial -> Ventriculoatrial.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e05",
+    "subject": "english",
+    "topic": "Spelling Test",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__spelling",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Identify the misspelt word among the following:",
+    "questionHi": "निम्नलिखित में से गलत वर्तनी वाला शब्द पहचानिए:",
+    "optionsEn": [
+      "Vicereine",
+      "Floccinaucinihilipilification",
+      "Defenestrate",
+      "Sacrilegous"
+    ],
+    "optionsHi": [
+      "Vicereine",
+      "Floccinaucinihilipilification",
+      "Defenestrate",
+      "Sacrilegous"
+    ],
+    "correctIndex": 3,
+    "explanationEn": "The correct spelling is \"Sacrilegious\" (with \"-ious\", not \"-ous\"). All other three words are correctly spelt.",
+    "explanationHi": "सही वर्तनी \"Sacrilegious\" (अंत में -ious) होती है; \"Sacrilegous\" गलत है।",
+    "shortTrick": "Remember: Sacri-LEG-ious (no \"religious\" spelling inside — it has \"i\" before \"o\").",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e06",
+    "subject": "english",
+    "topic": "Idioms & Phrases",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__idioms",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Choose the correct meaning of the idiom: \"At sixes and sevens\"",
+    "questionHi": "मुहावरे \"At sixes and sevens\" का सही अर्थ चुनिए:",
+    "optionsEn": [
+      "A dilemma between two evils",
+      "A free and fair decision",
+      "In complete confusion or disorder",
+      "A selection made under duress"
+    ],
+    "optionsHi": [
+      "दो बुराइयों के बीच दुविधा",
+      "निष्पक्ष निर्णय",
+      "पूर्ण भ्रम या अव्यवस्था की स्थिति में",
+      "दबाव में किया गया चयन"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "\"At sixes and sevens\" means in a state of total confusion, disarray, or disagreement.",
+    "explanationHi": "\"At sixes and sevens\" का अर्थ पूर्ण भ्रम, अस्त-व्यस्तता या अव्यवस्था की स्थिति होता है।",
+    "shortTrick": "Sixes and sevens = disorganized / in complete confusion.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e07",
+    "subject": "english",
+    "topic": "Synonyms & Antonyms",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__vocab",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the most appropriate ANTONYM of the word: DUPLICITOUS",
+    "questionHi": "दिए गए शब्द DUPLICITOUS का सबसे उपयुक्त विलोम शब्द चुनिए:",
+    "optionsEn": [
+      "Betraying",
+      "Deceitful",
+      "Candid",
+      "Treacherous"
+    ],
+    "optionsHi": [
+      "विश्वासघाती (Betraying)",
+      "छली (Deceitful)",
+      "निष्कपट / स्पष्टवादी (Candid)",
+      "कपटी (Treacherous)"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Duplicitous means deceitful or double-dealing; its opposite is \"Candid\" (frank, sincere, honest).",
+    "explanationHi": "Duplicitous का अर्थ कपटी/दोहरा व्यवहार करने वाला है; इसका सटीक विलोम \"Candid\" (निष्कपट/सच्चा) है।",
+    "shortTrick": "Eliminate three negative synonyms (Betraying, Deceitful, Treacherous) -> Candid.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e08",
+    "subject": "english",
+    "topic": "Sentence Improvement",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__improvement",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Choose the most suitable option to replace the underlined part: \"She has the reputation [to be an honest leader].\"",
+    "questionHi": "रेखांकित भाग के स्थान पर सबसे उपयुक्त विकल्प चुनिए: \"She has the reputation [to be an honest leader].\"",
+    "optionsEn": [
+      "to have honesty",
+      "of being an honest leader",
+      "of being the honest leader",
+      "to be honesty"
+    ],
+    "optionsHi": [
+      "to have honesty",
+      "of being an honest leader",
+      "of being the honest leader",
+      "to be honesty"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "The noun \"reputation\" idiomatic collocation takes \"of/for + gerund (-ing)\" -> \"reputation of being an honest leader\".",
+    "explanationHi": "\"Reputation\" के साथ मानक प्रयोग \"of/for + gerund (being)\" होता है -> \"of being an honest leader\"।",
+    "shortTrick": "Fixed collocation: reputation of/for + V-ing.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e09",
+    "subject": "english",
+    "topic": "Homonyms",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__homonyms",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the sentence containing a HOMONYM (different meaning) of the word \"canon\" as used in: \"The choir began the canon at the conductor’s signal.\"",
+    "questionHi": "उस वाक्य का चयन कीजिए जिसमें \"canon\" शब्द का प्रयोग दिए गए वाक्य (\"The choir began the canon at the conductor’s signal.\") से भिन्न अर्थ (Homonym) में हुआ है:",
+    "optionsEn": [
+      "The photographer adjusted the Canon before taking the shot.",
+      "The canon echoed beautifully through the concert hall.",
+      "The singers practised the canon repeatedly before the performance.",
+      "The composer introduced a complex canon in the final movement."
+    ],
+    "optionsHi": [
+      "The photographer adjusted the Canon before taking the shot.",
+      "The canon echoed beautifully through the concert hall.",
+      "The singers practised the canon repeatedly before the performance.",
+      "The composer introduced a complex canon in the final movement."
+    ],
+    "correctIndex": 0,
+    "explanationEn": "In the prompt and options (b), (c), (d), \"canon\" denotes a musical composition where voices imitate a melody. In (a), it refers to a camera brand/device (distinct meaning).",
+    "explanationHi": "मूल वाक्य व विकल्प (b), (c), (d) में \"canon\" एक संगीतमय रचना को दर्शाता है, जबकि विकल्प (a) में यह कैमरे के अर्थ में प्रयुक्त भिन्नार्थी (homonym) है।",
+    "shortTrick": "Spot the odd context: 3 musical meanings vs 1 photography meaning.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e10",
+    "subject": "english",
+    "topic": "Reading Comprehension",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__rc",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Read the excerpt and answer: \"Education refers to the structured acquisition of knowledge through formal curricula and degrees. Wisdom, however, extends beyond formal learning — it represents the ethical application of knowledge shaped by experience, self-reflection, and moral awareness. In the age of information overload and algorithm-driven thinking, schools prioritise rote learning and standardised outcomes at the expense of critical thinking and empathy.\" According to the passage, what has widened the gap between education and wisdom in modern times?",
+    "questionHi": "गद्यांश पढ़कर उत्तर दें: \"Education refers to the structured acquisition of knowledge through formal curricula and degrees. Wisdom, however, extends beyond formal learning — it represents the ethical application of knowledge shaped by experience, self-reflection, and moral awareness. In the age of information overload and algorithm-driven thinking, schools prioritise rote learning and standardised outcomes at the expense of critical thinking and empathy.\" गद्यांश के अनुसार आधुनिक समय में शिक्षा और विवेक के बीच की खाई किस कारण बढ़ी है?",
+    "optionsEn": [
+      "Excessive reliance on printed textbooks alone",
+      "Decline in institutional degrees",
+      "Emphasis on rote learning and algorithm-driven approaches",
+      "Elimination of formal curricula"
+    ],
+    "optionsHi": [
+      "केवल मुद्रित पाठ्यपुस्तकों पर अत्यधिक निर्भरता",
+      "संस्थागत डिग्रियों में गिरावट",
+      "रटने की प्रवृत्ति और एल्गोरिद्म-आधारित दृष्टिकोण पर जोर",
+      "औपचारिक पाठ्यक्रम का उन्मूलन"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "The passage explicitly links the growing divide between education and wisdom to information overload, algorithm-driven thinking, and prioritising rote learning over ethical reasoning.",
+    "explanationHi": "गद्यांश स्पष्ट रूप से बताता है कि एल्गोरिद्म-आधारित सोच और रटने की प्रवृत्ति (rote learning) पर जोर देने से शिक्षा और विवेक का अंतर बढ़ा है।",
+    "shortTrick": "Locate keyword \"gap/divide\" -> directly linked to \"rote learning\" and \"algorithm-driven thinking\".",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e11",
+    "subject": "english",
+    "topic": "One-Word Substitution",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__ows",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Choose the correct one-word substitute for: \"A person who avoids physical pleasures and lives with strict self-discipline.\"",
+    "questionHi": "वाक्यांश के लिए एक शब्द चुनिए: \"A person who avoids physical pleasures and lives with strict self-discipline.\"",
+    "optionsEn": [
+      "Skeptic",
+      "Ascetic",
+      "Mystic",
+      "Agnostic"
+    ],
+    "optionsHi": [
+      "संशयवादी (Skeptic)",
+      "तपस्वी / संन्यासी (Ascetic)",
+      "रहस्यवादी (Mystic)",
+      "अज्ञेयवादी (Agnostic)"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "An \"Ascetic\" practises severe self-discipline and abstention from worldly indulgence, typically for spiritual reasons.",
+    "explanationHi": "\"Ascetic\" का अर्थ तपस्वी/संन्यासी होता है जो भौतिक सुखों का त्याग कर कठोर आत्म-अनुशासन में रहता है।",
+    "shortTrick": "Ascetic = austere self-denial; Skeptic = doubter; Agnostic = unsure of God’s existence.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e12",
+    "subject": "english",
+    "topic": "Synonyms & Antonyms",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__vocab",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the most appropriate SYNONYM of the word: ABJURE",
+    "questionHi": "दिए गए शब्द ABJURE का सबसे उपयुक्त पर्यायवाची शब्द चुनिए:",
+    "optionsEn": [
+      "Demand",
+      "Accept",
+      "Renounce",
+      "Retain"
+    ],
+    "optionsHi": [
+      "माँग करना (Demand)",
+      "स्वीकार करना (Accept)",
+      "त्यागना (Renounce)",
+      "बनाए रखना (Retain)"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Abjure means to solemnly renounce or give up a belief, claim, or cause.",
+    "explanationHi": "Abjure का अर्थ शपथपूर्वक किसी मत, दावे या अधिकार का त्याग करना (Renounce) होता है।",
+    "shortTrick": "Root \"jur\" (swear) + \"ab\" (away) = swear away -> Renounce.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e13",
+    "subject": "english",
+    "topic": "Sentence Improvement",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__improvement",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the correct option to replace the bracketed segment: \"No sooner had I arrived at the platform [when the train left].\"",
+    "questionHi": "कोष्ठक में दिए गए भाग को सुधारने हेतु सही विकल्प चुनिए: \"No sooner had I arrived at the platform [when the train left].\"",
+    "optionsEn": [
+      "than the train left",
+      "then the train left",
+      "when the train had left",
+      "than did the train leave"
+    ],
+    "optionsHi": [
+      "than the train left",
+      "then the train left",
+      "when the train had left",
+      "than did the train leave"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "The correlative conjunction pair is always \"No sooner ... than\" (never \"when\" or \"then\"), followed by normal subject-verb order (\"the train left\").",
+    "explanationHi": "\"No sooner\" के साथ सदैव \"than\" का प्रयोग होता है (\"when\" या \"then\" नहीं)। अतः \"than the train left\" सही है।",
+    "shortTrick": "Rule: No sooner ... than | Hardly / Scarcely ... when.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e14",
+    "subject": "english",
+    "topic": "Reading Comprehension",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__rc",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Read the excerpt and answer: \"Social media broadens democratic participation by weakening traditional gatekeepers, enabling citizen-led movements to bring neglected concerns into public focus through viral momentum. Yet the same networks accelerate falsehoods and reinforce echo chambers via algorithms. Hence, strong oversight, public media awareness, and algorithmic transparency are essential to preserve democratic stability.\" What remedy does the author emphasize to limit social media misuse?",
+    "questionHi": "गद्यांश पढ़कर उत्तर दें: \"Social media broadens democratic participation by weakening traditional gatekeepers, enabling citizen-led movements to bring neglected concerns into public focus through viral momentum. Yet the same networks accelerate falsehoods and reinforce echo chambers via algorithms. Hence, strong oversight, public media awareness, and algorithmic transparency are essential to preserve democratic stability.\" लेखक ने सोशल मीडिया के दुरुपयोग को कम करने हेतु किस उपाय पर बल दिया है?",
+    "optionsEn": [
+      "Promoting meme-based political campaigns",
+      "Allowing completely unregulated posting",
+      "Public media awareness and transparency of algorithms",
+      "Enforcing global internet shutdowns"
+    ],
+    "optionsHi": [
+      "मीम-आधारित राजनीतिक अभियानों को बढ़ावा देना",
+      "पूरी तरह अनियंत्रित पोस्टिंग की अनुमति देना",
+      "जन मीडिया जागरूकता और एल्गोरिद्म की पारदर्शिता",
+      "वैश्विक इंटरनेट प्रतिबंध लागू करना"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "The excerpt explicitly recommends strong oversight, public media awareness, and algorithmic transparency to harness benefits while limiting harm.",
+    "explanationHi": "गद्यांश स्पष्ट रूप से जन मीडिया जागरूकता (media awareness) और एल्गोरिद्म की पारदर्शिता (algorithmic transparency) पर बल देता है।",
+    "shortTrick": "Check final conclusion sentence (\"Hence...\") for the author’s recommended remedy.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e15",
+    "subject": "english",
+    "topic": "Fill in the Blanks",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__fib",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the most appropriate word to fill in the blank: \"Only a complete paradigm shift can ________ the deeply entrenched bureaucratic inertia.\"",
+    "questionHi": "रिक्त स्थान की पूर्ति के लिए सबसे उपयुक्त शब्द चुनिए: \"Only a complete paradigm shift can ________ the deeply entrenched bureaucratic inertia.\"",
+    "optionsEn": [
+      "discourage",
+      "dislodge",
+      "disillusion",
+      "persuasion"
+    ],
+    "optionsHi": [
+      "discourage",
+      "dislodge",
+      "disillusion",
+      "persuasion"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Modal \"can\" requires a base verb; \"dislodge\" means to knock or force something firmly fixed (\"deeply entrenched\") out of its position.",
+    "explanationHi": "\"Deeply entrenched\" (गहराई से जमी हुई जड़ता) को हटाने के लिए सटीक क्रिया \"dislodge\" (उखाड़ना/हटाना) है।",
+    "shortTrick": "Context clue: \"deeply entrenched\" pairs naturally with \"dislodge\".",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e16",
+    "subject": "english",
+    "topic": "Spelling Test",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__spelling",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Spot the correct spelling of the scientific field studying how drugs affect mood, behaviour, and mental processes:",
+    "questionHi": "दवाओं का मस्तिष्क व व्यवहार पर प्रभाव अध्ययन करने वाले क्षेत्र की सही वर्तनी चुनिए:",
+    "optionsEn": [
+      "Psychopharmacolgy",
+      "Psychopharmacology",
+      "Psychopharmocology",
+      "Psychopharmecology"
+    ],
+    "optionsHi": [
+      "Psychopharmacolgy",
+      "Psychopharmacology",
+      "Psychopharmocology",
+      "Psychopharmecology"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Psychopharmacology = psycho + pharmaco + logy (note the \"a\" in pharma- and \"o\" in -cology).",
+    "explanationHi": "सही वर्तनी Psychopharmacology (psycho + pharmaco + logy) है।",
+    "shortTrick": "Break into three familiar parts: psycho + pharmaco + logy.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e17",
+    "subject": "english",
+    "topic": "Active & Passive Voice",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__voice",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Convert the passive sentence into active voice: \"The parcel is delivered to the reception desk every evening.\"",
+    "questionHi": "कर्मवाच्य से कर्तृवाच्य में बदलें: \"The parcel is delivered to the reception desk every evening.\"",
+    "optionsEn": [
+      "The reception desk delivers the parcel every evening.",
+      "Someone delivers the parcel to the reception desk every evening.",
+      "The reception desk has delivered the parcel every evening.",
+      "The parcel delivers itself to the reception desk every evening."
+    ],
+    "optionsHi": [
+      "The reception desk delivers the parcel every evening.",
+      "Someone delivers the parcel to the reception desk every evening.",
+      "The reception desk has delivered the parcel every evening.",
+      "The parcel delivers itself to the reception desk every evening."
+    ],
+    "correctIndex": 1,
+    "explanationEn": "When a Simple Present Passive sentence (\"is delivered\") omits the agent, supply the indefinite subject \"Someone\" -> \"Someone delivers the parcel to the reception desk every evening.\"",
+    "explanationHi": "कर्ता अनुपस्थित होने पर \"Someone\" जोड़ा जाता है तथा Simple Present Passive (\"is delivered\") का Active \"delivers\" बनता है।",
+    "shortTrick": "Agentless passive -> supply \"Someone\" and keep Simple Present tense.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e18",
+    "subject": "english",
+    "topic": "Error Spotting",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__error",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Find the part of the sentence that contains a grammatical error: \"Much of what seems to be coordination (1)/ among the regulatory bodies and private stakeholders (2)/ are, in reality, coincidental overlaps (3)/ arising from differing mandates. (4)\"",
+    "questionHi": "वाक्य के किस भाग में व्याकरणिक त्रुटि है: \"Much of what seems to be coordination (1)/ among the regulatory bodies and private stakeholders (2)/ are, in reality, coincidental overlaps (3)/ arising from differing mandates. (4)\"",
+    "optionsEn": [
+      "(1)",
+      "(2)",
+      "(3)",
+      "(4)"
+    ],
+    "optionsHi": [
+      "भाग (1)",
+      "भाग (2)",
+      "भाग (3)",
+      "भाग (4)"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "The head subject is \"Much\" (uncountable singular), NOT the plural objects inside the prepositional phrase (\"bodies and stakeholders\"). Hence part (3) must use \"is\" instead of \"are\".",
+    "explanationHi": "मुख्य कर्ता \"Much\" एकवचन (अगणनीय) है, अतः भाग (3) में \"are\" के स्थान पर \"is\" का प्रयोग होना चाहिए।",
+    "shortTrick": "Ignore prepositional phrases between subject (\"Much\") and verb (\"is\").",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e19",
+    "subject": "english",
+    "topic": "Error Spotting",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__error",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Find the part of the sentence that contains a grammatical error: \"That the policy omits provisions for backward compatibility (1)/ is less troubling than the belief (2)/ that all regional bodies will, without any pressure, (3)/ complies with the central directive as issued. (4)\"",
+    "questionHi": "वाक्य के किस भाग में व्याकरणिक त्रुटि है: \"That the policy omits provisions for backward compatibility (1)/ is less troubling than the belief (2)/ that all regional bodies will, without any pressure, (3)/ complies with the central directive as issued. (4)\"",
+    "optionsEn": [
+      "(1)",
+      "(2)",
+      "(3)",
+      "(4)"
+    ],
+    "optionsHi": [
+      "भाग (1)",
+      "भाग (2)",
+      "भाग (3)",
+      "भाग (4)"
+    ],
+    "correctIndex": 3,
+    "explanationEn": "The modal auxiliary \"will\" in part (3) must always be followed by the bare infinitive (base verb) \"comply\", not \"complies\" in part (4).",
+    "explanationHi": "सहायक क्रिया \"will\" के बाद सदैव क्रिया का मूल रूप (V1) \"comply\" आता है, न कि \"complies\" (भाग 4 में त्रुटि)।",
+    "shortTrick": "Modal (will) + parenthetical phrase + V1 base form (comply).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e20",
+    "subject": "english",
+    "topic": "Homonyms",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__homonyms",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the sentence containing a HOMONYM (different meaning) of \"gules\" as used in: \"The prince’s gules stood out clearly on the family coat of arms.\"",
+    "questionHi": "उस वाक्य का चयन कीजिए जिसमें \"gules\" शब्द का प्रयोग दिए गए वाक्य (\"The prince’s gules stood out clearly on the family coat of arms.\") से भिन्न अर्थ में हुआ है:",
+    "optionsEn": [
+      "The shield displayed gules and argent in bold patterns.",
+      "The cook served a dish with a sauce of rich gules and cumin.",
+      "The gules trim on the banner represented a warrior tradition.",
+      "The guide described the heraldic meaning of gules to the audience."
+    ],
+    "optionsHi": [
+      "The shield displayed gules and argent in bold patterns.",
+      "The cook served a dish with a sauce of rich gules and cumin.",
+      "The gules trim on the banner represented a warrior tradition.",
+      "The guide described the heraldic meaning of gules to the audience."
+    ],
+    "correctIndex": 1,
+    "explanationEn": "In the prompt and options (a), (c), (d), \"gules\" is the heraldic term for the colour red on shields/banners. Option (b) uses it in a completely different culinary context.",
+    "explanationHi": "मूल वाक्य तथा (a), (c), (d) में \"gules\" कुलचिह्न/ढाल के लाल रंग को दर्शाता है, जबकि विकल्प (b) में इसका प्रयोग भोजन/सॉस के भिन्न संदर्भ में है।",
+    "shortTrick": "Even for rare words, 3 options share one domain (heraldry) while 1 stands out (cooking).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e21",
+    "subject": "english",
+    "topic": "Synonyms & Antonyms",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__vocab",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the most appropriate ANTONYM of the word: POLYMATHIC",
+    "questionHi": "दिए गए शब्द POLYMATHIC का सबसे उपयुक्त विलोम शब्द चुनिए:",
+    "optionsEn": [
+      "Intellectual",
+      "Uninformed",
+      "Skilled",
+      "Erudite"
+    ],
+    "optionsHi": [
+      "बौद्धिक (Intellectual)",
+      "अनभिज्ञ / अज्ञानी (Uninformed)",
+      "कुशल (Skilled)",
+      "विद्वान (Erudite)"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Polymathic describes someone with wide-ranging knowledge across many disciplines; its antonym is \"Uninformed\" (lacking knowledge).",
+    "explanationHi": "Polymathic का अर्थ बहुज्ञ/अनेक विषयों का ज्ञाता होता है; इसका सटीक विलोम \"Uninformed\" (अनभिज्ञ) है।",
+    "shortTrick": "Poly (many) + math (learning) -> opposite = Uninformed.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e22",
+    "subject": "english",
+    "topic": "Synonyms & Antonyms",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__vocab",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the most appropriate ANTONYM of the word: EULOGY",
+    "questionHi": "दिए गए शब्द EULOGY का सबसे उपयुक्त विलोम शब्द चुनिए:",
+    "optionsEn": [
+      "Panegyric",
+      "Tributary",
+      "Castigation",
+      "Encomium"
+    ],
+    "optionsHi": [
+      "प्रशस्ति (Panegyric)",
+      "सहायक नदी (Tributary)",
+      "कठोर आलोचना / भर्त्सना (Castigation)",
+      "गुणगान (Encomium)"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Eulogy is a speech or writing of high praise (synonyms: panegyric, encomium). Its opposite is \"Castigation\" (severe criticism or reprimand).",
+    "explanationHi": "Eulogy का अर्थ प्रशंसात्मक भाषण/प्रशस्ति है; इसका विलोम \"Castigation\" (तीखी आलोचना/भर्त्सना) है।",
+    "shortTrick": "Root \"eu-\" (good) + \"log-\" (speech) = praise -> opposite = Castigation.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e23",
+    "subject": "english",
+    "topic": "Active & Passive Voice",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__voice",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Convert from passive voice to active voice: \"It has been claimed that important data was being disclosed by employees within the firm.\"",
+    "questionHi": "कर्मवाच्य से कर्तृवाच्य में बदलें: \"It has been claimed that important data was being disclosed by employees within the firm.\"",
+    "optionsEn": [
+      "Someone has claimed that employees were disclosing important data within the firm.",
+      "Important data had been disclosed by employees, it is claimed.",
+      "Employees have allegedly been disclosing important data within the firm.",
+      "The firm was allegedly disclosing employee’s data."
+    ],
+    "optionsHi": [
+      "Someone has claimed that employees were disclosing important data within the firm.",
+      "Important data had been disclosed by employees, it is claimed.",
+      "Employees have allegedly been disclosing important data within the firm.",
+      "The firm was allegedly disclosing employee’s data."
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Both passive clauses convert cleanly: \"It has been claimed\" -> \"Someone has claimed\" (Present Perfect Active) and \"data was being disclosed by employees\" -> \"employees were disclosing important data\" (Past Continuous Active).",
+    "explanationHi": "दोनों कर्मवाच्य खंडों का रूपांतरण: \"has been claimed\" -> \"Someone has claimed\" और \"was being disclosed\" -> \"employees were disclosing\"।",
+    "shortTrick": "Convert BOTH clauses while preserving Present Perfect + Past Continuous.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e24",
+    "subject": "english",
+    "topic": "Homonyms",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__homonyms",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the sentence containing a HOMONYM (different meaning) of \"bailey\" as used in: \"The researcher cited a bailey in Norman defensive design.\"",
+    "questionHi": "उस वाक्य का चयन कीजिए जिसमें \"bailey\" शब्द का प्रयोग दिए गए वाक्य (\"The researcher cited a bailey in Norman defensive design.\") से भिन्न अर्थ में हुआ है:",
+    "optionsEn": [
+      "Bailey presented the findings on Norman fortifications at the seminar.",
+      "The outer bailey encircled the motte and was guarded by watchtowers.",
+      "The soldiers retreated into the bailey when the main gate collapsed.",
+      "A wooden palisade was raised around the bailey for extra protection."
+    ],
+    "optionsHi": [
+      "Bailey presented the findings on Norman fortifications at the seminar.",
+      "The outer bailey encircled the motte and was guarded by watchtowers.",
+      "The soldiers retreated into the bailey when the main gate collapsed.",
+      "A wooden palisade was raised around the bailey for extra protection."
+    ],
+    "correctIndex": 0,
+    "explanationEn": "In the prompt and (b), (c), (d), \"bailey\" refers to the fortified outer courtyard/wall of a medieval castle. In (a), \"Bailey\" is a person’s name.",
+    "explanationHi": "मूल वाक्य और (b), (c), (d) में \"bailey\" किले के बाहरी प्रांगण/सुरक्षा दीवार को दर्शाता है, जबकि (a) में यह एक व्यक्ति का नाम है।",
+    "shortTrick": "3 castle-courtyard usages vs 1 proper name usage.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e25",
+    "subject": "english",
+    "topic": "Reading Comprehension",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__rc",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Read the excerpt and answer: \"Groupthink occurs when a team’s hunger for complete agreement outweighs its willingness to evaluate alternatives critically. Closely tied to our evolutionary pull toward tribal belonging, conformity is today amplified by digital algorithms that construct personalized echo chambers. The antidote to such tunnel vision is to build principled, constructive dissent into the decision-making system.\" What remedy does the passage recommend against groupthink and conformity?",
+    "questionHi": "गद्यांश पढ़कर उत्तर दें: \"Groupthink occurs when a team’s hunger for complete agreement outweighs its willingness to evaluate alternatives critically. Closely tied to our evolutionary pull toward tribal belonging, conformity is today amplified by digital algorithms that construct personalized echo chambers. The antidote to such tunnel vision is to build principled, constructive dissent into the decision-making system.\" गद्यांश ग्रुपथिंक और अनुरूपता के विरुद्ध क्या उपाय सुझाता है?",
+    "optionsEn": [
+      "Appointing more senior committee chairs",
+      "Enforcing uniform group compliance",
+      "Encouraging principled and constructive dissent",
+      "Expanding social media outreach"
+    ],
+    "optionsHi": [
+      "अधिक वरिष्ठ समिति अध्यक्षों की नियुक्ति",
+      "समान समूह अनुपालन लागू करना",
+      "सैद्धांतिक और रचनात्मक असहमति को प्रोत्साहित करना",
+      "सोशल मीडिया पहुंच का विस्तार करना"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "The excerpt states directly that \"the antidote to such tunnel vision is to build principled, constructive dissent into the decision-making system.\"",
+    "explanationHi": "गद्यांश स्पष्ट रूप से बताता है कि संकीर्ण सोच का उपाय निर्णय प्रणाली में सैद्धांतिक व रचनात्मक असहमति (constructive dissent) को स्थान देना है।",
+    "shortTrick": "Keyword \"antidote\" directly maps to \"constructive dissent\".",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e26",
+    "subject": "english",
+    "topic": "Fill in the Blanks",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__fib",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the most appropriate word to fill in the blank: \"The new rules, though seemingly driven by fiscal necessity, were actually a covert move to ________ dissent under the banner of austerity.\"",
+    "questionHi": "रिक्त स्थान भरने के लिए सबसे उपयुक्त शब्द चुनिए: \"The new rules, though seemingly driven by fiscal necessity, were actually a covert move to ________ dissent under the banner of austerity.\"",
+    "optionsEn": [
+      "quell",
+      "impugn",
+      "swell",
+      "rebut"
+    ],
+    "optionsHi": [
+      "दबाना / शांत करना (quell)",
+      "संदेह करना (impugn)",
+      "बढ़ाना (swell)",
+      "खंडन करना (rebut)"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "\"Quell\" means to suppress or put an end to opposition, rebellion, or dissent.",
+    "explanationHi": "\"Quell\" का अर्थ विरोध या असहमति को दबाना/कुचलना होता है, जो वाक्य के संदर्भ में पूर्णतः सटीक है।",
+    "shortTrick": "Standard collocation: quell dissent / quell a riot.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e27",
+    "subject": "english",
+    "topic": "Error Spotting",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__error",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Find the part of the sentence that contains a grammatical error: \"The report’s focus on tech-utopianism, though praiseworthy, (1)/ ignore the deep-rooted inequities (2)/ that continue in data availability and digital competence (3)/ across demographic and regional gaps. (4)\"",
+    "questionHi": "वाक्य के किस भाग में व्याकरणिक त्रुटि है: \"The report’s focus on tech-utopianism, though praiseworthy, (1)/ ignore the deep-rooted inequities (2)/ that continue in data availability and digital competence (3)/ across demographic and regional gaps. (4)\"",
+    "optionsEn": [
+      "(1)",
+      "(2)",
+      "(3)",
+      "(4)"
+    ],
+    "optionsHi": [
+      "भाग (1)",
+      "भाग (2)",
+      "भाग (3)",
+      "भाग (4)"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "The singular subject \"The report’s focus\" requires the singular third-person verb \"ignores\" instead of \"ignore\" in part (2).",
+    "explanationHi": "एकवचन कर्ता \"The report’s focus\" के साथ भाग (2) में \"ignore\" के स्थान पर एकवचन क्रिया \"ignores\" होनी चाहिए।",
+    "shortTrick": "Skip the parenthetical clause (\", though praiseworthy,\") to match subject \"focus\" -> \"ignores\".",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e28",
+    "subject": "english",
+    "topic": "Spelling Test",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__spelling",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Identify the correct spelling of the genetics term meaning \"three copies of a chromosome\":",
+    "questionHi": "आनुवंशिकी में गुणसूत्र की \"तीन प्रतियाँ\" दर्शाने वाले शब्द की सही वर्तनी चुनिए:",
+    "optionsEn": [
+      "Trissomie",
+      "Trissomy",
+      "Trisomy",
+      "Trisomie"
+    ],
+    "optionsHi": [
+      "Trissomie",
+      "Trissomy",
+      "Trisomy",
+      "Trisomie"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "\"Trisomy\" (tri- + -somy, as in Trisomy 21 / Down syndrome) has a single \"s\" and ends in \"-y\".",
+    "explanationHi": "\"Trisomy\" (tri + somy, जैसे ट्राइसोमी 21) सही वर्तनी है।",
+    "shortTrick": "Tri (three) + somy (body/chromosome) = Trisomy (single s).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e29",
+    "subject": "english",
+    "topic": "One-Word Substitution",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__ows",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Identify the correct one-word substitute for: \"A state or condition of disuse or inactivity.\"",
+    "questionHi": "वाक्यांश के लिए एक शब्द चुनिए: \"A state or condition of disuse or inactivity.\"",
+    "optionsEn": [
+      "Interregnum",
+      "Destitute",
+      "Lethargy",
+      "Desuetude"
+    ],
+    "optionsHi": [
+      "अंतराल काल (Interregnum)",
+      "निराश्रित (Destitute)",
+      "आलस्य (Lethargy)",
+      "अप्रचलन / निष्क्रियता (Desuetude)"
+    ],
+    "correctIndex": 3,
+    "explanationEn": "\"Desuetude\" specifically denotes a state of disuse or discontinuance (often used for outdated customs or laws).",
+    "explanationHi": "\"Desuetude\" का सटीक अर्थ अप्रचलन या उपयोग में न होने की अवस्था (disuse) होता है।",
+    "shortTrick": "Desuetude = disuse (e.g., \"fall into desuetude\").",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_e30",
+    "subject": "english",
+    "topic": "Spelling Test",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__spelling",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Spot the correctly spelt medical term for an Ear, Nose, and Throat (ENT) specialist:",
+    "questionHi": "कान, नाक और गले (ENT) के विशेषज्ञ के लिए सही वर्तनी वाला चिकित्सा शब्द चुनिए:",
+    "optionsEn": [
+      "Otorhinolaryngologist",
+      "Otorhynolaryngologist",
+      "Otorhinolaringologist",
+      "Otorhinolarygologist"
+    ],
+    "optionsHi": [
+      "Otorhinolaryngologist",
+      "Otorhynolaryngologist",
+      "Otorhinolaringologist",
+      "Otorhinolarygologist"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Otorhinolaryngologist combines Greek roots oto- (ear) + rhino- (nose) + laryngo- (throat/larynx) + -logist (specialist).",
+    "explanationHi": "सही वर्तनी Otorhinolaryngologist है: oto (कान) + rhino (नाक) + laryngo (गला) + logist (विशेषज्ञ)।",
+    "shortTrick": "Chunk by organ roots: oto + rhino + laryngo + logist.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e01",
+    "subject": "english",
+    "topic": "Homonyms",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__homonyms",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the sentence containing a HOMONYM (different meaning) of \"grave\" as used in: \"The minister warned of grave consequences if fiscal discipline collapsed.\"",
+    "questionHi": "उस वाक्य का चयन कीजिए जिसमें \"grave\" शब्द का प्रयोग दिए गए वाक्य (\"The minister warned of grave consequences...\") से भिन्न अर्थ (Homonym) में हुआ है:",
+    "optionsEn": [
+      "The surgeon’s grave expression alarmed the waiting relatives.",
+      "They placed fresh lilies beside the soldier’s grave at dawn.",
+      "The committee addressed a grave breach of maritime protocol.",
+      "Such negligence poses a grave threat to public health."
+    ],
+    "optionsHi": [
+      "The surgeon’s grave expression alarmed the waiting relatives.",
+      "They placed fresh lilies beside the soldier’s grave at dawn.",
+      "The committee addressed a grave breach of maritime protocol.",
+      "Such negligence poses a grave threat to public health."
+    ],
+    "correctIndex": 1,
+    "explanationEn": "In the prompt and options (a), (c), (d), \"grave\" is an adjective meaning serious/solemn. In (b), \"grave\" is a noun meaning a burial site.",
+    "explanationHi": "मूल वाक्य तथा (a), (c), (d) में \"grave\" का अर्थ \"गंभीर\" है, जबकि (b) में इसका अर्थ \"कब्र/समाधि\" (भिन्नार्थी) है।",
+    "shortTrick": "Distinguish adjective \"grave\" (serious) from noun \"grave\" (tomb).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e02",
+    "subject": "english",
+    "topic": "Homonyms",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__homonyms",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the sentence containing a HOMONYM (different meaning) of \"tender\" as used in: \"The municipal board invited sealed tenders for the metro bridge.\"",
+    "questionHi": "उस वाक्य का चयन कीजिए जिसमें \"tender\" शब्द का प्रयोग दिए गए वाक्य (\"The municipal board invited sealed tenders...\") से भिन्न अर्थ में हुआ है:",
+    "optionsEn": [
+      "Three infrastructure firms submitted their tenders before the deadline.",
+      "The ministry cancelled the highway tender due to procedural flaws.",
+      "The chef braised the vegetables until they were crisp yet tender.",
+      "An open e-tender was floated for solar streetlights."
+    ],
+    "optionsHi": [
+      "Three infrastructure firms submitted their tenders before the deadline.",
+      "The ministry cancelled the highway tender due to procedural flaws.",
+      "The chef braised the vegetables until they were crisp yet tender.",
+      "An open e-tender was floated for solar streetlights."
+    ],
+    "correctIndex": 2,
+    "explanationEn": "In the prompt and (a), (b), (d), \"tender\" denotes a formal bid/contract offer. In (c), \"tender\" is an adjective meaning soft or delicate.",
+    "explanationHi": "मूल वाक्य व (a), (b), (d) में \"tender\" का अर्थ निविदा/बोली है, जबकि (c) में इसका अर्थ \"कोमल/मुलायम\" है।",
+    "shortTrick": "Spot the odd domain: 3 procurement/bidding uses vs 1 culinary texture use.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e03",
+    "subject": "english",
+    "topic": "Spelling Test",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__spelling",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Spot the correctly spelt medical term for a specialist doctor who treats eye diseases and performs eye surgery:",
+    "questionHi": "नेत्र रोगों और नेत्र शल्य-चिकित्सा के विशेषज्ञ चिकित्सक के लिए सही वर्तनी वाला शब्द चुनिए:",
+    "optionsEn": [
+      "Opthamologist",
+      "Ophthalmologist",
+      "Opthalmologist",
+      "Ophthalmologyst"
+    ],
+    "optionsHi": [
+      "Opthamologist",
+      "Ophthalmologist",
+      "Opthalmologist",
+      "Ophthalmologyst"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "\"Ophthalmologist\" retains the Greek \"ph\" followed by \"th\" (oph-thal-mo-logist).",
+    "explanationHi": "सही वर्तनी \"Ophthalmologist\" (oph + thalmo + logist) है।",
+    "shortTrick": "Never drop the first \"h\" or the \"l\": OPH-THAL-MOLOGIST.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e04",
+    "subject": "english",
+    "topic": "Spelling Test",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__spelling",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Identify the misspelt word among the four formal English words:",
+    "questionHi": "निम्नलिखित चार शब्दों में से गलत वर्तनी वाला शब्द पहचानिए:",
+    "optionsEn": [
+      "Conscientious",
+      "Idiosyncrasy",
+      "Acquiesce",
+      "Supercede"
+    ],
+    "optionsHi": [
+      "Conscientious",
+      "Idiosyncrasy",
+      "Acquiesce",
+      "Supercede"
+    ],
+    "correctIndex": 3,
+    "explanationEn": "The ONLY English word ending in \"-sede\" is \"Supersede\" (not \"Supercede\"). The other three are spelt correctly.",
+    "explanationHi": "सही वर्तनी \"Supersede\" (-sede) होती है; \"Supercede\" अशुद्ध है।",
+    "shortTrick": "Golden SSC spelling rule: Supersede is the lone \"-sede\" word in English.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e05",
+    "subject": "english",
+    "topic": "Error Spotting",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__error",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Find the part containing a grammatical error: \"The committee’s emphasis on rapid deregulation, despite repeated warnings (1)/ from independent economists and state regulators, (2)/ have sparked widespread debate (3)/ across financial markets. (4)\"",
+    "questionHi": "वाक्य के किस भाग में व्याकरणिक त्रुटि है: \"The committee’s emphasis on rapid deregulation, despite repeated warnings (1)/ from independent economists and state regulators, (2)/ have sparked widespread debate (3)/ across financial markets. (4)\"",
+    "optionsEn": [
+      "(1)",
+      "(2)",
+      "(3)",
+      "(4)"
+    ],
+    "optionsHi": [
+      "भाग (1)",
+      "भाग (2)",
+      "भाग (3)",
+      "भाग (4)"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "The head subject \"The committee’s emphasis\" is singular, so part (3) requires the singular verb \"has sparked\" instead of \"have sparked\".",
+    "explanationHi": "मुख्य कर्ता \"The committee’s emphasis\" एकवचन है, अतः भाग (3) में \"have sparked\" के स्थान पर \"has sparked\" होगा।",
+    "shortTrick": "Cross out \", despite repeated warnings...,\" -> \"emphasis ... has sparked\".",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e06",
+    "subject": "english",
+    "topic": "Error Spotting",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__error",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Find the part containing a grammatical error: \"Neither the regional director nor the newly appointed auditors (1)/ were willing to endorse a proposal (2)/ that fail to safeguard (3)/ minority shareholder rights. (4)\"",
+    "questionHi": "वाक्य के किस भाग में व्याकरणिक त्रुटि है: \"Neither the regional director nor the newly appointed auditors (1)/ were willing to endorse a proposal (2)/ that fail to safeguard (3)/ minority shareholder rights. (4)\"",
+    "optionsEn": [
+      "(1)",
+      "(2)",
+      "(3)",
+      "(4)"
+    ],
+    "optionsHi": [
+      "भाग (1)",
+      "भाग (2)",
+      "भाग (3)",
+      "भाग (4)"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "In part (3), the relative pronoun \"that\" refers to the singular antecedent \"a proposal\", requiring the singular verb \"fails\" instead of \"fail\". (Part 2 \"were\" correctly agrees with nearer plural \"auditors\".)",
+    "explanationHi": "भाग (3) में \"that\" एकवचन संज्ञा \"a proposal\" के लिए आया है, अतः \"fail\" के स्थान पर \"fails\" होना चाहिए।",
+    "shortTrick": "Check BOTH verbs: Neither..nor agrees with \"auditors\" (were), while \"that\" agrees with \"a proposal\" (fails).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e07",
+    "subject": "english",
+    "topic": "Error Spotting",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__error",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Find the part containing a grammatical error: \"The newly ratified treaty stipulates (1)/ that every signatory nation must, without exception, (2)/ submits an audited emissions inventory (3)/ before the end of each fiscal year. (4)\"",
+    "questionHi": "वाक्य के किस भाग में व्याकरणिक त्रुटि है: \"The newly ratified treaty stipulates (1)/ that every signatory nation must, without exception, (2)/ submits an audited emissions inventory (3)/ before the end of each fiscal year. (4)\"",
+    "optionsEn": [
+      "(1)",
+      "(2)",
+      "(3)",
+      "(4)"
+    ],
+    "optionsHi": [
+      "भाग (1)",
+      "भाग (2)",
+      "भाग (3)",
+      "भाग (4)"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "The modal verb \"must\" in part (2) requires the bare infinitive \"submit\" (not \"submits\") in part (3).",
+    "explanationHi": "सहायक क्रिया \"must\" के बाद क्रिया का मूल रूप \"submit\" आता है, न कि \"submits\" (भाग 3 में त्रुटि)।",
+    "shortTrick": "Modal (must) + interrupting phrase + V1 (submit).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e08",
+    "subject": "english",
+    "topic": "Active & Passive Voice",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__voice",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Convert from passive voice to active voice: \"The archival manuscripts are inspected every quarter by the conservation team.\"",
+    "questionHi": "कर्मवाच्य से कर्तृवाच्य में बदलें: \"The archival manuscripts are inspected every quarter by the conservation team.\"",
+    "optionsEn": [
+      "The conservation team inspected the archival manuscripts every quarter.",
+      "The conservation team inspects the archival manuscripts every quarter.",
+      "The conservation team is inspecting the archival manuscripts every quarter.",
+      "The conservation team has inspected the archival manuscripts every quarter."
+    ],
+    "optionsHi": [
+      "The conservation team inspected the archival manuscripts every quarter.",
+      "The conservation team inspects the archival manuscripts every quarter.",
+      "The conservation team is inspecting the archival manuscripts every quarter.",
+      "The conservation team has inspected the archival manuscripts every quarter."
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Simple Present Passive (\"are inspected\") converts to Simple Present Active with singular collective subject \"The conservation team inspects\".",
+    "explanationHi": "Simple Present Passive (\"are inspected\") का Active रूप \"The conservation team inspects\" होगा।",
+    "shortTrick": "Preserve tense: are + V3 -> V1/V5 (inspects).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e09",
+    "subject": "english",
+    "topic": "Active & Passive Voice",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__voice",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Convert from active voice to passive voice: \"Why did the tribunal reject the revised tariff schedule?\"",
+    "questionHi": "कर्तृवाच्य से कर्मवाच्य में बदलें: \"Why did the tribunal reject the revised tariff schedule?\"",
+    "optionsEn": [
+      "Why has the revised tariff schedule been rejected by the tribunal?",
+      "Why was the revised tariff schedule rejected by the tribunal?",
+      "Why is the revised tariff schedule being rejected by the tribunal?",
+      "Why did the revised tariff schedule be rejected by the tribunal?"
+    ],
+    "optionsHi": [
+      "Why has the revised tariff schedule been rejected by the tribunal?",
+      "Why was the revised tariff schedule rejected by the tribunal?",
+      "Why is the revised tariff schedule being rejected by the tribunal?",
+      "Why did the revised tariff schedule be rejected by the tribunal?"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Simple Past interrogative (\"Why did + subject + V1\") transforms into \"Why was/were + object + V3 + by subject\".",
+    "explanationHi": "Simple Past प्रश्नवाचक (\"Why did...\") का Passive रूप \"Why was ... rejected by ...\" होता है।",
+    "shortTrick": "Did + V1 -> Was/Were + V3 (keep \"Why\" at the front).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e10",
+    "subject": "english",
+    "topic": "Direct & Indirect Speech",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__narration",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Convert into indirect speech: The auditor asked the clerk, \"Have you reconciled yesterday’s ledger entries?\"",
+    "questionHi": "अप्रत्यक्ष कथन (Indirect Speech) में बदलें: The auditor asked the clerk, \"Have you reconciled yesterday’s ledger entries?\"",
+    "optionsEn": [
+      "The auditor asked the clerk if he had reconciled the previous day’s ledger entries.",
+      "The auditor asked the clerk if he has reconciled yesterday’s ledger entries.",
+      "The auditor asked the clerk whether did he reconcile the previous day’s ledger entries.",
+      "The auditor asked the clerk that he had reconciled the previous day’s ledger entries."
+    ],
+    "optionsHi": [
+      "The auditor asked the clerk if he had reconciled the previous day’s ledger entries.",
+      "The auditor asked the clerk if he has reconciled yesterday’s ledger entries.",
+      "The auditor asked the clerk whether did he reconcile the previous day’s ledger entries.",
+      "The auditor asked the clerk that he had reconciled the previous day’s ledger entries."
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Yes/No question takes \"if/whether\" (never \"that\"), Present Perfect (\"have reconciled\") backshifts to Past Perfect (\"had reconciled\"), and \"yesterday’s\" becomes \"the previous day’s\".",
+    "explanationHi": "Present Perfect (\"have reconciled\") -> Past Perfect (\"had reconciled\") और \"yesterday’s\" -> \"the previous day’s\" में बदलता है।",
+    "shortTrick": "Check all 3 shifts: if + had reconciled + the previous day’s.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e11",
+    "subject": "english",
+    "topic": "Para-Jumbles (PQRS)",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__pqrs",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Rearrange the four sentences into a coherent paragraph: (1) As a result, urban neighbourhoods experience temperatures several degrees higher than surrounding rural areas. (2) Concrete roads and dark rooftops absorb intense solar radiation throughout the day and release it slowly at night. (3) Rapid urbanization has intensified a phenomenon known as the Urban Heat Island effect. (4) Expanding tree canopy cover and adopting reflective cool roofs are proven ways to curb this warming.",
+    "questionHi": "चारों वाक्यों को तार्किक अनुच्छेद में व्यवस्थित कीजिए: (1) As a result, urban neighbourhoods experience temperatures several degrees higher than surrounding rural areas. (2) Concrete roads and dark rooftops absorb intense solar radiation throughout the day and release it slowly at night. (3) Rapid urbanization has intensified a phenomenon known as the Urban Heat Island effect. (4) Expanding tree canopy cover and adopting reflective cool roofs are proven ways to curb this warming.",
+    "optionsEn": [
+      "3, 2, 1, 4",
+      "2, 3, 1, 4",
+      "3, 1, 2, 4",
+      "1, 2, 3, 4"
+    ],
+    "optionsHi": [
+      "3, 2, 1, 4",
+      "2, 3, 1, 4",
+      "3, 1, 2, 4",
+      "1, 2, 3, 4"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Sentence (3) introduces the Urban Heat Island effect; (2) explains the physical mechanism; (1) states the direct consequence (\"As a result...\"); and (4) provides the solution (\"curb this warming\"). Sequence: 3, 2, 1, 4.",
+    "explanationHi": "वाक्य (3) विषय प्रस्तुत करता है, (2) कारण बताता है, (1) परिणाम (\"As a result\") दर्शाता है और (4) समाधान देता है। क्रम: 3, 2, 1, 4।",
+    "shortTrick": "Follow Phenomenon (3) -> Cause (2) -> Effect (1) -> Remedy (4).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e12",
+    "subject": "english",
+    "topic": "Synonyms & Antonyms",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__vocab",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the most appropriate SYNONYM of the word: PERSPICACIOUS",
+    "questionHi": "दिए गए शब्द PERSPICACIOUS का सबसे उपयुक्त पर्यायवाची चुनिए:",
+    "optionsEn": [
+      "Obtuse",
+      "Astute",
+      "Verbose",
+      "Indifferent"
+    ],
+    "optionsHi": [
+      "मंदबुद्धि (Obtuse)",
+      "तीक्ष्णबुद्धि / चतुर (Astute)",
+      "वाचाल (Verbose)",
+      "उदासीन (Indifferent)"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Perspicacious means having keen mental perception and sharp insight — synonymous with \"Astute\" or \"Shrewd\".",
+    "explanationHi": "Perspicacious का अर्थ सूक्ष्मदर्शी व तीव्र समझ वाला होता है; इसका सटीक पर्यायवाची \"Astute\" है।",
+    "shortTrick": "Latin \"per-spicere\" (to see through clearly) -> Astute / insightful.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e13",
+    "subject": "english",
+    "topic": "Synonyms & Antonyms",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__vocab",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the most appropriate ANTONYM of the word: EPHEMERAL",
+    "questionHi": "दिए गए शब्द EPHEMERAL का सबसे उपयुक्त विलोम शब्द चुनिए:",
+    "optionsEn": [
+      "Transient",
+      "Fleeting",
+      "Enduring",
+      "Momentary"
+    ],
+    "optionsHi": [
+      "क्षणभंगुर (Transient)",
+      "अल्पकालिक (Fleeting)",
+      "चिरस्थायी (Enduring)",
+      "क्षणिक (Momentary)"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Ephemeral means lasting for a very short time (synonyms: transient, fleeting, momentary). Its opposite is \"Enduring\" (long-lasting).",
+    "explanationHi": "Ephemeral का अर्थ अल्पकालिक/क्षणभंगुर है; इसका सटीक विलोम \"Enduring\" (चिरस्थायी) है।",
+    "shortTrick": "Eliminate 3 short-lived synonyms -> Enduring.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e14",
+    "subject": "english",
+    "topic": "Synonyms & Antonyms",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__vocab",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the most appropriate ANTONYM of the word: RECALCITRANT",
+    "questionHi": "दिए गए शब्द RECALCITRANT का सबसे उपयुक्त विलोम शब्द चुनिए:",
+    "optionsEn": [
+      "Defiant",
+      "Obstinate",
+      "Compliant",
+      "Unruly"
+    ],
+    "optionsHi": [
+      "अवज्ञाकारी (Defiant)",
+      "हठी (Obstinate)",
+      "आज्ञाकारी / अनुपालनशील (Compliant)",
+      "उद्दंड (Unruly)"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Recalcitrant means stubbornly resisting authority or discipline; its antonym is \"Compliant\" (obedient, willing to follow rules).",
+    "explanationHi": "Recalcitrant का अर्थ आदेश न मानने वाला/अड़ियल है; इसका विलोम \"Compliant\" (आज्ञाकारी) है।",
+    "shortTrick": "Odd-one-out tone check: 3 rebellious words vs 1 obedient word (Compliant).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e15",
+    "subject": "english",
+    "topic": "One-Word Substitution",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__ows",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Choose the correct one-word substitute for: \"A person who challenges or attacks cherished traditional beliefs and institutions.\"",
+    "questionHi": "वाक्यांश के लिए एक शब्द चुनिए: \"A person who challenges or attacks cherished traditional beliefs and institutions.\"",
+    "optionsEn": [
+      "Philanthropist",
+      "Iconoclast",
+      "Altruist",
+      "Connoisseur"
+    ],
+    "optionsHi": [
+      "परोपकारी (Philanthropist)",
+      "रूढ़िभंजक (Iconoclast)",
+      "निस्वार्थ व्यक्ति (Altruist)",
+      "पारखी (Connoisseur)"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "An \"Iconoclast\" is someone who attacks or criticizes entrenched traditions, dogmas, or orthodox institutions.",
+    "explanationHi": "\"Iconoclast\" (रूढ़िभंजक) वह व्यक्ति है जो स्थापित परंपराओं या रूढ़ियों को चुनौती देता है।",
+    "shortTrick": "Icon (image/tradition) + clast (breaker) = Iconoclast.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e16",
+    "subject": "english",
+    "topic": "Idioms & Phrases",
+    "subjectId": "english",
+    "subSectionId": "english__vocabulary",
+    "microTopicId": "english__vocabulary__idioms",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Choose the correct meaning of the idiom: \"Bite the bullet\"",
+    "questionHi": "मुहावरे \"Bite the bullet\" का सही अर्थ चुनिए:",
+    "optionsEn": [
+      "To avoid an uncomfortable responsibility",
+      "To face a difficult or painful situation with courage and resolve",
+      "To lose one’s temper abruptly",
+      "To disclose a confidential plan"
+    ],
+    "optionsHi": [
+      "असुविधाजनक जिम्मेदारी से बचना",
+      "कठिन या कष्टदायक परिस्थिति का साहसपूर्वक सामना करना",
+      "अचानक क्रोधित हो जाना",
+      "गोपनीय योजना उजागर करना"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "\"Bite the bullet\" means to accept and endure an unavoidable hardship or tough decision bravely.",
+    "explanationHi": "\"Bite the bullet\" का अर्थ किसी कठिन या अपरिहार्य स्थिति का धैर्य और साहस से सामना करना है।",
+    "shortTrick": "Bite the bullet = endure hardship with courage.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e17",
+    "subject": "english",
+    "topic": "Sentence Improvement",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__improvement",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Choose the most suitable option to replace the bracketed part: \"Hardly had the whistle blown [than the runners surged forward].\"",
+    "questionHi": "कोष्ठक वाले भाग के सुधार हेतु सही विकल्प चुनिए: \"Hardly had the whistle blown [than the runners surged forward].\"",
+    "optionsEn": [
+      "when the runners surged forward",
+      "then the runners surged forward",
+      "before did the runners surge forward",
+      "as the runners surging forward"
+    ],
+    "optionsHi": [
+      "when the runners surged forward",
+      "then the runners surged forward",
+      "before did the runners surge forward",
+      "as the runners surging forward"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "\"Hardly / Scarcely ... when\" is the fixed correlative pair (whereas \"No sooner\" pairs with \"than\").",
+    "explanationHi": "\"Hardly/Scarcely\" के साथ सदैव \"when\" आता है (\"than\" नहीं)। अतः \"when the runners surged forward\" सही है।",
+    "shortTrick": "No sooner -> than | Hardly/Scarcely -> when.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e18",
+    "subject": "english",
+    "topic": "Fill in the Blanks",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__fib",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the correct option to complete the sentence: \"So intricate ________ the cipher that even seasoned cryptanalysts took months to decode it.\"",
+    "questionHi": "वाक्य पूर्ण करने हेतु सही विकल्प चुनिए: \"So intricate ________ the cipher that even seasoned cryptanalysts took months to decode it.\"",
+    "optionsEn": [
+      "were",
+      "are",
+      "was",
+      "have been"
+    ],
+    "optionsHi": [
+      "were",
+      "are",
+      "was",
+      "have been"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Fronting \"So + adjective\" triggers subject-verb inversion. Because the subject \"the cipher\" is singular and the main clause uses past tense (\"took\"), the correct verb is \"was\".",
+    "explanationHi": "\"So intricate\" से शुरू होने पर क्रिया कर्ता (\"the cipher\" — एकवचन) से पहले आती है और भूतकाल (\"took\") के अनुरूप \"was\" प्रयुक्त होगा।",
+    "shortTrick": "Check BOTH number (singular \"cipher\") and tense (past \"took\") -> was.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e19",
+    "subject": "english",
+    "topic": "Reading Comprehension",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__rc",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Read the excerpt and answer: \"Generative automation accelerates routine drafting, coding, and data synthesis, yet unchecked over-reliance risks eroding foundational reasoning skills. Just as GPS navigation weakens unaided spatial memory when used passively, delegating every analytical step to software can turn active learners into uncritical editors. Productive adoption therefore demands treating automation as a sparring partner that tests human hypotheses rather than a substitute for independent judgement.\" What core risk of unchecked automation does the passage highlight?",
+    "questionHi": "गद्यांश पढ़कर उत्तर दें: \"Generative automation accelerates routine drafting, coding, and data synthesis, yet unchecked over-reliance risks eroding foundational reasoning skills. Just as GPS navigation weakens unaided spatial memory when used passively, delegating every analytical step to software can turn active learners into uncritical editors. Productive adoption therefore demands treating automation as a sparring partner that tests human hypotheses rather than a substitute for independent judgement.\" गद्यांश अनियंत्रित स्वचालन के किस मुख्य जोखिम को उजागर करता है?",
+    "optionsEn": [
+      "Higher electricity bills for small offices",
+      "Erosion of foundational reasoning and independent judgement",
+      "Slower drafting of routine reports",
+      "Complete elimination of GPS technology"
+    ],
+    "optionsHi": [
+      "छोटे कार्यालयों में बिजली का बढ़ता खर्च",
+      "मौलिक तर्कशक्ति और स्वतंत्र निर्णय क्षमता का क्षरण",
+      "नियमित रिपोर्ट लेखन की गति धीमी होना",
+      "जीपीएस तकनीक का पूर्ण उन्मूलन"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "The passage warns that passive over-reliance on automation erodes foundational reasoning skills and turns active thinkers into uncritical editors.",
+    "explanationHi": "गद्यांश स्पष्ट चेतावनी देता है कि स्वचालन पर अंधाधुंध निर्भरता मौलिक तर्कशक्ति और स्वतंत्र निर्णय क्षमता को कमजोर करती है।",
+    "shortTrick": "Match \"unchecked over-reliance risks...\" directly in sentence 1.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_e20",
+    "subject": "english",
+    "topic": "Reading Comprehension",
+    "subjectId": "english",
+    "subSectionId": "english__grammar_comprehension",
+    "microTopicId": "english__grammar_comprehension__rc",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Based on the same excerpt (\"Productive adoption therefore demands treating automation as a sparring partner that tests human hypotheses rather than a substitute for independent judgement\"), how does the author advise using automation effectively?",
+    "questionHi": "उसी गद्यांश (\"Productive adoption therefore demands treating automation as a sparring partner that tests human hypotheses rather than a substitute for independent judgement\") के आधार पर लेखक स्वचालन के प्रभावी उपयोग की क्या सलाह देता है?",
+    "optionsEn": [
+      "Delegating every analytical decision directly to software",
+      "Banning automated drafting tools in academic settings",
+      "Using it interactively to challenge and refine human hypotheses",
+      "Relying passively on automated outputs without verification"
+    ],
+    "optionsHi": [
+      "प्रत्येक विश्लेषणात्मक निर्णय सीधे सॉफ्टवेयर को सौंपना",
+      "शैक्षणिक संस्थानों में स्वचालित उपकरणों पर पूर्ण प्रतिबंध",
+      "मानव परिकल्पनाओं की जाँच व सुधार के लिए संवादात्मक सहयोगी के रूप में उपयोग करना",
+      "बिना सत्यापन स्वचालित परिणामों पर निष्क्रिय निर्भरता"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "The author recommends treating automation as a \"sparring partner that tests human hypotheses\" rather than replacing human judgement.",
+    "explanationHi": "लेखक स्वचालन को मानव निर्णय का विकल्प बनाने के बजाय परिकल्पनाओं को परखने वाले सहयोगी (sparring partner) के रूप में उपयोग करने की सलाह देता है।",
+    "shortTrick": "\"Sparring partner that tests human hypotheses\" = challenge & refine ideas interactively.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
     "seedId": "ssc_q_eng_01",
     "subject": "english",
     "topic": "Synonyms",
@@ -3158,40 +5478,6 @@
     "verificationStatus": "verified_pyq",
     "schemaVersion": 2,
     "id": "ssc_q_eng_14",
-    "examTier": "tier1",
-    "createdBy": "ssc_pyq_curated_bank"
-  },
-  {
-    "seedId": "ssc_q_eng_16",
-    "subject": "english",
-    "topic": "Synonyms",
-    "difficulty": "medium",
-    "yearTag": "SSC CGL Tier-I PYQ",
-    "source": "SSC CGL Tier-I Bank",
-    "questionEn": "Select the most appropriate synonym of: UBIQUITOUS",
-    "questionHi": "शब्द UBIQUITOUS का सबसे उपयुक्त पर्यायवाची चुनिए:",
-    "optionsEn": [
-      "Rare",
-      "Omnipresent",
-      "Hidden",
-      "Scarce"
-    ],
-    "optionsHi": [
-      "Rare (दुर्लभ)",
-      "Omnipresent (सर्वव्यापी)",
-      "Hidden (छिपा हुआ)",
-      "Scarce (कम)"
-    ],
-    "correctIndex": 1,
-    "explanationEn": "Ubiquitous means present, appearing, or found everywhere (Omnipresent).",
-    "explanationHi": "Ubiquitous का अर्थ सर्वव्यापी या हर जगह मौजूद (Omnipresent) होता है।",
-    "subjectId": "english",
-    "subSectionId": "english__vocabulary",
-    "microTopicId": "english__vocabulary__vocab",
-    "language": "bilingual",
-    "verificationStatus": "verified_pyq",
-    "schemaVersion": 2,
-    "id": "ssc_q_eng_16",
     "examTier": "tier1",
     "createdBy": "ssc_pyq_curated_bank"
   },

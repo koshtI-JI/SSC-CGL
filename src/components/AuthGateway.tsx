@@ -35,6 +35,7 @@ import {
   type OneTimeGuestSession,
 } from '../utils/guestSession';
 import { BrandLogo } from './BrandLogo';
+import { PWAInstallButton } from './PWAInstallButton';
 import { ThemeToggleButton } from './ThemeToggleButton';
 
 const RulesGuideModal = lazy(() =>
@@ -303,6 +304,7 @@ export const AuthGateway: React.FC<AuthGatewayProps> = ({
                 <span>Exam Policy</span>
               </button>
             )}
+            <PWAInstallButton />
             <ThemeToggleButton />
           </div>
         </div>

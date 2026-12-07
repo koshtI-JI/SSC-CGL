@@ -2,9 +2,12 @@ import React, { useEffect, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
+  Check,
   CheckCircle2,
   Cloud,
+  Copy,
   KeyRound,
+  Lock,
   Plus,
   RefreshCw,
   ShieldCheck,
@@ -442,6 +445,180 @@ export const AdminAiKeyPoolPanel: React.FC<AdminAiKeyPoolPanelProps> = ({ onNoti
           No local-browser override keys added. When <code className="font-mono">VITE_AI_PROXY_URL</code> or <code className="font-mono">server.ts</code> is configured, all AI calls automatically rotate across your server-side <code className="font-mono">AI_API_KEYS</code> pool.
         </p>
       )}
+
+      {/* Zero-Downtime Multi-Key Failover & Firebase Domain Lock Readiness */}
+      <AdminDeploymentHardeningChecklist
+        serverPool={serverPool}
+        localPool={localPool}
+        proxyUrl={aiStatus.proxyUrl}
+        onNotify={onNotify}
+      />
     </section>
+  );
+};
+
+interface AdminDeploymentHardeningChecklistProps {
+  serverPool?: PoolStatusSummary | null;
+  localPool: PoolStatusSummary;
+  proxyUrl?: string | null;
+  onNotify?: (type: 'ok' | 'err', text: string) => void;
+}
+
+const AdminDeploymentHardeningChecklist: React.FC<AdminDeploymentHardeningChecklistProps> = ({
+  serverPool,
+  localPool,
+  proxyUrl,
+  onNotify,
+}) => {
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const configuredProviders = new Set<UniversalAiProvider>();
+  for (const k of serverPool?.keys ?? []) configuredProviders.add(k.provider);
+  for (const k of localPool.keys) configuredProviders.add(k.provider);
+
+  const totalActiveKeys = (serverPool?.totalKeys ?? 0) + localPool.totalKeys;
+  const distinctProviderCount = configuredProviders.size;
+  const hasFailoverRedundancy = totalActiveKeys >= 2 && distinctProviderCount >= 2;
+
+  const currentOriginRule =
+    typeof window !== 'undefined' && window.location?.origin
+      ? `${window.location.origin}/*`
+      : null;
+
+  const referrerRules = Array.from(
+    new Set(
+      [
+        'https://koshti-ji.github.io/*',
+        'http://localhost:*',
+        ...(currentOriginRule ? [currentOriginRule] : []),
+      ].filter(Boolean)
+    )
+  );
+
+  const handleCopy = async (id: string, value: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedId(id);
+      onNotify?.('ok', `Copied ${label} to clipboard.`);
+      window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2000);
+    } catch {
+      onNotify?.('err', `Could not copy ${label}. Copy manually from the box.`);
+    }
+  };
+
+  return (
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0B1020] p-4 space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex items-start gap-2">
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-blue-700 dark:text-blue-400" aria-hidden="true" />
+          <div>
+            <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">
+              Zero-Downtime AI Failover &amp; Firebase Domain Lock Readiness
+            </h3>
+            <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
+              Keep live students unaffected by free-tier rate limits and restrict your Firebase Web API key strictly to authorized origins.
+            </p>
+          </div>
+        </div>
+        <span
+          className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-semibold tabular-nums whitespace-nowrap ${
+            hasFailoverRedundancy
+              ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
+              : 'border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300'
+          }`}
+        >
+          {hasFailoverRedundancy ? (
+            <>
+              <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+              <span>Multi-Provider Ready ({distinctProviderCount} providers)</span>
+            </>
+          ) : (
+            <>
+              <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+              <span>Single-Provider Risk ({totalActiveKeys} key{totalActiveKeys === 1 ? '' : 's'})</span>
+            </>
+          )}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        {/* 1. Multi-Key Failover Guide */}
+        <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-3.5 space-y-2.5">
+          <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
+            1. Zero-Downtime Multi-Key Pool (Cloudflare Worker)
+          </div>
+          <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+            Store 2–3 free keys from different providers (e.g. <span className="font-semibold text-slate-800 dark:text-slate-200">Groq + Gemini + OpenRouter</span>) comma-separated in Cloudflare secret <code className="font-mono">AI_API_KEYS</code>. On any HTTP 429 rate-limit, the worker fails over automatically in under 200ms.
+          </p>
+          <div className="flex items-center justify-between gap-2 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1020] px-2.5 py-1.5">
+            <code className="truncate font-mono text-[11px] text-slate-800 dark:text-slate-200">
+              npm run proxy:deploy
+            </code>
+            <button
+              type="button"
+              onClick={() => void handleCopy('proxy-cmd', 'npm run proxy:deploy', 'proxy deploy command')}
+              className="inline-flex shrink-0 items-center gap-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#111A2E] px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+            >
+              {copiedId === 'proxy-cmd' ? (
+                <>
+                  <Check className="h-3 w-3 text-emerald-600" aria-hidden="true" />
+                  <span>Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3 w-3" aria-hidden="true" />
+                  <span>Copy</span>
+                </>
+              )}
+            </button>
+          </div>
+          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+            Active Worker URL:{' '}
+            <code className="font-mono text-slate-700 dark:text-slate-300 break-all">
+              {proxyUrl || 'Not set in VITE_AI_PROXY_URL'}
+            </code>
+          </div>
+        </div>
+
+        {/* 2. Firebase HTTP Referrer Lock Guide */}
+        <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-3.5 space-y-2.5">
+          <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
+            2. Firebase Web API Key Domain Lock (Google Cloud Console)
+          </div>
+          <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+            Open <span className="font-semibold text-slate-800 dark:text-slate-200">APIs &amp; Services → Credentials → Browser key → Website restrictions</span> and allow only these HTTP referrers so no external domain can abuse your Firebase quota:
+          </p>
+          <div className="space-y-1.5">
+            {referrerRules.map((rule) => (
+              <div
+                key={rule}
+                className="flex items-center justify-between gap-2 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1020] px-2.5 py-1.5"
+              >
+                <code className="truncate font-mono text-[11px] text-slate-800 dark:text-slate-200">
+                  {rule}
+                </code>
+                <button
+                  type="button"
+                  onClick={() => void handleCopy(`ref-${rule}`, rule, rule)}
+                  className="inline-flex shrink-0 items-center gap-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#111A2E] px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                >
+                  {copiedId === `ref-${rule}` ? (
+                    <>
+                      <Check className="h-3 w-3 text-emerald-600" aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" aria-hidden="true" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };

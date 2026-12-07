@@ -20,6 +20,7 @@ import {
   Lock,
   MapPin,
   Megaphone,
+  Newspaper,
   Play,
   RotateCcw,
   ShieldCheck,
@@ -27,6 +28,7 @@ import {
   Sparkles,
   Star,
   Target,
+  TrendingUp,
   UserCog,
   Users,
   Zap,
@@ -171,6 +173,9 @@ import { TopNav } from './TopNav';
 import { SyllabusTrackerPanel } from './SyllabusTrackerPanel';
 import { GroupMockTestPanel } from './GroupMockTestPanel';
 import { VocabFlashcardsModal } from './VocabFlashcardsModal';
+import { YearWisePyqModal } from './YearWisePyqModal';
+import { PostCutoffPredictorModal } from './PostCutoffPredictorModal';
+import { CurrentAffairsModal } from './CurrentAffairsModal';
 import type { GroupRoomDoc } from '../utils/groupTestEngine';
 import {
   DEFAULT_SYLLABUS_CATALOG,
@@ -332,7 +337,32 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const [showCalcSpeed, setShowCalcSpeed] = useState(false);
   const [showVocabDeck, setShowVocabDeck] = useState(false);
   const [showLastMinuteRevision, setShowLastMinuteRevision] = useState(false);
+  const [showYearWisePyq, setShowYearWisePyq] = useState(false);
+  const [showCutoffPredictor, setShowCutoffPredictor] = useState(false);
+  const [showCurrentAffairs, setShowCurrentAffairs] = useState(false);
   const [showGiftSettings, setShowGiftSettings] = useState(false);
+
+  const predictorInitialScores = useMemo(() => {
+    const completed = attempts.filter(isAttemptComplete);
+    const tier1Attempts = completed.filter(
+      (a) => a.examTier !== 'tier2' && a.maxScore >= 50
+    );
+    const tier2Attempts = completed.filter(
+      (a) => a.examTier === 'tier2' && a.maxScore >= 90
+    );
+
+    const tier1Latest = tier1Attempts[0];
+    const tier2Latest = tier2Attempts[0];
+
+    const tier1Score = tier1Latest
+      ? Math.round(Math.max(0, Math.min(200, (tier1Latest.score / Math.max(1, tier1Latest.maxScore)) * 200)))
+      : 148;
+    const tier2Score = tier2Latest
+      ? Math.round(Math.max(0, Math.min(390, (tier2Latest.score / Math.max(1, tier2Latest.maxScore)) * 390)))
+      : 312;
+
+    return { tier1Score, tier2Score };
+  }, [attempts]);
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
   const [overviewExamTab, setOverviewExamTab] = useState<'daily' | 'simulator'>('daily');
   const [overviewPracticeTab, setOverviewPracticeTab] = useState<'topic' | 'adaptive' | 'rich' | 'boosters'>('topic');
@@ -1602,6 +1632,30 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               )}
               <button
                 type="button"
+                onClick={() => setShowYearWisePyq(true)}
+                className="studio-interactive inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.08] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <CalendarDays className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <span>Year-Wise PYQs</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowCurrentAffairs(true)}
+                className="studio-interactive inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.08] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Newspaper className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                <span>Current Affairs</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowCutoffPredictor(true)}
+                className="studio-interactive inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.08] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <TrendingUp className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <span>Cutoff Predictor</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setShowCustomMockBuilder(true)}
                 className="studio-interactive inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white dark:bg-[#141c2c] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.08] whitespace-nowrap shrink-0 cursor-pointer"
               >
@@ -2779,6 +2833,39 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         Starred formulas &amp; vocab
                       </div>
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowYearWisePyq(true)}
+                      className="rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 p-3.5 text-left hover:border-emerald-400 cursor-pointer transition-colors"
+                    >
+                      <CalendarDays className="h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                      <div className="mt-2 text-xs font-bold text-slate-900 dark:text-white">Year-Wise PYQ Papers</div>
+                      <div className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
+                        2022–2025 Tier-I &amp; Tier-II shifts
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowCurrentAffairs(true)}
+                      className="rounded-xl border border-sky-200 dark:border-sky-800/70 bg-sky-50/70 dark:bg-sky-950/30 p-3.5 text-left hover:border-sky-400 cursor-pointer transition-colors"
+                    >
+                      <Newspaper className="h-4 w-4 text-sky-700 dark:text-sky-400" aria-hidden="true" />
+                      <div className="mt-2 text-xs font-bold text-slate-900 dark:text-white">Current Affairs 2025–26</div>
+                      <div className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
+                        Bilingual GK capsules + rapid quiz
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowCutoffPredictor(true)}
+                      className="rounded-xl border border-violet-200 dark:border-violet-800/70 bg-violet-50/70 dark:bg-violet-950/30 p-3.5 text-left hover:border-violet-400 cursor-pointer transition-colors"
+                    >
+                      <TrendingUp className="h-4 w-4 text-violet-700 dark:text-violet-400" aria-hidden="true" />
+                      <div className="mt-2 text-xs font-bold text-slate-900 dark:text-white">Post Cutoff Predictor</div>
+                      <div className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
+                        UR/OBC/EWS/SC/ST rank &amp; posts
+                      </div>
+                    </button>
                   </div>
                 )}
               </section>
@@ -3686,6 +3773,32 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           onOpenFormulaBooster={() => setShowFormulaBooster(true)}
           onOpenVocabCards={() => setShowVocabDeck(true)}
           onOpenRevisionVault={() => navigateTab('vault')}
+        />
+      )}
+
+      {showYearWisePyq && (
+        <YearWisePyqModal
+          onClose={() => setShowYearWisePyq(false)}
+          onStartPaper={(paper) => {
+            setShowYearWisePyq(false);
+            void launchMaybeLocalTest(paper);
+          }}
+        />
+      )}
+
+      {showCutoffPredictor && (
+        <PostCutoffPredictorModal
+          initialTier={selectedTier}
+          initialTier1Score={predictorInitialScores.tier1Score}
+          initialTier2Score={predictorInitialScores.tier2Score}
+          onClose={() => setShowCutoffPredictor(false)}
+        />
+      )}
+
+      {showCurrentAffairs && (
+        <CurrentAffairsModal
+          uid={student.uid}
+          onClose={() => setShowCurrentAffairs(false)}
         />
       )}
 

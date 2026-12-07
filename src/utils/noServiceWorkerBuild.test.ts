@@ -6,52 +6,17 @@ import { shouldFallbackToLocalOnError } from './localFallbackStore';
 
 const ROOT = process.cwd();
 
-function listSourceFiles(dir: string): string[] {
-  const results: string[] = [];
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      results.push(...listSourceFiles(full));
-    } else if (/\.(ts|tsx|js|jsx|html)$/.test(entry.name) && !entry.name.endsWith('.test.ts')) {
-      results.push(full);
-    }
-  }
-  return results;
-}
-
-test('vite.config.ts, package.json, and index.html contain zero VitePWA / Workbox / manifest registration', () => {
+test('vite.config.ts, package.json, and src/main.tsx configure safe auto-updating VitePWA', () => {
   const viteConfig = fs.readFileSync(path.join(ROOT, 'vite.config.ts'), 'utf8');
   const pkgJson = fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8');
-  const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const mainTsx = fs.readFileSync(path.join(ROOT, 'src', 'main.tsx'), 'utf8');
 
-  assert.equal(/vite-plugin-pwa|VitePWA|injectManifest/i.test(viteConfig), false);
-  assert.equal(/"vite-plugin-pwa"/.test(pkgJson), false);
-  assert.equal(/manifest\.webmanifest|rel=["']manifest["']|serviceWorker\.register/i.test(indexHtml), false);
-  assert.equal(fs.existsSync(path.join(ROOT, 'src', 'sw.ts')), false);
-});
-
-test('src/ contains zero permanent Service Worker registration or Workbox runtime imports', () => {
-  const files = listSourceFiles(path.join(ROOT, 'src'));
-  const forbiddenPatterns: Array<[string, RegExp]> = [
-    ['navigator.serviceWorker.register', /navigator\.serviceWorker\.register\s*\(/],
-    ['virtual:pwa-register', /virtual:pwa-register/],
-    ['workbox-window', /workbox-window/],
-    ['workbox-precaching', /workbox-precaching/],
-    ['precacheAndRoute', /precacheAndRoute/],
-    ['caches.open / caches.put', /caches\.(open|put|match)\s*\(/],
-  ];
-
-  const violations: string[] = [];
-  for (const file of files) {
-    const content = fs.readFileSync(file, 'utf8');
-    for (const [label, regex] of forbiddenPatterns) {
-      if (regex.test(content)) {
-        violations.push(`${path.relative(ROOT, file)} matched forbidden pattern: ${label}`);
-      }
-    }
-  }
-
-  assert.deepEqual(violations, []);
+  assert.equal(/vite-plugin-pwa/.test(viteConfig), true, 'vite.config.ts should import vite-plugin-pwa');
+  assert.equal(/VitePWA\s*\(/.test(viteConfig), true, 'vite.config.ts should register VitePWA plugin');
+  assert.equal(/registerType:\s*['"]autoUpdate['"]/.test(viteConfig), true, 'VitePWA should use autoUpdate');
+  assert.equal(/navigateFallback:\s*null/.test(viteConfig), true, 'VitePWA workbox should set navigateFallback: null for GitHub Pages subpath safety');
+  assert.equal(/"vite-plugin-pwa"/.test(pkgJson), true, 'package.json should list vite-plugin-pwa');
+  assert.equal(/virtual:pwa-register/.test(mainTsx), true, 'src/main.tsx should register SW via virtual:pwa-register');
 });
 
 test('Question/data fallback triggers on genuine network/offline errors and NEVER on auth/permission errors', () => {
@@ -114,38 +79,25 @@ test('Question/data fallback triggers on genuine network/offline errors and NEVE
   );
 });
 
-test('repository contains zero unexpected permanent SW, Workbox, manifest, dev-dist, or public/assets/aistudio artifacts', () => {
-  assert.equal(fs.existsSync(path.join(ROOT, 'dev-dist')), false, 'Obsolete dev-dist/ directory must not exist');
+test('PWA icon assets exist and private public/assets/aistudio directory does not exist', () => {
   assert.equal(
     fs.existsSync(path.join(ROOT, 'public', 'assets', 'aistudio')),
     false,
     'Private public/assets/aistudio directory must not exist'
   );
-
-  const SKIP_DIRS = new Set(['node_modules', '.git', '.aistudio', '.playwright-cli', 'docs', 'reports']);
-  const ALLOWED_CLEANUP_WORKERS = new Set([
-    'dist-sw-cleanup/sw.js',
-    'dist-sw-cleanup-release/sw.js',
-  ]);
-  const FORBIDDEN_FILE_REGEX = /^(sw\.(js|mjs|ts)|registerSW\.js|workbox-[^/]+\.js|manifest\.webmanifest)$/i;
-
-  const unexpected: string[] = [];
-  function walk(dir: string): void {
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, entry.name);
-      const rel = path.relative(ROOT, full).replace(/\\/g, '/');
-      if (entry.isDirectory()) {
-        if (SKIP_DIRS.has(entry.name)) continue;
-        walk(full);
-      } else if (entry.isFile()) {
-        if (FORBIDDEN_FILE_REGEX.test(entry.name) && !ALLOWED_CLEANUP_WORKERS.has(rel)) {
-          unexpected.push(rel);
-        }
-      }
-    }
-  }
-
-  walk(ROOT);
-  assert.deepEqual(unexpected, []);
+  assert.equal(
+    fs.existsSync(path.join(ROOT, 'public', 'pwa-192x192.png')),
+    true,
+    'public/pwa-192x192.png must exist for PWA manifest'
+  );
+  assert.equal(
+    fs.existsSync(path.join(ROOT, 'public', 'pwa-512x512.png')),
+    true,
+    'public/pwa-512x512.png must exist for PWA manifest'
+  );
+  assert.equal(
+    fs.existsSync(path.join(ROOT, 'public', 'pwa-maskable-512x512.png')),
+    true,
+    'public/pwa-maskable-512x512.png must exist for maskable PWA icon'
+  );
 });
-

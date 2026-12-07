@@ -481,6 +481,128 @@ function buildOfficialMocks(tier1Banks, tier2Banks) {
     mockDetails.push({ ...meta, questionIds: qIds });
   }
 
+  // --- 8 DEDICATED YEAR-WISE OFFICIAL SSC CGL SHIFT PAPERS (2022-2025) ---
+  const pickYearPrioritized = (pool, count, targetYear, startOffset, usedInThisMock) => {
+    const yearMatches = pool.filter((q) => String(q.yearTag || '').includes(targetYear));
+    const others = pool.filter((q) => !String(q.yearTag || '').includes(targetYear));
+    const ordered = [...yearMatches, ...others];
+    return pickUniqueCycle(ordered, count, startOffset, usedInThisMock);
+  };
+
+  const yearWisePapers = [
+    { year: '2025', examTier: 'tier1', title: 'SSC CGL 2025 Tier-I Shift-1 (Model PYQ Paper)', offset: 0 },
+    { year: '2024', examTier: 'tier1', title: 'SSC CGL 2024 Tier-I Shift-1 (Memory-Based Paper)', offset: 0 },
+    { year: '2024', examTier: 'tier1', title: 'SSC CGL 2024 Tier-I Shift-2 (Memory-Based Paper)', offset: 25 },
+    { year: '2023', examTier: 'tier1', title: 'SSC CGL 2023 Tier-I Shift-1 (Official PYQ Paper)', offset: 10 },
+    { year: '2022', examTier: 'tier1', title: 'SSC CGL 2022 Tier-I Shift-1 (Official PYQ Paper)', offset: 15 },
+    { year: '2024', examTier: 'tier2', title: 'SSC CGL 2024 Tier-II Paper-I (390 Marks Mains)', offset: 0 },
+    { year: '2023', examTier: 'tier2', title: 'SSC CGL 2023 Tier-II Paper-I (390 Marks Mains)', offset: 20 },
+    { year: '2022', examTier: 'tier2', title: 'SSC CGL 2022 Tier-II Paper-I (390 Marks Mains)', offset: 35 },
+  ];
+
+  for (const paper of yearWisePapers) {
+    const id = `mock_${String(mockCounter++).padStart(3, '0')}`;
+    const used = new Set();
+    const isT2 = paper.examTier === 'tier2';
+    const qIds = isT2
+      ? [
+          ...pickYearPrioritized(t2Pools.quant, 30, paper.year, paper.offset, used),
+          ...pickYearPrioritized(t2Pools.reasoning, 30, paper.year, paper.offset, used),
+          ...pickYearPrioritized(t2Pools.english, 45, paper.year, paper.offset, used),
+          ...pickYearPrioritized(t2Pools.ga, 25, paper.year, paper.offset, used),
+        ]
+      : [
+          ...pickYearPrioritized(t1Pools.reasoning, 25, paper.year, paper.offset, used),
+          ...pickYearPrioritized(t1Pools.ga, 25, paper.year, paper.offset, used),
+          ...pickYearPrioritized(t1Pools.quant, 25, paper.year, paper.offset, used),
+          ...pickYearPrioritized(t1Pools.english, 25, paper.year, paper.offset, used),
+        ];
+
+    const meta = {
+      id,
+      title: paper.title,
+      examTier: paper.examTier,
+      subjectScope: 'full',
+      durationMinutes: isT2 ? 135 : 60,
+      positiveMarks: isT2 ? 3 : 2,
+      negativeMarks: isT2 ? 1 : 0.5,
+      questionCount: qIds.length,
+      published: true,
+      topicTag: `Year-Wise PYQ ${paper.year}`,
+    };
+    manifest.push(meta);
+    mockDetails.push({ ...meta, questionIds: qIds });
+  }
+
+  // --- 4 DEDICATED SSC CGL 12 SEP 2025 SHIFT & 2025 NEW-PATTERN PRACTICE MOCKS ---
+  const pickTagPrioritized = (pool, count, primaryTag, secondaryTag, startOffset, usedInThisMock) => {
+    const primary = pool.filter((q) => String(q.yearTag || '').includes(primaryTag));
+    const secondary = pool.filter(
+      (q) => !String(q.yearTag || '').includes(primaryTag) && String(q.yearTag || '').includes(secondaryTag)
+    );
+    const others = pool.filter(
+      (q) => !String(q.yearTag || '').includes(primaryTag) && !String(q.yearTag || '').includes(secondaryTag)
+    );
+    const ordered = [...primary, ...secondary, ...others];
+    return pickUniqueCycle(ordered, count, startOffset, usedInThisMock);
+  };
+
+  const sep2025PatternMocks = [
+    {
+      title: 'SSC CGL 12 Sep 2025 Shift-1 (Verified Pattern Paper)',
+      primaryTag: '12 Sep 2025 Shift-1',
+      secondaryTag: '2025 New-Pattern Practice',
+      offset: 0,
+      topicTag: 'Year-Wise PYQ 2025',
+    },
+    {
+      title: 'SSC CGL 12 Sep 2025 Shift-2 (Verified Pattern Paper)',
+      primaryTag: '12 Sep 2025 Shift-2',
+      secondaryTag: '2025 New-Pattern Practice',
+      offset: 0,
+      topicTag: 'Year-Wise PYQ 2025',
+    },
+    {
+      title: 'SSC CGL 12 Sep 2025 Shift-3 (Verified Pattern Paper)',
+      primaryTag: '12 Sep 2025 Shift-3',
+      secondaryTag: '2025 New-Pattern Practice',
+      offset: 0,
+      topicTag: 'Year-Wise PYQ 2025',
+    },
+    {
+      title: 'SSC CGL 2025 New-Pattern Practice Mock (Similar Questions)',
+      primaryTag: '2025 New-Pattern Practice',
+      secondaryTag: '12 Sep 2025',
+      offset: 0,
+      topicTag: 'Year-Wise PYQ 2025',
+    },
+  ];
+
+  for (const spec of sep2025PatternMocks) {
+    const id = `mock_${String(mockCounter++).padStart(3, '0')}`;
+    const used = new Set();
+    const qIds = [
+      ...pickTagPrioritized(t1Pools.reasoning, 25, spec.primaryTag, spec.secondaryTag, spec.offset, used),
+      ...pickTagPrioritized(t1Pools.ga, 25, spec.primaryTag, spec.secondaryTag, spec.offset, used),
+      ...pickTagPrioritized(t1Pools.quant, 25, spec.primaryTag, spec.secondaryTag, spec.offset, used),
+      ...pickTagPrioritized(t1Pools.english, 25, spec.primaryTag, spec.secondaryTag, spec.offset, used),
+    ];
+    const meta = {
+      id,
+      title: spec.title,
+      examTier: 'tier1',
+      subjectScope: 'full',
+      durationMinutes: 60,
+      positiveMarks: 2,
+      negativeMarks: 0.5,
+      questionCount: qIds.length,
+      published: true,
+      topicTag: spec.topicTag,
+    };
+    manifest.push(meta);
+    mockDetails.push({ ...meta, questionIds: qIds });
+  }
+
   return { manifest, mockDetails };
 }
 

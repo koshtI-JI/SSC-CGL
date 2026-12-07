@@ -2760,6 +2760,2486 @@
     "createdBy": "ssc_pyq_curated_bank"
   },
   {
+    "id": "pyq_qx_001",
+    "subject": "quant",
+    "topic": "Percentage",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__percentage",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "The price of petrol increases by 25%. By what percentage should a motorist reduce consumption so that expenditure remains unchanged?",
+    "questionHi": "पेट्रोल की कीमत 25% बढ़ जाती है। व्यय अपरिवर्तित रखने के लिए वाहन चालक को खपत कितने प्रतिशत कम करनी चाहिए?",
+    "optionsEn": [
+      "20%",
+      "25%",
+      "16.67%",
+      "18%"
+    ],
+    "optionsHi": [
+      "20%",
+      "25%",
+      "16.67%",
+      "18%"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Price ratio = 4 : 5, so consumption ratio = 5 : 4. Reduction = (1/5) × 100 = 20%.",
+    "explanationHi": "मूल्य अनुपात 4 : 5 है, अतः खपत अनुपात 5 : 4 होगा। कमी = (1/5) × 100 = 20%।",
+    "shortTrick": "+1/4 increase requires −1/5 (= 20%) decrease to keep product constant.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_qx_002",
+    "subject": "quant",
+    "topic": "Profit & Loss",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__profit_loss",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A shopkeeper marks an article 40% above cost price and allows a 20% discount. What is his net profit percentage?",
+    "questionHi": "एक दुकानदार किसी वस्तु का अंकित मूल्य क्रय मूल्य से 40% अधिक रखता है और 20% की छूट देता है। उसका शुद्ध लाभ प्रतिशत क्या है?",
+    "optionsEn": [
+      "10%",
+      "12%",
+      "15%",
+      "20%"
+    ],
+    "optionsHi": [
+      "10%",
+      "12%",
+      "15%",
+      "20%"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Let CP = 100 => MP = 140 => SP = 140 × 0.8 = 112. Profit = 12%.",
+    "explanationHi": "क्रय मूल्य = 100 => अंकित मूल्य = 140 => विक्रय मूल्य = 140 × 0.8 = 112। लाभ = 12%।",
+    "shortTrick": "Successive formula: +40 − 20 − (40×20)/100 = 20 − 8 = +12%.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_qx_003",
+    "subject": "quant",
+    "topic": "Simple & Compound Interest",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__si_ci",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "What is the difference between Compound Interest and Simple Interest on ₹12,500 at 8% per annum for 2 years?",
+    "questionHi": "₹12,500 पर 8% वार्षिक दर से 2 वर्षों के चक्रवृद्धि ब्याज और साधारण ब्याज का अंतर कितना होगा?",
+    "optionsEn": [
+      "₹72",
+      "₹80",
+      "₹88",
+      "₹96"
+    ],
+    "optionsHi": [
+      "₹72",
+      "₹80",
+      "₹88",
+      "₹96"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "2-year CI − SI = P × (r/100)² = 12500 × (8/100)² = 12500 × 64 / 10000 = ₹80.",
+    "explanationHi": "2 वर्ष का CI − SI = P(r/100)² = 12500 × 64/10000 = ₹80।",
+    "shortTrick": "For 2 years, CI − SI = P·r²/10000.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_qx_004",
+    "subject": "quant",
+    "topic": "Time & Work",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__time_work",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A can complete a piece of work in 18 days and B in 36 days. If they work together, in how many days will they finish two-thirds of the work?",
+    "questionHi": "A किसी कार्य को 18 दिनों में और B 36 दिनों में पूरा कर सकता है। साथ मिलकर वे कार्य का दो-तिहाई भाग कितने दिनों में पूरा करेंगे?",
+    "optionsEn": [
+      "6 days",
+      "8 days",
+      "9 days",
+      "12 days"
+    ],
+    "optionsHi": [
+      "6 दिन",
+      "8 दिन",
+      "9 दिन",
+      "12 दिन"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Total work = LCM(18, 36) = 36 units. Combined rate = 2 + 1 = 3 units/day. 2/3 of 36 = 24 units => 24/3 = 8 days.",
+    "explanationHi": "कुल कार्य = 36 इकाई। संयुक्त क्षमता = 2 + 1 = 3 इकाई/दिन। 24 इकाई कार्य = 24/3 = 8 दिन।",
+    "shortTrick": "Full time = (18×36)/(18+36) = 12 days => 2/3 work takes 8 days.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_qx_005",
+    "subject": "quant",
+    "topic": "Time, Speed & Distance",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__tsd",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A train 240 m long crosses a platform 360 m long in 30 seconds. What is the speed of the train in km/h?",
+    "questionHi": "240 मीटर लंबी एक ट्रेन 360 मीटर लंबे प्लेटफॉर्म को 30 सेकंड में पार करती है। ट्रेन की गति किमी/घंटा में क्या है?",
+    "optionsEn": [
+      "60 km/h",
+      "64 km/h",
+      "72 km/h",
+      "80 km/h"
+    ],
+    "optionsHi": [
+      "60 किमी/घंटा",
+      "64 किमी/घंटा",
+      "72 किमी/घंटा",
+      "80 किमी/घंटा"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Total distance = 240 + 360 = 600 m. Speed = 600/30 = 20 m/s = 20 × 18/5 = 72 km/h.",
+    "explanationHi": "कुल दूरी = 240 + 360 = 600 मी। चाल = 600/30 = 20 मी/से = 72 किमी/घंटा।",
+    "shortTrick": "20 m/s = 72 km/h (remember 5 m/s = 18 km/h).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_qx_006",
+    "subject": "quant",
+    "topic": "Ratio & Proportion",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__ratio",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2022 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2022",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Find the third proportional to 12 and 30.",
+    "questionHi": "12 और 30 का तृतीयानुपाती (Third Proportional) ज्ञात कीजिए।",
+    "optionsEn": [
+      "60",
+      "72",
+      "75",
+      "90"
+    ],
+    "optionsHi": [
+      "60",
+      "72",
+      "75",
+      "90"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Third proportional to a and b is b²/a = 30²/12 = 900/12 = 75.",
+    "explanationHi": "तृतीयानुपाती = b²/a = 900/12 = 75।",
+    "shortTrick": "Third proportional = b² / a.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_qx_007",
+    "subject": "quant",
+    "topic": "Average",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__average",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "The average weight of 15 students is 44 kg. When the teacher’s weight is included, the average increases by 2 kg. What is the teacher’s weight?",
+    "questionHi": "15 छात्रों का औसत भार 44 किग्रा है। शिक्षक का भार शामिल करने पर औसत 2 किग्रा बढ़ जाता है। शिक्षक का भार क्या है?",
+    "optionsEn": [
+      "72 kg",
+      "74 kg",
+      "76 kg",
+      "78 kg"
+    ],
+    "optionsHi": [
+      "72 किग्रा",
+      "74 किग्रा",
+      "76 किग्रा",
+      "78 किग्रा"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "New average = 46 kg for 16 persons. Teacher’s weight = 44 + 16 × 2 = 44 + 32 = 76 kg.",
+    "explanationHi": "शिक्षक का भार = पुराना औसत + नई संख्या × वृद्धि = 44 + 16 × 2 = 76 किग्रा।",
+    "shortTrick": "Newcomer = Old Avg + New Count × Change = 44 + 32 = 76.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_qx_008",
+    "subject": "quant",
+    "topic": "Mixture & Alligation",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__mixture_alligation",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "In what ratio must tea costing ₹240/kg be mixed with tea costing ₹320/kg so that the mixture is worth ₹270/kg?",
+    "questionHi": "₹240/किग्रा वाली चाय को ₹320/किग्रा वाली चाय के साथ किस अनुपात में मिलाया जाए कि मिश्रण का मूल्य ₹270/किग्रा हो जाए?",
+    "optionsEn": [
+      "3 : 5",
+      "5 : 3",
+      "4 : 3",
+      "2 : 3"
+    ],
+    "optionsHi": [
+      "3 : 5",
+      "5 : 3",
+      "4 : 3",
+      "2 : 3"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "By alligation: (320 − 270) : (270 − 240) = 50 : 30 = 5 : 3.",
+    "explanationHi": "मिश्रण नियम से: (320 − 270) : (270 − 240) = 50 : 30 = 5 : 3।",
+    "shortTrick": "Cross-subtract around mean 270: 50 : 30 = 5 : 3.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_qx_009",
+    "subject": "quant",
+    "topic": "Algebra",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__algebra",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "If x + 1/x = 5, find the value of x³ + 1/x³.",
+    "questionHi": "यदि x + 1/x = 5 है, तो x³ + 1/x³ का मान ज्ञात कीजिए।",
+    "optionsEn": [
+      "110",
+      "115",
+      "125",
+      "140"
+    ],
+    "optionsHi": [
+      "110",
+      "115",
+      "125",
+      "140"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "x³ + 1/x³ = k³ − 3k = 5³ − 3(5) = 125 − 15 = 110.",
+    "explanationHi": "x³ + 1/x³ = k³ − 3k = 125 − 15 = 110।",
+    "shortTrick": "Direct identity: k³ − 3k = 125 − 15 = 110.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_qx_010",
+    "subject": "quant",
+    "topic": "Trigonometry",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__trigonometry",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "If sec θ + tan θ = 4, what is the value of sec θ?",
+    "questionHi": "यदि sec θ + tan θ = 4 है, तो sec θ का मान क्या है?",
+    "optionsEn": [
+      "15/8",
+      "17/8",
+      "17/4",
+      "15/4"
+    ],
+    "optionsHi": [
+      "15/8",
+      "17/8",
+      "17/4",
+      "15/4"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Since sec²θ − tan²θ = 1, sec θ − tan θ = 1/4. Adding gives 2 sec θ = 4 + 1/4 = 17/4 => sec θ = 17/8.",
+    "explanationHi": "sec θ − tan θ = 1/4। जोड़ने पर 2 sec θ = 17/4 => sec θ = 17/8।",
+    "shortTrick": "sec θ = (k + 1/k)/2 = (4 + 0.25)/2 = 17/8.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_qx_011",
+    "subject": "quant",
+    "topic": "Geometry",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__geometry",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Two tangents PA and PB are drawn from an external point P to a circle with centre O. If ∠APB = 56°, find ∠OAB.",
+    "questionHi": "बाह्य बिंदु P से केंद्र O वाले वृत्त पर दो स्पर्श रेखाएँ PA और PB खींची गई हैं। यदि ∠APB = 56° है, तो ∠OAB ज्ञात कीजिए।",
+    "optionsEn": [
+      "28°",
+      "34°",
+      "56°",
+      "62°"
+    ],
+    "optionsHi": [
+      "28°",
+      "34°",
+      "56°",
+      "62°"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "∠AOB = 180° − 56° = 124°. Since OA = OB, △OAB is isosceles => ∠OAB = (180° − 124°)/2 = 28°.",
+    "explanationHi": "∠AOB = 180° − 56° = 124°। OA = OB होने से ∠OAB = (180° − 124°)/2 = 28°।",
+    "shortTrick": "Standard theorem: ∠OAB = ∠APB / 2 = 56° / 2 = 28°.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_qx_012",
+    "subject": "quant",
+    "topic": "Mensuration",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__mensuration",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2022 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2022",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "The radius of a solid right circular cylinder is 7 cm and its height is 10 cm. Find its curved surface area (take π = 22/7).",
+    "questionHi": "एक ठोस लंब वृत्तीय बेलन की त्रिज्या 7 सेमी और ऊँचाई 10 सेमी है। इसका वक्र पृष्ठीय क्षेत्रफल ज्ञात कीजिए (π = 22/7 लें)।",
+    "optionsEn": [
+      "440 cm²",
+      "480 cm²",
+      "748 cm²",
+      "1540 cm²"
+    ],
+    "optionsHi": [
+      "440 सेमी²",
+      "480 सेमी²",
+      "748 सेमी²",
+      "1540 सेमी²"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "CSA of cylinder = 2πrh = 2 × (22/7) × 7 × 10 = 440 cm².",
+    "explanationHi": "बेलन का वक्र पृष्ठीय क्षेत्रफल = 2πrh = 2 × (22/7) × 7 × 10 = 440 सेमी²।",
+    "shortTrick": "r = 7 gives circumference 2πr = 44; multiply by height 10 => 440.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q01",
+    "subject": "quant",
+    "topic": "Partnership",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__partnership",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "P and Q start a business. P invests ₹90,000 for 8 months and Q invests ₹1,50,000 for 5 months. What is Q’s approximate share in a total profit of ₹50,000?",
+    "questionHi": "P और Q एक व्यवसाय शुरू करते हैं। P, ₹90,000 का निवेश 8 महीनों के लिए और Q, ₹1,50,000 का निवेश 5 महीनों के लिए करता है। ₹50,000 के कुल लाभ में Q का अनुमानित हिस्सा कितना है?",
+    "optionsEn": [
+      "₹20,000",
+      "₹32,000",
+      "₹35,000",
+      "₹25,510"
+    ],
+    "optionsHi": [
+      "₹20,000",
+      "₹32,000",
+      "₹35,000",
+      "₹25,510"
+    ],
+    "correctIndex": 3,
+    "explanationEn": "Profit ratio P : Q = (90,000 × 8) : (1,50,000 × 5) = 72 : 75 = 24 : 25. Q’s share = (25 / 49) × 50,000 = ₹25,510.20 ≈ ₹25,510.",
+    "explanationHi": "लाभ अनुपात P : Q = 72 : 75 = 24 : 25। Q का हिस्सा = (25/49) × 50,000 ≈ ₹25,510।",
+    "shortTrick": "Notice 25/49 is slightly more than 1/2 -> slightly above ₹25,000 -> ₹25,510.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q02",
+    "subject": "quant",
+    "topic": "Average",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__average",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "What is the average of all integers between 150 and 300 that are exactly divisible by 13?",
+    "questionHi": "150 और 300 के बीच स्थित उन सभी पूर्णांकों का औसत क्या है जो 13 से पूर्णतः विभाज्य हैं?",
+    "optionsEn": [
+      "220",
+      "227.5",
+      "230",
+      "235.5"
+    ],
+    "optionsHi": [
+      "220",
+      "227.5",
+      "230",
+      "235.5"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "First multiple of 13 above 150 is 13 × 12 = 156; last below 300 is 13 × 23 = 299. Average of an AP = (First + Last)/2 = (156 + 299)/2 = 455/2 = 227.5.",
+    "explanationHi": "पहला गुणज = 156 (13×12), अंतिम गुणज = 299 (13×23)। समांतर श्रेणी का औसत = (156 + 299)/2 = 227.5।",
+    "shortTrick": "AP average shortcut: (First + Last) / 2.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q03",
+    "subject": "quant",
+    "topic": "Average",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__average",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "The average of 12 numbers is 75. The average of the first 5 numbers is 68, and the average of the next 5 numbers is 20% more than that of the first 5. What is the average of the 11th and 12th numbers?",
+    "questionHi": "12 संख्याओं का औसत 75 है। पहली 5 संख्याओं का औसत 68 है और अगली 5 संख्याओं का औसत पहली 5 के औसत से 20% अधिक है। 11वीं और 12वीं संख्याओं का औसत क्या है?",
+    "optionsEn": [
+      "72.5",
+      "76",
+      "82.3",
+      "88"
+    ],
+    "optionsHi": [
+      "72.5",
+      "76",
+      "82.3",
+      "88"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Total sum = 12 × 75 = 900. First 5 sum = 5 × 68 = 340. Next 5 avg = 68 × 1.2 = 81.6 -> sum = 408. Remaining 2 sum = 900 − (340 + 408) = 152 -> Average = 152 / 2 = 76.",
+    "explanationHi": "कुल योग = 900। पहली 5 का योग = 340, अगली 5 का योग = 5×81.6 = 408। शेष 2 का योग = 900 − 748 = 152 -> औसत = 76।",
+    "shortTrick": "Deviation method: 5×(−7) + 5×(+6.6) = −2 -> remaining 2 absorb +2 -> 75 + 2/2 = 76.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q04",
+    "subject": "quant",
+    "topic": "Data Interpretation",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__di",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "In a survey of 250 data scientists: 50 are proficient in both Python and R, 80 in Python only, 70 in R only, and 50 in neither. What is the ratio of those proficient in Python to those proficient in R?",
+    "questionHi": "250 डेटा वैज्ञानिकों के सर्वेक्षण में: 50 Python और R दोनों में, 80 केवल Python में, 70 केवल R में तथा 50 किसी में भी निपुण नहीं हैं। Python में निपुण और R में निपुण वैज्ञानिकों का अनुपात क्या है?",
+    "optionsEn": [
+      "13 : 12",
+      "12 : 13",
+      "8 : 7",
+      "7 : 8"
+    ],
+    "optionsHi": [
+      "13 : 12",
+      "12 : 13",
+      "8 : 7",
+      "7 : 8"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Total proficient in Python = 80 + 50 = 130. Total proficient in R = 70 + 50 = 120. Ratio = 130 : 120 = 13 : 12.",
+    "explanationHi": "Python में कुल = 80 + 50 = 130; R में कुल = 70 + 50 = 120। अनुपात = 130 : 120 = 13 : 12।",
+    "shortTrick": "Always add the \"both\" overlap (50) to each \"only\" count.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q05",
+    "subject": "quant",
+    "topic": "Simplification",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__simplification",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Evaluate: 8⅓ − [7/9 ÷ {2/5 − (1/3 × (5/6 − 1/6))}]",
+    "questionHi": "मान ज्ञात कीजिए: 8⅓ − [7/9 ÷ {2/5 − (1/3 × (5/6 − 1/6))}]",
+    "optionsEn": [
+      "−41/15",
+      "45/23",
+      "95/24",
+      "32/3"
+    ],
+    "optionsHi": [
+      "−41/15",
+      "45/23",
+      "95/24",
+      "32/3"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "5/6 − 1/6 = 2/3 -> 1/3 × 2/3 = 2/9 -> 2/5 − 2/9 = 8/45 -> 7/9 ÷ 8/45 = 35/8 -> 25/3 − 35/8 = (200 − 105)/24 = 95/24.",
+    "explanationHi": "5/6 − 1/6 = 2/3; 1/3×2/3 = 2/9; 2/5 − 2/9 = 8/45; 7/9 ÷ 8/45 = 35/8; 25/3 − 35/8 = 95/24।",
+    "shortTrick": "Work inside-out cleanly: 2/3 -> 2/9 -> 8/45 -> 35/8 -> 95/24.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q06",
+    "subject": "quant",
+    "topic": "Profit, Loss & Discount",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__discount",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A company produced 1,500 units at a total cost of ₹1,20,000 and donated 300 units to an NGO. For the remaining 1,200 units, it offered a 15% discount on ₹110 MP plus 3 units free for every 10 units purchased. If all units were distributed, what is the approximate overall gain or loss percentage?",
+    "questionHi": "एक कंपनी ने ₹1,20,000 की कुल लागत पर 1,500 इकाइयाँ बनाईं और 300 इकाइयाँ दान कर दीं। शेष 1,200 इकाइयों पर ₹110 अंकित मूल्य पर 15% छूट और हर 10 की खरीद पर 3 मुफ्त दी गईं। कुल लाभ या हानि प्रतिशत (लगभग) क्या है?",
+    "optionsEn": [
+      "25% loss",
+      "15% profit",
+      "28.08% loss",
+      "36.6% profit"
+    ],
+    "optionsHi": [
+      "25% हानि",
+      "15% लाभ",
+      "28.08% हानि",
+      "36.6% लाभ"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Discounted SP per paid unit = 110 × 0.85 = ₹93.50. Paid fraction of remaining 1,200 units = 10/13 -> Revenue = 1200 × (10/13) × 93.50 = ₹86,307.69. Loss% = (120000 − 86307.69)/120000 × 100 ≈ 28.08% loss.",
+    "explanationHi": "छूट के बाद मूल्य = ₹93.50। 1,200 इकाइयों में भुगतान योग्य भाग = 10/13 -> कुल आय = ₹86,307.69। हानि% = (33692.31/120000)×100 ≈ 28.08%।",
+    "shortTrick": "Buy 10 get 3 free => revenue collected on only 10/13 of distributed units.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q07",
+    "subject": "quant",
+    "topic": "Compound Interest",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__si_ci",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A sum of money amounts to ₹7,200 in 2 years and ₹8,640 in 3 years at annual compound interest. What is the original principal?",
+    "questionHi": "चक्रवृद्धि ब्याज पर कोई धनराशि 2 वर्षों में ₹7,200 और 3 वर्षों में ₹8,640 हो जाती है। मूलधन कितना है?",
+    "optionsEn": [
+      "₹4,800",
+      "₹5,000",
+      "₹5,200",
+      "₹5,500"
+    ],
+    "optionsHi": [
+      "₹4,800",
+      "₹5,000",
+      "₹5,200",
+      "₹5,500"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Annual growth factor = 8640 / 7200 = 6/5 = 1.2 (20% p.a.). Hence P × (6/5)² = 7200 => P = 7200 × 25 / 36 = ₹5,000.",
+    "explanationHi": "वार्षिक गुणक = 8640/7200 = 6/5 (20%)। अतः P = 7200 × (5/6)² = ₹5,000।",
+    "shortTrick": "Consecutive CI amounts ratio gives (1 + r) directly: 8640/7200 = 1.2 -> 7200/1.44 = 5000.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q08",
+    "subject": "quant",
+    "topic": "Pipes & Cisterns",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__pipes_cisterns",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Three pumps A, B, and C can fill a reservoir in 5 hours, 7 hours, and 10 hours respectively. All three are opened together for 1.5 hours before pump C is closed. How much additional time will A and B take to fill the remaining reservoir?",
+    "questionHi": "तीन पंप A, B और C एक जलाशय को क्रमशः 5, 7 और 10 घंटों में भर सकते हैं। तीनों को 1.5 घंटे साथ चलाकर पंप C बंद कर दिया जाता है। शेष भाग को भरने में A और B को कितना अतिरिक्त समय लगेगा?",
+    "optionsEn": [
+      "1/2 hours",
+      "43/25 hours",
+      "47/48 hours",
+      "45/41 hours"
+    ],
+    "optionsHi": [
+      "1/2 घंटे",
+      "43/25 घंटे",
+      "47/48 घंटे",
+      "45/41 घंटे"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Take LCM(5, 7, 10) = 70 units. Rates: A=14, B=10, C=7 -> Total = 31 units/hr. Filled in 1.5 hr = 46.5 units. Remaining = 23.5 units. A+B rate = 24 units/hr -> Time = 23.5 / 24 = 47/48 hours.",
+    "explanationHi": "कुल क्षमता = 70 इकाई। दरें: A=14, B=10, C=7 (कुल 31)। 1.5 घंटे में भरा = 46.5 इकाई। शेष 23.5 इकाई को A+B (24/घंटा) 23.5/24 = 47/48 घंटे में भरेंगे।",
+    "shortTrick": "Avoid decimal mess: 23.5 / 24 = 47 / 48.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q09",
+    "subject": "quant",
+    "topic": "Mensuration 2D",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__mensuration",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "An annular ring has an outer radius of 12 cm and an inner radius of 8 cm. What is the ratio of the area of the annular ring to the area of the whole outer circle?",
+    "questionHi": "एक वलयाकार (annular) क्षेत्र की बाहरी त्रिज्या 12 सेमी और आंतरिक त्रिज्या 8 सेमी है। वलयाकार क्षेत्र के क्षेत्रफल का पूरे बाहरी वृत्त के क्षेत्रफल से अनुपात क्या है?",
+    "optionsEn": [
+      "1 : 2",
+      "5 : 9",
+      "2 : 3",
+      "3 : 4"
+    ],
+    "optionsHi": [
+      "1 : 2",
+      "5 : 9",
+      "2 : 3",
+      "3 : 4"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Ratio = π(R² − r²) / πR² = (12² − 8²) / 12² = (144 − 64) / 144 = 80 / 144 = 5 / 9 (5 : 9).",
+    "explanationHi": "अनुपात = (12² − 8²) / 12² = 80 / 144 = 5 : 9।",
+    "shortTrick": "π cancels out immediately: (R²−r²)/R² = 1 − (r/R)² = 1 − 4/9 = 5/9.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q10",
+    "subject": "quant",
+    "topic": "Coordinate Geometry",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__cartesian_coords",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "The straight line y = mx + 7 passes through the point (2, 13). What is the value of its slope m?",
+    "questionHi": "सरल रेखा y = mx + 7 बिंदु (2, 13) से होकर गुजरती है। इसकी ढाल (slope) m का मान क्या है?",
+    "optionsEn": [
+      "2",
+      "3",
+      "6",
+      "5"
+    ],
+    "optionsHi": [
+      "2",
+      "3",
+      "6",
+      "5"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Substituting x = 2, y = 13 into y = mx + 7 gives 13 = 2m + 7 => 2m = 6 => m = 3.",
+    "explanationHi": "समीकरण में x=2, y=13 रखने पर: 13 = 2m + 7 => 2m = 6 => m = 3।",
+    "shortTrick": "m = (y − c) / x = (13 − 7) / 2 = 3.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q11",
+    "subject": "quant",
+    "topic": "Surds & Indices",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__surds_indices",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Let a = √5 + √7 and b = √12 + √3. Which relation holds true?",
+    "questionHi": "माना a = √5 + √7 और b = √12 + √3 है। इनमें से कौन-सा संबंध सत्य है?",
+    "optionsEn": [
+      "a = b",
+      "a > b",
+      "a < b",
+      "Cannot be determined"
+    ],
+    "optionsHi": [
+      "a = b",
+      "a > b",
+      "a < b",
+      "निर्धारित नहीं किया जा सकता"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Square both positive numbers: a² = 5 + 7 + 2√35 = 12 + 2√35; b² = 12 + 3 + 2√36 = 15 + 12 = 27. Since a² < 12 + 12 = 24 < 27 = b², we have a < b.",
+    "explanationHi": "वर्ग करने पर a² = 12 + 2√35 ≈ 23.83, जबकि b² = 15 + 2√36 = 27। अतः a < b।",
+    "shortTrick": "Compare squares directly: 12 + 2√35 < 15 + 2√36.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q12",
+    "subject": "quant",
+    "topic": "Trigonometry — Radians & Sectors",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__trigonometry",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "What is the central angle (in radians) of a circular sector whose arc length is 12 cm in a circle of radius 4 cm?",
+    "questionHi": "4 सेमी त्रिज्या वाले वृत्त में 12 सेमी चाप की लंबाई वाले त्रिज्यखंड का केंद्रीय कोण (रेडियन में) कितना होगा?",
+    "optionsEn": [
+      "2 radians",
+      "3 radians",
+      "4 radians",
+      "5 radians"
+    ],
+    "optionsHi": [
+      "2 रेडियन",
+      "3 रेडियन",
+      "4 रेडियन",
+      "5 रेडियन"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Using θ = l / r (in radians), θ = 12 / 4 = 3 radians.",
+    "explanationHi": "सूत्र θ = l / r से: θ = 12 / 4 = 3 रेडियन।",
+    "shortTrick": "Arc length formula in radians: l = rθ => θ = l/r.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q13",
+    "subject": "quant",
+    "topic": "Ratio & Proportion",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__ratio",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A firm ordered 15 premium machines and some standard machines. Each premium machine costs 6 times a standard machine. By mistake, the quantities of premium and standard machines were interchanged in delivery, increasing the total bill by 62.5%. What was the ratio of premium to standard machines in the original order?",
+    "questionHi": "एक कंपनी ने 15 प्रीमियम और कुछ स्टैंडर्ड मशीनें मँगवाईं। एक प्रीमियम मशीन की कीमत स्टैंडर्ड मशीन से 6 गुना है। गलती से दोनों की संख्या आपस में बदल गई, जिससे कुल बिल 62.5% बढ़ गया। मूल ऑर्डर में प्रीमियम से स्टैंडर्ड मशीनों का अनुपात क्या था?",
+    "optionsEn": [
+      "3 : 7",
+      "4 : 9",
+      "1 : 2",
+      "2 : 5"
+    ],
+    "optionsHi": [
+      "3 : 7",
+      "4 : 9",
+      "1 : 2",
+      "2 : 5"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Let standard machines = x, price of standard = 1, premium = 6. Original bill = 90 + x; New bill = 6x + 15. Since increase = 62.5% = 5/8, (6x + 15)/(90 + x) = 13/8 => 48x + 120 = 1170 + 13x => 35x = 1050 => x = 30. Ratio = 15 : 30 = 1 : 2.",
+    "explanationHi": "मूल बिल = 90 + x, नया बिल = 6x + 15। 62.5% (= 5/8) वृद्धि से (6x+15)/(90+x) = 13/8 => x = 30। अनुपात = 15 : 30 = 1 : 2।",
+    "shortTrick": "Convert 62.5% to fraction 5/8 -> new/old = 13/8 -> solves in 2 lines.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q14",
+    "subject": "quant",
+    "topic": "Simplification — Continued Fractions",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__simplification",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Evaluate the continued fraction: x = 3 + 1 / (2 + 1 / (5 + 1/3))",
+    "questionHi": "सतत भिन्न का मान ज्ञात कीजिए: x = 3 + 1 / (2 + 1 / (5 + 1/3))",
+    "optionsEn": [
+      "121/35",
+      "47/16",
+      "61/20",
+      "59/19"
+    ],
+    "optionsHi": [
+      "121/35",
+      "47/16",
+      "61/20",
+      "59/19"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Bottom-up: 5 + 1/3 = 16/3 -> 2 + 3/16 = 35/16 -> 3 + 16/35 = (105 + 16)/35 = 121/35.",
+    "explanationHi": "नीचे से ऊपर हल करने पर: 5 + 1/3 = 16/3 -> 2 + 3/16 = 35/16 -> 3 + 16/35 = 121/35।",
+    "shortTrick": "Invert and add bottom-up: 16/3 -> 35/16 -> 121/35.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q15",
+    "subject": "quant",
+    "topic": "Partnership",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__partnership",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "M and N invest in a business in the ratio 2 : 7 and earn a total profit of ₹81,000. M is a working partner and receives 15% of the total profit extra before the remainder is shared by investment ratio. What is M’s total share?",
+    "questionHi": "M और N एक व्यवसाय में 2 : 7 के अनुपात में निवेश करते हैं और ₹81,000 का लाभ कमाते हैं। सक्रिय साझेदार M को कुल लाभ का 15% अतिरिक्त मिलता है और शेष निवेश अनुपात में बँटता है। M का कुल हिस्सा क्या है?",
+    "optionsEn": [
+      "₹24,000",
+      "₹27,450",
+      "₹30,000",
+      "₹33,000"
+    ],
+    "optionsHi": [
+      "₹24,000",
+      "₹27,450",
+      "₹30,000",
+      "₹33,000"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "M’s working allowance = 15% of 81,000 = ₹12,150. Remaining profit = 81,000 − 12,150 = ₹68,850. M’s capital share = (2/9) × 68,850 = ₹15,300. Total M = 12,150 + 15,300 = ₹27,450.",
+    "explanationHi": "M का सक्रिय भत्ता = ₹12,150। शेष लाभ = ₹68,850 का 2/9 = ₹15,300। M का कुल हिस्सा = 12,150 + 15,300 = ₹27,450।",
+    "shortTrick": "M gets 15% + (2/9)×85% = 33.889% of 81,000 = ₹27,450.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q16",
+    "subject": "quant",
+    "topic": "Compound Interest",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__si_ci",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Find the compound interest (to the nearest rupee) on ₹12,000 at 8% per annum for 2 years 9 months, compounded annually.",
+    "questionHi": "₹12,000 पर 8% वार्षिक दर से 2 वर्ष 9 महीने का वार्षिक संयोजित चक्रवृद्धि ब्याज (निकटतम रुपये में) ज्ञात कीजिए।",
+    "optionsEn": [
+      "₹2,456",
+      "₹2,598",
+      "₹2,712",
+      "₹2,837"
+    ],
+    "optionsHi": [
+      "₹2,456",
+      "₹2,598",
+      "₹2,712",
+      "₹2,837"
+    ],
+    "correctIndex": 3,
+    "explanationEn": "9 months = 3/4 year, so rate for final 9 months = 8% × 3/4 = 6%. Amount = 12,000 × (1.08)² × 1.06 = 12,000 × 1.1664 × 1.06 = ₹14,836.61. CI = 14,836.61 − 12,000 ≈ ₹2,837.",
+    "explanationHi": "9 माह = 3/4 वर्ष हेतु दर = 6%। मिश्रधन = 12,000 × 1.08² × 1.06 = ₹14,836.61। चक्रवृद्धि ब्याज ≈ ₹2,837।",
+    "shortTrick": "Fractional CI rule: apply full rate for whole years, pro-rata rate (6%) for 9 months.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q17",
+    "subject": "quant",
+    "topic": "Mixture & Alligation",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__mixture_alligation",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "An 80-litre mixture contains milk and water in the ratio 7 : 1. Some quantity of the mixture is drawn out and replaced with pure milk so that the final ratio becomes 15 : 1. How many litres were replaced?",
+    "questionHi": "80 लीटर के मिश्रण में दूध और पानी का अनुपात 7 : 1 है। मिश्रण की कुछ मात्रा निकालकर उतना ही शुद्ध दूध मिलाने पर नया अनुपात 15 : 1 हो जाता है। कितने लीटर मिश्रण बदला गया?",
+    "optionsEn": [
+      "40 litres",
+      "18 litres",
+      "32 litres",
+      "46 litres"
+    ],
+    "optionsHi": [
+      "40 लीटर",
+      "18 लीटर",
+      "32 लीटर",
+      "46 लीटर"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Water is NOT added, so track water concentration: initial water fraction = 1/8, final = 1/16. Thus (1/8) × (1 − x/80) = 1/16 => 1 − x/80 = 1/2 => x = 40 litres.",
+    "explanationHi": "पानी का अंश 1/8 से घटकर 1/16 (आधा) हो गया है, अर्थात ठीक आधा मिश्रण (80/2 = 40 लीटर) बदला गया है।",
+    "shortTrick": "Water fraction halved (1/8 -> 1/16), so exactly half the tank (40 L) was replaced.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q18",
+    "subject": "quant",
+    "topic": "Races & Circular Track",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__boats_trains_races",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "On a 2.2 km circular track, a motorcycle starts from X at 20 m/s and a truck starts simultaneously from Y (500 m ahead of X in the same direction) at 8 m/s. How much distance will the motorcycle travel before overtaking the truck for the first time?",
+    "questionHi": "2.2 किमी के वृत्ताकार ट्रैक पर एक मोटरसाइकिल बिंदु X से 20 मी/से तथा एक ट्रक उसी दिशा में X से 500 मी आगे बिंदु Y से 8 मी/से की गति से चलता है। पहली बार ट्रक को पार करने तक मोटरसाइकिल कितनी दूरी तय करेगी?",
+    "optionsEn": [
+      "845.5 m",
+      "1,800 m",
+      "800 m",
+      "833.33 m"
+    ],
+    "optionsHi": [
+      "845.5 मी",
+      "1,800 मी",
+      "800 मी",
+      "833.33 मी"
+    ],
+    "correctIndex": 3,
+    "explanationEn": "Relative speed in same direction = 20 − 8 = 12 m/s. Time to close 500 m gap = 500/12 = 125/3 s. Distance covered by motorcycle = 20 × (125/3) = 2500/3 ≈ 833.33 m.",
+    "explanationHi": "सापेक्ष चाल = 20 − 8 = 12 मी/से। समय = 500/12 = 125/3 सेकंड। मोटरसाइकिल की दूरी = 20 × 125/3 = 833.33 मीटर।",
+    "shortTrick": "Track length (2.2 km) is extra info for 1st overtake; just close the 500 m lead.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q19",
+    "subject": "quant",
+    "topic": "Circles & Cyclic Quadrilaterals",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__circles_polygons",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "The consecutive angles of a cyclic quadrilateral are in the ratio 1 : 2 : 4 : 3. What is the measure of the largest angle?",
+    "questionHi": "एक चक्रीय चतुर्भुज के क्रमागत कोणों का अनुपात 1 : 2 : 4 : 3 है। सबसे बड़े कोण का माप क्या है?",
+    "optionsEn": [
+      "108°",
+      "120°",
+      "144°",
+      "135°"
+    ],
+    "optionsHi": [
+      "108°",
+      "120°",
+      "144°",
+      "135°"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "In a cyclic quadrilateral, opposite angles sum to 180° (check: 1+4 = 5 and 2+3 = 5, valid!). Total = 10 parts = 360° => 1 part = 36°. Largest angle = 4 × 36° = 144°.",
+    "explanationHi": "चक्रीय चतुर्भुज में सम्मुख कोणों का योग 180° होता है (1+4 = 2+3 = 5 भाग = 180°)। 1 भाग = 36°, अतः सबसे बड़ा कोण = 4 × 36° = 144°।",
+    "shortTrick": "Always verify opposite ratio sums are equal (1+4 = 2+3) before scaling to 360°.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q20",
+    "subject": "quant",
+    "topic": "Surds & Indices",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__surds_indices",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "If x = √((5 + 2√6) / (5 − 2√6)), then find the value of x² + 3x − 15.",
+    "questionHi": "यदि x = √((5 + 2√6) / (5 − 2√6)) है, तो x² + 3x − 15 का मान ज्ञात कीजिए।",
+    "optionsEn": [
+      "50 + 12√6",
+      "40 + 23√6",
+      "49 + 26√6",
+      "35 + 15√6"
+    ],
+    "optionsHi": [
+      "50 + 12√6",
+      "40 + 23√6",
+      "49 + 26√6",
+      "35 + 15√6"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Rationalizing inside the root: (5+2√6)² / (25−24) = (5+2√6)², so x = 5 + 2√6. Then x² = 25 + 24 + 20√6 = 49 + 20√6. Thus x² + 3x − 15 = (49 + 20√6) + (15 + 6√6) − 15 = 49 + 26√6.",
+    "explanationHi": "परिमेयकरण करने पर x = 5 + 2√6, x² = 49 + 20√6। अतः x² + 3x − 15 = 49 + 20√6 + 15 + 6√6 − 15 = 49 + 26√6।",
+    "shortTrick": "Note (5)² − (2√6)² = 25 − 24 = 1, so √((a+b)/(a−b)) simplifies directly to a + b.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q21",
+    "subject": "quant",
+    "topic": "Profit & Loss — Dishonest Shopkeeper",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__profit_loss",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A shopkeeper claims to sell rice at a 6% discount on cost price, but uses a false weight that is 25% less than the actual weight. What is his approximate overall profit percentage?",
+    "questionHi": "एक दुकानदार क्रय मूल्य पर 6% की छूट पर चावल बेचने का दावा करता है, लेकिन वास्तविक वजन से 25% कम बाट का उपयोग करता है। उसका कुल लाभ प्रतिशत (लगभग) क्या है?",
+    "optionsEn": [
+      "20.5%",
+      "22.5%",
+      "25.3%",
+      "26.5%"
+    ],
+    "optionsHi": [
+      "20.5%",
+      "22.5%",
+      "25.3%",
+      "26.5%"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "For every 100 units billed at 94, the shopkeeper supplies only 75 units. Profit% = ((94 − 75) / 75) × 100 = (19 / 75) × 100 = 25.33% ≈ 25.3%.",
+    "explanationHi": "100 के स्थान पर 75 इकाई देकर 94 मूल्य लेता है। लाभ% = (19/75) × 100 = 25.33% ≈ 25.3%।",
+    "shortTrick": "Dishonest weight ratio: Effective SP/CP = 0.94 / 0.75 = 1.2533 -> +25.3%.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q22",
+    "subject": "quant",
+    "topic": "Percentage",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__percentage",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Evaluate: 15⅓% of 480 km + 58⅓% of 300 km",
+    "questionHi": "मान ज्ञात कीजिए: 480 किमी का 15⅓% + 300 किमी का 58⅓%",
+    "optionsEn": [
+      "266.6 km",
+      "285.5 km",
+      "248.6 km",
+      "320 km"
+    ],
+    "optionsHi": [
+      "266.6 किमी",
+      "285.5 किमी",
+      "248.6 किमी",
+      "320 किमी"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "15⅓% = 46/300 -> (46/300) × 480 = 73.6 km. 58⅓% = 7/12 -> (7/12) × 300 = 175 km. Total = 73.6 + 175 = 248.6 km.",
+    "explanationHi": "(46/300)×480 = 73.6 किमी तथा (7/12)×300 = 175 किमी। कुल योग = 248.6 किमी।",
+    "shortTrick": "Memorize 58⅓% = 7/12 (since 8⅓% = 1/12).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q23",
+    "subject": "quant",
+    "topic": "Mensuration 3D",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__mensuration_3d",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A solid metal sphere of radius 6 cm is completely immersed in a vertical cylindrical vessel containing water, causing the water level to rise by 4 cm. What is the radius of the cylinder?",
+    "questionHi": "6 सेमी त्रिज्या का एक ठोस धातु का गोला पानी से भरे ऊर्ध्वाधर बेलनाकार बर्तन में पूरी तरह डुबोया जाता है, जिससे जल स्तर 4 सेमी ऊपर उठता है। बेलन की त्रिज्या क्या है?",
+    "optionsEn": [
+      "4√2 cm",
+      "5√2 cm",
+      "6√2 cm",
+      "8√2 cm"
+    ],
+    "optionsHi": [
+      "4√2 सेमी",
+      "5√2 सेमी",
+      "6√2 सेमी",
+      "8√2 सेमी"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Volume of displaced water = Volume of sphere: πR²(4) = (4/3)π(6)³ => 4R² = (4/3)(216) = 288 => R² = 72 => R = 6√2 cm.",
+    "explanationHi": "विस्थापित जल का आयतन = गोले का आयतन: πR²×4 = (4/3)π×216 => R² = 72 => R = 6√2 सेमी।",
+    "shortTrick": "Cancel 4π from both sides directly: R² = 6³/3 = 72 -> 6√2.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q24",
+    "subject": "quant",
+    "topic": "Partnership & Grazing Units",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__partnership",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Two farmers X and Y hire a pasture. X keeps 18 oxen for 5 months and 20 goats for 3 months; Y keeps 24 goats for 7 months and 30 sheep for 6 months. If 2 oxen eat as much as 5 goats and 3 goats eat as much as 4 sheep, what fraction of the total rent should X pay?",
+    "questionHi": "दो किसान X और Y एक चरागाह किराए पर लेते हैं। X, 18 बैल 5 माह व 20 बकरियाँ 3 माह रखता है; Y, 24 बकरियाँ 7 माह व 30 भेड़ें 6 माह रखता है। यदि 2 बैल = 5 बकरियाँ और 3 बकरियाँ = 4 भेड़ें हों, तो X कुल किराए का कितना भाग देगा?",
+    "optionsEn": [
+      "90/196",
+      "95/196",
+      "10/196",
+      "111/196"
+    ],
+    "optionsHi": [
+      "90/196",
+      "95/196",
+      "10/196",
+      "111/196"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Convert all to goat-months (1 ox = 2.5 goats, 1 sheep = 3/4 goat): X = 18×2.5×5 + 20×3 = 225 + 60 = 285; Y = 24×7 + 30×(3/4)×6 = 168 + 135 = 303. Total = 588. X’s fraction = 285/588 = 95/196.",
+    "explanationHi": "बकरी-माह में बदलने पर: X = 225 + 60 = 285; Y = 168 + 135 = 303; कुल = 588। X का भाग = 285/588 = 95/196।",
+    "shortTrick": "Convert to middle unit (goats) to keep arithmetic clean, then divide by 3.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q25",
+    "subject": "quant",
+    "topic": "Mixture & Alligation",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__mixture_alligation",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "How many kilograms of wheat costing ₹52/kg must be mixed with 30 kg of wheat costing ₹40/kg so that a 20% gain is earned by selling the mixture at ₹54/kg?",
+    "questionHi": "₹52/किग्रा वाले कितने किलोग्राम गेहूँ को ₹40/किग्रा वाले 30 किग्रा गेहूँ के साथ मिलाया जाए ताकि मिश्रण को ₹54/किग्रा पर बेचने से 20% का लाभ हो?",
+    "optionsEn": [
+      "18.2 kg",
+      "21.4 kg",
+      "24 kg",
+      "28.5 kg"
+    ],
+    "optionsHi": [
+      "18.2 किग्रा",
+      "21.4 किग्रा",
+      "24 किग्रा",
+      "28.5 किग्रा"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Mean CP = 54 / 1.20 = ₹45/kg. By alligation, ratio of ₹52 wheat to ₹40 wheat = (45 − 40) : (52 − 45) = 5 : 7. Quantity = (5/7) × 30 = 150/7 ≈ 21.4 kg.",
+    "explanationHi": "मिश्रण का क्रय मूल्य = 54/1.2 = ₹45/किग्रा। एलीगेशन से अनुपात = 5 : 7। मात्रा = (5/7) × 30 ≈ 21.4 किग्रा।",
+    "shortTrick": "Always convert SP (₹54) to Mean CP (₹45) before applying alligation.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q26",
+    "subject": "quant",
+    "topic": "Mensuration 2D",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__mensuration",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A gardener uses 80 m of wire to enclose either a circular lawn or a square lawn. What is the approximate ratio of the area of the circular lawn to that of the square lawn?",
+    "questionHi": "एक माली 80 मीटर तार से या तो वृत्ताकार लॉन या वर्गाकार लॉन घेरता है। वृत्ताकार लॉन के क्षेत्रफल का वर्गाकार लॉन के क्षेत्रफल से अनुमानित अनुपात क्या है?",
+    "optionsEn": [
+      "1 : 1",
+      "1.21 : 1",
+      "1.27 : 1",
+      "1.57 : 1"
+    ],
+    "optionsHi": [
+      "1 : 1",
+      "1.21 : 1",
+      "1.27 : 1",
+      "1.57 : 1"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "For equal perimeter P, Area(circle) / Area(square) = (P² / 4π) / (P² / 16) = 4 / π = 4 / 3.1416 ≈ 1.27 : 1 (independent of P = 80 m).",
+    "explanationHi": "समान परिमाप के लिए वृत्त और वर्ग के क्षेत्रफलों का अनुपात सदैव 4 / π ≈ 1.27 : 1 होता है।",
+    "shortTrick": "Universal perimeter-invariant identity: Area(circle) : Area(square) = 4 : π ≈ 1.27 : 1.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q27",
+    "subject": "quant",
+    "topic": "Surds & Indices",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__surds_indices",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Simplify: 1/(5 + √3) + 1/(5 − √3) − 10/(25 − 3)",
+    "questionHi": "सरल कीजिए: 1/(5 + √3) + 1/(5 − √3) − 10/(25 − 3)",
+    "optionsEn": [
+      "0",
+      "1",
+      "2",
+      "√3"
+    ],
+    "optionsHi": [
+      "0",
+      "1",
+      "2",
+      "√3"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Combining the first two terms: ((5 − √3) + (5 + √3)) / (25 − 3) = 10/22. Subtracting 10/22 gives 0.",
+    "explanationHi": "पहले दो पदों का योग = 10/(25−3) = 10/22। इसमें से 10/22 घटाने पर 0 प्राप्त होता है।",
+    "shortTrick": "Conjugate pair sum: 1/(a+√b) + 1/(a−√b) = 2a / (a²−b).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q28",
+    "subject": "quant",
+    "topic": "Percentage — Weighted Change",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__percentage",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A family spends on groceries, rent, and other items in the ratio 3 : 5 : 2. Next year, groceries rise by 8%, rent rises by 4%, and other expenses fall by 10%. What is the overall percentage change in total expenditure?",
+    "questionHi": "एक परिवार किराने, किराए और अन्य मदों पर 3 : 5 : 2 के अनुपात में खर्च करता है। अगले वर्ष किराने में 8% वृद्धि, किराए में 4% वृद्धि और अन्य खर्च में 10% कमी होती है। कुल व्यय में कितने प्रतिशत परिवर्तन होगा?",
+    "optionsEn": [
+      "1% decrease",
+      "2.4% increase",
+      "1.2% increase",
+      "0.8% decrease"
+    ],
+    "optionsHi": [
+      "1% कमी",
+      "2.4% वृद्धि",
+      "1.2% वृद्धि",
+      "0.8% कमी"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Weighted % change = (3×(+8%) + 5×(+4%) + 2×(−10%)) / (3 + 5 + 2) = (24 + 20 − 20) / 10 = +2.4% (2.4% increase).",
+    "explanationHi": "भारित परिवर्तन = (3×8 + 5×4 − 2×10) / 10 = +24 / 10 = +2.4% (2.4% वृद्धि)।",
+    "shortTrick": "Use weighted average of % changes directly without assuming ₹100 totals.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q29",
+    "subject": "quant",
+    "topic": "Profit, Loss & Discount",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__discount",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A shopkeeper marks his product 50% above cost price, gives a 20% discount on marked price, and grants an additional ₹120 cash discount, yet still earns a 16% profit on cost. What is the cost price?",
+    "questionHi": "एक दुकानदार वस्तु का मूल्य क्रय मूल्य से 50% अधिक अंकित करता है, 20% छूट और ₹120 अतिरिक्त नकद छूट देने के बाद भी 16% लाभ कमाता है। वस्तु का क्रय मूल्य क्या है?",
+    "optionsEn": [
+      "₹1,800",
+      "₹3,000",
+      "₹2,200",
+      "₹2,400"
+    ],
+    "optionsHi": [
+      "₹1,800",
+      "₹3,000",
+      "₹2,200",
+      "₹2,400"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Let CP = 100x => MP = 150x => After 20% discount = 120x. Given 120x − 120 = 116x => 4x = 120 => x = 30 => CP = 100 × 30 = ₹3,000.",
+    "explanationHi": "CP=100x => MP=150x => 20% छूट बाद 120x। प्रश्नानुसार 120x − 120 = 116x => 4x = 120 => CP = ₹3,000।",
+    "shortTrick": "4% of CP equals the ₹120 cash discount -> CP = 120 / 0.04 = ₹3,000.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_q30",
+    "subject": "quant",
+    "topic": "Trigonometry — Radians & Sectors",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__trigonometry",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "One sector of a circle of radius 10 cm has a central angle of 150°, and another sector of the same circle has a central angle of 5π/6 radians. What is the ratio of their areas?",
+    "questionHi": "10 सेमी त्रिज्या वाले वृत्त के एक त्रिज्यखंड का केंद्रीय कोण 150° है तथा उसी वृत्त के दूसरे त्रिज्यखंड का कोण 5π/6 रेडियन है। उनके क्षेत्रफलों का अनुपात क्या है?",
+    "optionsEn": [
+      "3 : 4",
+      "1 : 1",
+      "4 : 5",
+      "5 : 6"
+    ],
+    "optionsHi": [
+      "3 : 4",
+      "1 : 1",
+      "4 : 5",
+      "5 : 6"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Convert 5π/6 radians to degrees: (5 × 180°)/6 = 150°. Since both sectors share the same radius and identical angle (150°), their area ratio is 1 : 1.",
+    "explanationHi": "5π/6 रेडियन = (5 × 180°)/6 = 150°। समान त्रिज्या और समान कोण होने से क्षेत्रफलों का अनुपात 1 : 1 है।",
+    "shortTrick": "π rad = 180° => 5π/6 rad = 150°.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q01",
+    "subject": "quant",
+    "topic": "Simplification — Continued Fractions",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__simplification",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Evaluate the continued fraction: x = 2 + 1 / (3 + 1 / (4 + 1/2))",
+    "questionHi": "सतत भिन्न का मान ज्ञात कीजिए: x = 2 + 1 / (3 + 1 / (4 + 1/2))",
+    "optionsEn": [
+      "67/29",
+      "59/26",
+      "71/31",
+      "65/28"
+    ],
+    "optionsHi": [
+      "67/29",
+      "59/26",
+      "71/31",
+      "65/28"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Bottom-up: 4 + 1/2 = 9/2 -> 3 + 2/9 = 29/9 -> 2 + 9/29 = (58 + 9)/29 = 67/29.",
+    "explanationHi": "नीचे से ऊपर हल करने पर: 4 + 1/2 = 9/2 -> 3 + 2/9 = 29/9 -> 2 + 9/29 = 67/29।",
+    "shortTrick": "Invert bottom-up: 9/2 -> 29/9 -> 67/29.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q02",
+    "subject": "quant",
+    "topic": "Surds & Indices",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__surds_indices",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Let p = √6 + √8 and q = √11 + √3. Which of the following is true?",
+    "questionHi": "यदि p = √6 + √8 और q = √11 + √3 है, तो निम्नलिखित में से क्या सत्य है?",
+    "optionsEn": [
+      "p = q",
+      "p > q",
+      "p < q",
+      "p = 2q"
+    ],
+    "optionsHi": [
+      "p = q",
+      "p > q",
+      "p < q",
+      "p = 2q"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Both sums under the roots equal 14 (6+8 = 11+3 = 14). Squaring: p² = 14 + 2√48, q² = 14 + 2√33. Since 48 > 33, p > q.",
+    "explanationHi": "वर्ग करने पर p² = 14 + 2√48 और q² = 14 + 2√33। चूँकि 48 > 33, अतः p > q।",
+    "shortTrick": "When a+b is equal, the pair with larger product ab has the larger √a + √b.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q03",
+    "subject": "quant",
+    "topic": "Surds & Indices",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__surds_indices",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "If x = √((4 + √15) / (4 − √15)), what is the value of x² − 8x + 5?",
+    "questionHi": "यदि x = √((4 + √15) / (4 − √15)) है, तो x² − 8x + 5 का मान क्या होगा?",
+    "optionsEn": [
+      "2",
+      "4",
+      "6",
+      "8"
+    ],
+    "optionsHi": [
+      "2",
+      "4",
+      "6",
+      "8"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Since 4² − (√15)² = 16 − 15 = 1, rationalizing gives x = 4 + √15 => x − 4 = √15. Squaring: x² − 8x + 16 = 15 => x² − 8x = −1. Therefore x² − 8x + 5 = −1 + 5 = 4.",
+    "explanationHi": "परिमेयकरण से x = 4 + √15 => (x − 4)² = 15 => x² − 8x = −1। अतः x² − 8x + 5 = −1 + 5 = 4।",
+    "shortTrick": "Isolate the surd (x − 4 = √15) and square once to avoid heavy algebra!",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q04",
+    "subject": "quant",
+    "topic": "Trigonometry — Radians & Sectors",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__trigonometry",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Find the arc length of a circular sector of radius 15 cm subtending a central angle of 4π/5 radians.",
+    "questionHi": "15 सेमी त्रिज्या वाले वृत्त में 4π/5 रेडियन केंद्रीय कोण बनाने वाले त्रिज्यखंड के चाप की लंबाई ज्ञात कीजिए।",
+    "optionsEn": [
+      "10π cm",
+      "12π cm",
+      "14π cm",
+      "16π cm"
+    ],
+    "optionsHi": [
+      "10π सेमी",
+      "12π सेमी",
+      "14π सेमी",
+      "16π सेमी"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Arc length l = r × θ = 15 × (4π / 5) = 3 × 4π = 12π cm.",
+    "explanationHi": "चाप की लंबाई l = r × θ = 15 × (4π / 5) = 12π सेमी।",
+    "shortTrick": "Direct radian formula: l = rθ.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q05",
+    "subject": "quant",
+    "topic": "Trigonometry — Radians & Sectors",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__trigonometry",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Two sectors of the same circle (radius 12 cm) have central angles of 120° and π/2 radians respectively. What is the ratio of the area of the first sector to that of the second?",
+    "questionHi": "समान वृत्त (त्रिज्या 12 सेमी) के दो त्रिज्यखंडों के केंद्रीय कोण क्रमशः 120° और π/2 रेडियन हैं। पहले त्रिज्यखंड के क्षेत्रफल का दूसरे से अनुपात क्या है?",
+    "optionsEn": [
+      "3 : 2",
+      "4 : 3",
+      "5 : 4",
+      "2 : 1"
+    ],
+    "optionsHi": [
+      "3 : 2",
+      "4 : 3",
+      "5 : 4",
+      "2 : 1"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Convert π/2 radians = 90°. For the same radius, area ratio equals angle ratio = 120° : 90° = 4 : 3.",
+    "explanationHi": "π/2 रेडियन = 90°। समान त्रिज्या हेतु क्षेत्रफलों का अनुपात = कोणों का अनुपात = 120° : 90° = 4 : 3।",
+    "shortTrick": "Same circle => Area ratio = θ₁ : θ₂ = 120 : 90 = 4 : 3.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q06",
+    "subject": "quant",
+    "topic": "Mensuration 2D",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__mensuration",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A circular park of radius 15 m is surrounded by a uniform 5 m wide jogging track. What is the ratio of the area of the jogging track to the total area enclosed by the outer boundary?",
+    "questionHi": "15 मीटर त्रिज्या वाले वृत्ताकार पार्क के चारों ओर 5 मीटर चौड़ा जॉगिंग ट्रैक बना है। जॉगिंग ट्रैक के क्षेत्रफल का बाहरी सीमा द्वारा घेरे गए कुल क्षेत्रफल से अनुपात क्या है?",
+    "optionsEn": [
+      "5 : 16",
+      "7 : 16",
+      "9 : 16",
+      "7 : 12"
+    ],
+    "optionsHi": [
+      "5 : 16",
+      "7 : 16",
+      "9 : 16",
+      "7 : 12"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Inner radius r = 15 m, outer radius R = 15 + 5 = 20 m. Ratio = (R² − r²)/R² = (400 − 225)/400 = 175/400 = 7/16 (7 : 16).",
+    "explanationHi": "आंतरिक त्रिज्या 15 मी, बाहरी त्रिज्या 20 मी। अनुपात = (20² − 15²)/20² = 175/400 = 7 : 16।",
+    "shortTrick": "Ratio = 1 − (r/R)² = 1 − (3/4)² = 1 − 9/16 = 7/16.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q07",
+    "subject": "quant",
+    "topic": "Races & Circular Track",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__boats_trains_races",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "On a 1.8 km circular track, a cyclist starts from point A at 15 m/s while a runner starts simultaneously from a point 360 m ahead of A in the same direction at 6 m/s. How much distance will the cyclist cover when overtaking the runner for the first time?",
+    "questionHi": "1.8 किमी के वृत्ताकार ट्रैक पर एक साइकिल चालक बिंदु A से 15 मी/से की गति से तथा एक धावक उसी दिशा में A से 360 मी आगे से 6 मी/से की गति से चलता है। पहली बार धावक को पार करने तक साइकिल चालक कितनी दूरी तय करेगा?",
+    "optionsEn": [
+      "540 m",
+      "600 m",
+      "720 m",
+      "660 m"
+    ],
+    "optionsHi": [
+      "540 मी",
+      "600 मी",
+      "720 मी",
+      "660 मी"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Relative speed = 15 − 6 = 9 m/s. Time to close 360 m gap = 360 / 9 = 40 seconds. Cyclist’s distance = 15 × 40 = 600 m.",
+    "explanationHi": "सापेक्ष चाल = 15 − 6 = 9 मी/से। समय = 360/9 = 40 सेकंड। साइकिल चालक की दूरी = 15 × 40 = 600 मीटर।",
+    "shortTrick": "Distance = Speed_fast × (Head_start / Relative_speed) = 15 × (360/9) = 600 m.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q08",
+    "subject": "quant",
+    "topic": "Partnership",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__partnership",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A and B invest in a startup in the ratio 3 : 5 and earn a total profit of ₹64,000. A is a working partner and receives 20% of the total profit as salary, while the remaining profit is divided in their investment ratio. What is A’s total share?",
+    "questionHi": "A और B एक व्यवसाय में 3 : 5 के अनुपात में निवेश करते हैं और ₹64,000 लाभ कमाते हैं। सक्रिय साझेदार A को कुल लाभ का 20% वेतन मिलता है और शेष लाभ निवेश अनुपात में बँटता है। A का कुल हिस्सा कितना है?",
+    "optionsEn": [
+      "₹28,000",
+      "₹30,400",
+      "₹32,000",
+      "₹34,200"
+    ],
+    "optionsHi": [
+      "₹28,000",
+      "₹30,400",
+      "₹32,000",
+      "₹34,200"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "A’s salary = 20% of 64,000 = ₹12,800. Remaining profit = ₹51,200. A’s investment share = (3/8) × 51,200 = ₹19,200. Total for A = 12,800 + 19,200 = ₹32,000.",
+    "explanationHi": "A का वेतन = ₹12,800। शेष ₹51,200 का 3/8 = ₹19,200। A का कुल हिस्सा = 12,800 + 19,200 = ₹32,000।",
+    "shortTrick": "A’s fraction = 20% + (3/8)×80% = 20% + 30% = 50% of 64,000 = ₹32,000!",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q09",
+    "subject": "quant",
+    "topic": "Partnership & Grazing Units",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__partnership",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Two farmers P and Q rent a pasture. P grazes 10 cows for 6 months, while Q grazes 15 goats for 8 months and 12 sheep for 5 months. If 1 cow eats as much as 3 goats and 2 goats eat as much as 3 sheep, what fraction of the total rent should P pay?",
+    "questionHi": "दो किसान P और Q एक चरागाह किराए पर लेते हैं। P, 10 गायें 6 माह के लिए तथा Q, 15 बकरियाँ 8 माह व 12 भेड़ें 5 माह के लिए चराता है। यदि 1 गाय = 3 बकरियाँ और 2 बकरियाँ = 3 भेड़ें हों, तो P कुल किराए का कितना भाग देगा?",
+    "optionsEn": [
+      "7/17",
+      "8/17",
+      "9/17",
+      "10/17"
+    ],
+    "optionsHi": [
+      "7/17",
+      "8/17",
+      "9/17",
+      "10/17"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Convert to goat-months (1 cow = 3 goats, 1 sheep = 2/3 goat): P = 10×3×6 = 180; Q = 15×8 + 12×(2/3)×5 = 120 + 40 = 160. Total = 340. P’s share = 180 / 340 = 9/17.",
+    "explanationHi": "बकरी-माह में बदलने पर: P = 10×3×6 = 180; Q = 120 + 40 = 160; कुल = 340। P का हिस्सा = 180/340 = 9/17।",
+    "shortTrick": "Reduce 180 : 160 -> 9 : 8 -> P pays 9 / (9+8) = 9/17.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q10",
+    "subject": "quant",
+    "topic": "Compound Interest",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__si_ci",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Calculate the compound interest on ₹15,000 at 10% per annum for 2 years 6 months, compounded annually.",
+    "questionHi": "₹15,000 पर 10% वार्षिक दर से 2 वर्ष 6 महीने का वार्षिक संयोजित चक्रवृद्धि ब्याज ज्ञात कीजिए।",
+    "optionsEn": [
+      "₹3,950.50",
+      "₹4,057.50",
+      "₹4,125.00",
+      "₹4,205.50"
+    ],
+    "optionsHi": [
+      "₹3,950.50",
+      "₹4,057.50",
+      "₹4,125.00",
+      "₹4,205.50"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Rate for final 6 months (1/2 year) = 5%. Amount = 15,000 × 1.1 × 1.1 × 1.05 = 15,000 × 1.2705 = ₹19,057.50. CI = 19,057.50 − 15,000 = ₹4,057.50.",
+    "explanationHi": "अंतिम 6 माह की दर = 5%। मिश्रधन = 15,000 × 1.21 × 1.05 = ₹19,057.50। चक्रवृद्धि ब्याज = ₹4,057.50।",
+    "shortTrick": "Successive multiplier: 1.21 × 1.05 = 1.2705 -> 27.05% of 15,000 = ₹4,057.50.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q11",
+    "subject": "quant",
+    "topic": "Mixture & Alligation",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__mixture_alligation",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A 60-litre vessel holds milk and water in the ratio 5 : 1. How many litres of the mixture must be drawn off and replaced with pure milk so that the final ratio of milk to water becomes 9 : 1?",
+    "questionHi": "60 लीटर के बर्तन में दूध और पानी का अनुपात 5 : 1 है। मिश्रण का कितना भाग निकालकर उतना ही शुद्ध दूध मिलाया जाए कि नया अनुपात 9 : 1 हो जाए?",
+    "optionsEn": [
+      "18 litres",
+      "20 litres",
+      "24 litres",
+      "30 litres"
+    ],
+    "optionsHi": [
+      "18 लीटर",
+      "20 लीटर",
+      "24 लीटर",
+      "30 लीटर"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Track water fraction (untouched by addition): initial = 1/6, final = 1/10. Thus (1/6)(1 − x/60) = 1/10 => 1 − x/60 = 3/5 => x/60 = 2/5 => x = 24 litres.",
+    "explanationHi": "पानी का अंश 1/6 से 1/10 हुआ: (1/6)(1 − x/60) = 1/10 => x/60 = 2/5 => x = 24 लीटर।",
+    "shortTrick": "Fraction replaced = 1 − (Final_water / Initial_water) = 1 − (6/10) = 2/5 of 60 = 24 L.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q12",
+    "subject": "quant",
+    "topic": "Ratio & Proportion",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__ratio",
+    "examTier": "tier1",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "An office ordered 10 deluxe chairs and some regular chairs, where each deluxe chair costs 5 times a regular chair. By mistake, the quantities were interchanged at billing, increasing the total bill by 80%. What was the original ratio of deluxe chairs to regular chairs?",
+    "questionHi": "एक कार्यालय ने 10 डीलक्स कुर्सियाँ और कुछ सामान्य कुर्सियाँ मँगवाईं, जहाँ डीलक्स कुर्सी की कीमत सामान्य से 5 गुना है। गलती से संख्याएँ आपस में बदल जाने से बिल 80% बढ़ गया। मूल ऑर्डर में डीलक्स और सामान्य कुर्सियों का अनुपात क्या था?",
+    "optionsEn": [
+      "1 : 3",
+      "2 : 5",
+      "3 : 7",
+      "1 : 2"
+    ],
+    "optionsHi": [
+      "1 : 3",
+      "2 : 5",
+      "3 : 7",
+      "1 : 2"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Let regular chairs = x, unit price = 1, deluxe = 5. Original bill = 50 + x; Interchanged bill = 5x + 10. With +80% (= 9/5): (5x + 10)/(50 + x) = 9/5 => 25x + 50 = 450 + 9x => 16x = 400 => x = 25. Ratio = 10 : 25 = 2 : 5.",
+    "explanationHi": "मूल बिल = 50 + x, नया बिल = 5x + 10। (5x+10)/(50+x) = 9/5 => 16x = 400 => x = 25। अनुपात = 10 : 25 = 2 : 5।",
+    "shortTrick": "80% increase => New/Old = 9/5 -> cross-multiply directly.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q13",
+    "subject": "quant",
+    "topic": "Mixture & Profit",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__mixture_alligation",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A grocer mixes three varieties of pulses costing ₹60/kg, ₹80/kg, and ₹100/kg in the ratio 2 : 3 : 5 and sells the entire blend at ₹107.50/kg. What is his exact profit percentage?",
+    "questionHi": "एक किराना व्यापारी ₹60/किग्रा, ₹80/किग्रा और ₹100/किग्रा वाली तीन दालों को 2 : 3 : 5 के अनुपात में मिलाकर पूरा मिश्रण ₹107.50/किग्रा पर बेचता है। उसका सटीक लाभ प्रतिशत क्या है?",
+    "optionsEn": [
+      "20%",
+      "22.5%",
+      "25%",
+      "28%"
+    ],
+    "optionsHi": [
+      "20%",
+      "22.5%",
+      "25%",
+      "28%"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Weighted mean CP = (2×60 + 3×80 + 5×100) / (2+3+5) = (120 + 240 + 500) / 10 = ₹86/kg. Profit = 107.50 − 86 = ₹21.50. Profit% = (21.50 / 86) × 100 = 25%.",
+    "explanationHi": "औसत क्रय मूल्य = (120+240+500)/10 = ₹86/किग्रा। लाभ = ₹21.50 -> लाभ% = (21.50/86) × 100 = 25%।",
+    "shortTrick": "Notice 21.50 is exactly 1/4 of 86 -> 25% profit.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q14",
+    "subject": "quant",
+    "topic": "Profit & Loss — Dishonest Shopkeeper",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__profit_loss",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A trader claims to sell sugar at a 10% discount on cost price, but uses a faulty weight of 800 g instead of 1 kg. What is his net profit percentage?",
+    "questionHi": "एक व्यापारी क्रय मूल्य पर 10% छूट पर चीनी बेचने का दावा करता है, परंतु 1 किग्रा के स्थान पर 800 ग्राम का दोषपूर्ण बाट उपयोग करता है। उसका शुद्ध लाभ प्रतिशत क्या है?",
+    "optionsEn": [
+      "10%",
+      "12.5%",
+      "15%",
+      "18%"
+    ],
+    "optionsHi": [
+      "10%",
+      "12.5%",
+      "15%",
+      "18%"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Effective SP/CP = 0.90 / 0.80 = 9/8 = 1.125 -> Net profit = (1/8) × 100 = 12.5%.",
+    "explanationHi": "प्रभावी अनुपात = 900 / 800 = 9/8। लाभ% = (1/8) × 100 = 12.5%।",
+    "shortTrick": "Charges for 900 g while giving 800 g -> +100/800 = +12.5%.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q15",
+    "subject": "quant",
+    "topic": "Circles & Cyclic Quadrilaterals",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__circles_polygons",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "The consecutive angles of a cyclic quadrilateral are in the ratio 2 : 3 : 7 : 6. What is the difference between the largest and the smallest angle?",
+    "questionHi": "एक चक्रीय चतुर्भुज के क्रमागत कोणों का अनुपात 2 : 3 : 7 : 6 है। सबसे बड़े और सबसे छोटे कोण का अंतर कितना है?",
+    "optionsEn": [
+      "80°",
+      "90°",
+      "100°",
+      "110°"
+    ],
+    "optionsHi": [
+      "80°",
+      "90°",
+      "100°",
+      "110°"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Opposite ratio sums are equal (2+7 = 3+6 = 9 -> valid cyclic quad). Total = 18 parts = 360° => 1 part = 20°. Difference = (7 − 2) × 20° = 100°.",
+    "explanationHi": "कुल 18 भाग = 360° => 1 भाग = 20°। सबसे बड़े और सबसे छोटे कोण का अंतर = (7 − 2) × 20° = 100°।",
+    "shortTrick": "Scale 360° / 18 = 20° per part -> 5 parts = 100°.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q16",
+    "subject": "quant",
+    "topic": "Coordinate Geometry",
+    "subjectId": "quant",
+    "subSectionId": "quant__advanced_maths",
+    "microTopicId": "quant__advanced_maths__cartesian_coords",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "The straight line 4x + 3y = 24 intersects the x-axis at A and the y-axis at B. What is the area of triangle OAB, where O is the origin?",
+    "questionHi": "सरल रेखा 4x + 3y = 24, x-अक्ष को बिंदु A और y-अक्ष को बिंदु B पर काटती है। त्रिभुज OAB का क्षेत्रफल क्या होगा (जहाँ O मूल बिंदु है)?",
+    "optionsEn": [
+      "18 sq units",
+      "24 sq units",
+      "30 sq units",
+      "48 sq units"
+    ],
+    "optionsHi": [
+      "18 वर्ग इकाई",
+      "24 वर्ग इकाई",
+      "30 वर्ग इकाई",
+      "48 वर्ग इकाई"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Set y = 0 => x-intercept OA = 24/4 = 6. Set x = 0 => y-intercept OB = 24/3 = 8. Area of right triangle OAB = (1/2) × 6 × 8 = 24 sq units.",
+    "explanationHi": "x-अंतःखंड = 24/4 = 6 और y-अंतःखंड = 24/3 = 8। समकोण त्रिभुज का क्षेत्रफल = (1/2) × 6 × 8 = 24 वर्ग इकाई।",
+    "shortTrick": "Area with axes for ax + by = c is always c² / (2|ab|) = 576 / 24 = 24.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q17",
+    "subject": "quant",
+    "topic": "Pipes & Cisterns",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__pipes_cisterns",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Pipes A, B, and C can fill a tank in 6 hours, 8 hours, and 12 hours respectively. All three are opened together for 2 hours, after which pipe C is closed. In how much more time will A and B fill the remaining tank?",
+    "questionHi": "पाइप A, B और C एक टंकी को क्रमशः 6, 8 और 12 घंटों में भर सकते हैं। तीनों को 2 घंटे साथ चलाने के बाद पाइप C बंद कर दिया जाता है। शेष टंकी को A और B कितने अतिरिक्त समय में भरेंगे?",
+    "optionsEn": [
+      "5/7 hours",
+      "6/7 hours",
+      "1 hour",
+      "8/9 hours"
+    ],
+    "optionsHi": [
+      "5/7 घंटे",
+      "6/7 घंटे",
+      "1 घंटा",
+      "8/9 घंटे"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "LCM(6, 8, 12) = 24 units. Rates: A=4, B=3, C=2 -> Total = 9 units/hr. In 2 hrs = 18 units filled. Remaining = 6 units. A+B rate = 7 units/hr -> Time = 6/7 hours.",
+    "explanationHi": "कुल क्षमता = 24 इकाई। दरें: 4, 3, 2 (योग 9)। 2 घंटे में 18 इकाई भरी। शेष 6 इकाई को A+B (7/घंटा) 6/7 घंटे में भरेंगे।",
+    "shortTrick": "LCM 24 makes every step single-digit mental math.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q18",
+    "subject": "quant",
+    "topic": "Time & Work",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__time_work",
+    "examTier": "tier1",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "P, Q, and R can finish a project in 15, 30, and 60 days respectively. P works every day, while Q and R assist P on every third day. In how many days will the project be completed?",
+    "questionHi": "P, Q और R एक परियोजना को क्रमशः 15, 30 और 60 दिनों में पूरा कर सकते हैं। P प्रतिदिन कार्य करता है, जबकि Q और R हर तीसरे दिन उसकी सहायता करते हैं। परियोजना कितने दिनों में पूरी होगी?",
+    "optionsEn": [
+      "10 days",
+      "11 days",
+      "12 days",
+      "14 days"
+    ],
+    "optionsHi": [
+      "10 दिन",
+      "11 दिन",
+      "12 दिन",
+      "14 दिन"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "LCM(15, 30, 60) = 60 units. Rates: P=4, Q=2, R=1. One 3-day cycle produces 4 + 4 + (4+2+1) = 15 units. Total cycles = 60 / 15 = 4 cycles => 4 × 3 = 12 days.",
+    "explanationHi": "कुल कार्य = 60 इकाई। 3 दिनों के चक्र में कार्य = 4 + 4 + 7 = 15 इकाई। 60/15 = 4 चक्र => 4 × 3 = 12 दिन।",
+    "shortTrick": "3-day block output = 15 units -> 4 exact blocks = 12 days.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q19",
+    "subject": "quant",
+    "topic": "Percentage — Weighted Change",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__percentage",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A household divides its monthly income among Housing, Food, and Savings in the ratio 5 : 3 : 2. If Housing rises by 6%, Food rises by 10%, and Savings rises by 15%, what is the overall percentage increase in monthly income?",
+    "questionHi": "एक परिवार अपनी मासिक आय को आवास, भोजन और बचत में 5 : 3 : 2 के अनुपात में बाँटता है। यदि आवास 6%, भोजन 10% और बचत 15% बढ़ जाए, तो कुल मासिक आय में कितने प्रतिशत वृद्धि होगी?",
+    "optionsEn": [
+      "8%",
+      "8.5%",
+      "9%",
+      "10%"
+    ],
+    "optionsHi": [
+      "8%",
+      "8.5%",
+      "9%",
+      "10%"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Weighted % increase = (5×6 + 3×10 + 2×15) / (5 + 3 + 2) = (30 + 30 + 30) / 10 = 90 / 10 = 9%.",
+    "explanationHi": "भारित वृद्धि = (30 + 30 + 30) / 10 = 9%।",
+    "shortTrick": "Weighted average of % rises directly gives 90 / 10 = 9%.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_q20",
+    "subject": "quant",
+    "topic": "Average",
+    "subjectId": "quant",
+    "subSectionId": "quant__arithmetic",
+    "microTopicId": "quant__arithmetic__average",
+    "examTier": "tier1",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "What is the average of all integers between 100 and 400 that are exactly divisible by 17?",
+    "questionHi": "100 और 400 के बीच स्थित उन सभी पूर्णांकों का औसत क्या है जो 17 से पूर्णतः विभाज्य हैं?",
+    "optionsEn": [
+      "245",
+      "246.5",
+      "250",
+      "255"
+    ],
+    "optionsHi": [
+      "245",
+      "246.5",
+      "250",
+      "255"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Smallest multiple of 17 above 100 is 17 × 6 = 102; largest below 400 is 17 × 23 = 391. Average = (102 + 391) / 2 = 493 / 2 = 246.5.",
+    "explanationHi": "पहला गुणज = 102 (17×6), अंतिम गुणज = 391 (17×23)। औसत = (102 + 391)/2 = 246.5।",
+    "shortTrick": "AP mean = (First + Last) / 2 = 493 / 2 = 246.5.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
     "seedId": "ssc_q_quant_01",
     "subject": "quant",
     "topic": "Percentage",

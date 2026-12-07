@@ -680,6 +680,486 @@
     "createdBy": "ssc_pyq_curated_bank"
   },
   {
+    "id": "pyq_gax_013",
+    "subject": "ga",
+    "topic": "Indian Polity",
+    "subjectId": "ga_polity",
+    "subSectionId": "ga_polity__rights_duties",
+    "microTopicId": "ga_polity__rights_duties__directive_principles",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-II Paper-I PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-II",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which Article under Directive Principles of State Policy directs the State to organize Village Panchayats?",
+    "questionHi": "राज्य के नीति निदेशक तत्वों के अंतर्गत कौन-सा अनुच्छेद राज्य को ग्राम पंचायतों के संगठन का निर्देश देता है?",
+    "optionsEn": [
+      "Article 39A",
+      "Article 40",
+      "Article 44",
+      "Article 50"
+    ],
+    "optionsHi": [
+      "अनुच्छेद 39A",
+      "अनुच्छेद 40",
+      "अनुच्छेद 44",
+      "अनुच्छेद 50"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Article 40 (Gandhian Principle) directs the State to organize village panchayats. Art 44 = Uniform Civil Code; Art 50 = Separation of Judiciary from Executive.",
+    "explanationHi": "अनुच्छेद 40 ग्राम पंचायतों के गठन से संबंधित है। 44 = समान नागरिक संहिता, 50 = कार्यपालिका से न्यायपालिका का पृथक्करण।",
+    "shortTrick": "40 Panchayats | 44 UCC | 50 Judiciary-Executive separation.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_014",
+    "subject": "ga",
+    "topic": "Medieval History",
+    "subjectId": "ga_history",
+    "subSectionId": "ga_history__medieval",
+    "microTopicId": "ga_history__medieval__mughal_empire",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-II Paper-I PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-II",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Who introduced the \"Mansabdari System\" in Mughal administration?",
+    "questionHi": "मुगल प्रशासन में \"मनसबदारी प्रणाली\" की शुरुआत किसने की थी?",
+    "optionsEn": [
+      "Babur",
+      "Humayun",
+      "Akbar",
+      "Shah Jahan"
+    ],
+    "optionsHi": [
+      "बाबर",
+      "हुमायूँ",
+      "अकबर",
+      "शाहजहाँ"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Emperor Akbar introduced the Mansabdari system (based on Zat = personal rank/salary and Sawar = cavalry quota) around 1571–1575.",
+    "explanationHi": "अकबर ने मनसबदारी प्रथा (जात व सवार श्रेणी) की शुरुआत की थी।",
+    "shortTrick": "Akbar -> Mansabdari + Din-i-Ilahi + Todar Mal Zabti revenue.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_015",
+    "subject": "ga",
+    "topic": "Indian Economy",
+    "subjectId": "ga_economy",
+    "subSectionId": "ga_economy__development_schemes",
+    "microTopicId": "ga_economy__development_schemes__planning_development",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-II Paper-I PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-II",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which Five-Year Plan of India was based on the P. C. Mahalanobis model focusing on rapid heavy industrialization?",
+    "questionHi": "भारत की कौन-सी पंचवर्षीय योजना पी. सी. महालनोबिस मॉडल पर आधारित थी जिसमें भारी औद्योगीकरण पर बल दिया गया?",
+    "optionsEn": [
+      "First Five-Year Plan",
+      "Second Five-Year Plan",
+      "Third Five-Year Plan",
+      "Fourth Five-Year Plan"
+    ],
+    "optionsHi": [
+      "प्रथम पंचवर्षीय योजना",
+      "द्वितीय पंचवर्षीय योजना",
+      "तृतीय पंचवर्षीय योजना",
+      "चतुर्थ पंचवर्षीय योजना"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "The Second Five-Year Plan (1956–61) followed the Mahalanobis model (steel plants at Bhilai, Durgapur, Rourkela). The First Plan (1951–56) used the Harrod-Domar model.",
+    "explanationHi": "द्वितीय पंचवर्षीय योजना (1956-61) महालनोबिस मॉडल पर आधारित थी। प्रथम योजना हैरोड-डोमर मॉडल पर थी।",
+    "shortTrick": "1st = Harrod-Domar (Agri) | 2nd = Mahalanobis (Heavy Industry).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_016",
+    "subject": "ga",
+    "topic": "Biology",
+    "subjectId": "ga_science",
+    "subSectionId": "ga_science__biology_life",
+    "microTopicId": "ga_science__biology_life__human_body",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-II Paper-I PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-II",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which organelle is called the \"Suicidal Bag of the Cell\" because it contains hydrolytic digestive enzymes?",
+    "questionHi": "जल-अपघटनी पाचक एंजाइम होने के कारण किस कोशिकांग को \"कोशिका की आत्मघाती थैली\" कहा जाता है?",
+    "optionsEn": [
+      "Ribosome",
+      "Lysosome",
+      "Golgi Apparatus",
+      "Mitochondria"
+    ],
+    "optionsHi": [
+      "राइबोसोम",
+      "लाइसोसोम (Lysosome)",
+      "गॉल्जीकाय",
+      "माइटोकॉन्ड्रिया"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Lysosomes contain powerful hydrolytic enzymes that digest worn-out cell organelles or lyse damaged cells.",
+    "explanationHi": "लाइसोसोम में पाचक एंजाइम होते हैं, इसलिए इसे आत्मघाती थैली कहा जाता है।",
+    "shortTrick": "Mitochondria = Powerhouse | Ribosome = Protein factory | Lysosome = Suicidal bag.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_019",
+    "subject": "ga",
+    "topic": "Physics",
+    "subjectId": "ga_science",
+    "subSectionId": "ga_science__physics_chem",
+    "microTopicId": "ga_science__physics_chem__units_measurements",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2022 Tier-II Paper-I PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2022",
+      "tier": "Tier-II",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "What is the SI unit of Electric Resistance?",
+    "questionHi": "विद्युत प्रतिरोध (Electric Resistance) का SI मात्रक क्या है?",
+    "optionsEn": [
+      "Volt",
+      "Ampere",
+      "Ohm",
+      "Watt"
+    ],
+    "optionsHi": [
+      "वोल्ट",
+      "एम्पियर",
+      "ओम (Ohm)",
+      "वाट"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "By Ohm’s Law (R = V/I), electrical resistance is measured in Ohms (Ω). Power = Watt, Current = Ampere, Potential = Volt.",
+    "explanationHi": "ओम के नियम (R = V/I) के अनुसार प्रतिरोध का SI मात्रक ओम (Ω) है।",
+    "shortTrick": "V = IR => Resistance = Ohm (Ω); Conductance = Siemens (mho).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g13",
+    "subject": "ga",
+    "topic": "Polity — Centre-State Finance",
+    "subjectId": "ga_polity",
+    "subSectionId": "ga_polity__judiciary_states",
+    "microTopicId": "ga_polity__judiciary_states__federal_system",
+    "examTier": "tier2",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which of the following statements about Article 270 of the Indian Constitution are accurate? 1. It regulates tax distribution between the Union and States, including GST proceeds. 2. Post-101st Amendment, it incorporates Union taxes and GST revenue sharing. 3. GST Compensation Cess distribution falls under Article 270.",
+    "questionHi": "भारतीय संविधान के अनुच्छेद 270 के बारे में कौन-से कथन सही हैं? 1. यह संघ और राज्यों के बीच कर वितरण (GST सहित) को नियंत्रित करता है। 2. 101वें संशोधन के बाद इसमें संघीय कर और GST राजस्व साझाकरण शामिल है। 3. GST क्षतिपूर्ति उपकर का वितरण अनुच्छेद 270 के अंतर्गत आता है।",
+    "optionsEn": [
+      "1 and 3 only",
+      "1 only",
+      "1 and 2 only",
+      "2 and 3 only"
+    ],
+    "optionsHi": [
+      "केवल 1 और 3",
+      "केवल 1",
+      "केवल 1 और 2",
+      "केवल 2 और 3"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Article 270 governs sharing of net proceeds of Union taxes and CGST/IGST (post-101st Amendment). Cesses and surcharges (including GST Compensation Cess under the 2017 Act) are excluded from the divisible pool under Article 270.",
+    "explanationHi": "अनुच्छेद 270 संघीय करों और GST राजस्व के बँटवारे से संबंधित है (101वें संशोधन के बाद), परंतु उपकर (Cess) और अधिभार अनुच्छेद 270 के विभाज्य पूल में नहीं आते।",
+    "shortTrick": "Remember: Cesses & Surcharges are NOT shared under Article 270.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g14",
+    "subject": "ga",
+    "topic": "India & Neighbours — Water Treaties",
+    "subjectId": "ga_static_gk",
+    "subSectionId": "ga_static_gk__current_neighbours",
+    "microTopicId": "ga_static_gk__current_neighbours__india_neighbours",
+    "examTier": "tier2",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Evaluate these statements on India’s water-sharing treaties: 1. The 1996 Mahakali Treaty with Nepal covers joint Mahakali River development and the Pancheshwar Project. 2. The 1996 Ganga Water Treaty with Bangladesh provides year-round allocation of Ganga water at Farakka. Which statement(s) is/are correct?",
+    "questionHi": "भारत की जल-बँटवारा संधियों पर कथनों का मूल्यांकन कीजिए: 1. नेपाल के साथ 1996 की महाकाली संधि में महाकाली नदी का संयुक्त विकास और पंचेश्वर परियोजना शामिल है। 2. बांग्लादेश के साथ 1996 की गंगा जल संधि फरक्का में वर्ष-भर गंगा जल का आवंटन करती है। कौन-सा/से कथन सही है/हैं?",
+    "optionsEn": [
+      "Only 1",
+      "Only 2",
+      "Both 1 and 2",
+      "Neither 1 nor 2"
+    ],
+    "optionsHi": [
+      "केवल 1",
+      "केवल 2",
+      "1 और 2 दोनों",
+      "न तो 1 और न ही 2"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Statement 1 is true. Statement 2 is FALSE: the 1996 Ganga Water Sharing Treaty at Farakka governs water sharing strictly during the lean/dry season (1 January to 31 May), NOT year-round.",
+    "explanationHi": "कथन 1 सत्य है। कथन 2 असत्य है क्योंकि 1996 की गंगा जल संधि केवल शुष्क अवधि (1 जनवरी से 31 मई) के जल बँटवारे से संबंधित है, पूरे वर्ष के लिए नहीं।",
+    "shortTrick": "Ganga Treaty 1996 = Dry season ONLY (Jan 1 – May 31) at Farakka.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g18",
+    "subject": "ga",
+    "topic": "Indian Polity & New Criminal Laws",
+    "subjectId": "ga_polity",
+    "subSectionId": "ga_polity__judiciary_states",
+    "microTopicId": "ga_polity__judiciary_states__landmark_judgements_articles",
+    "examTier": "tier2",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Under Section 187 of the Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023, what is the maximum cumulative duration of police custody a magistrate may authorize (in whole or in parts during the initial 40/60 days of detention)?",
+    "questionHi": "भारतीय नागरिक सुरक्षा संहिता (BNSS), 2023 की धारा 187 के तहत मजिस्ट्रेट द्वारा (हिरासत के प्रारंभिक 40/60 दिनों में एक साथ या टुकड़ों में) अधिकृत की जा सकने वाली अधिकतम कुल पुलिस हिरासत अवधि कितनी है?",
+    "optionsEn": [
+      "15 days",
+      "30 days",
+      "60 days",
+      "90 days"
+    ],
+    "optionsHi": [
+      "15 दिन",
+      "30 दिन",
+      "60 दिन",
+      "90 दिन"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "BNSS Section 187 retains the 15-day maximum cap on police custody, while allowing those 15 days to be staggered in parts during the first 40 days (of a 60-day detention limit) or 60 days (of a 90-day detention limit).",
+    "explanationHi": "BNSS धारा 187 में पुलिस हिरासत की अधिकतम कुल अवधि 15 दिन ही रखी गई है, जिसे प्रारंभिक 40 या 60 दिनों के भीतर टुकड़ों में लिया जा सकता है।",
+    "shortTrick": "Do not confuse total judicial+police detention (60/90 days) with max police custody (15 days).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g19",
+    "subject": "ga",
+    "topic": "Indian Classical Music",
+    "subjectId": "ga_static_gk",
+    "subSectionId": "ga_static_gk__culture_arts",
+    "microTopicId": "ga_static_gk__culture_arts__dances_music",
+    "examTier": "tier2",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which statement accurately describes the historical evolution of Indian classical music traditions?",
+    "questionHi": "भारतीय शास्त्रीय संगीत परंपराओं के ऐतिहासिक विकास का सही वर्णन कौन-सा विकल्प करता है?",
+    "optionsEn": [
+      "Jatis evolved from modern ragas according to early Vedic texts",
+      "The 72-melakarta system was created by Bharata in the 13th century",
+      "Folk traditions originally codified the grama-murchhana scales",
+      "Ragas evolved from ancient jatis, and the 72-mela system was formulated by Venkatamakhi"
+    ],
+    "optionsHi": [
+      "प्रारंभिक वैदिक ग्रंथों के अनुसार जातियाँ आधुनिक रागों से विकसित हुईं",
+      "72-मेलकर्ता प्रणाली 13वीं शताब्दी में भरत ने बनाई थी",
+      "लोक परंपराओं ने मूलतः ग्राम-मूर्च्छना स्वरों को संहिताबद्ध किया",
+      "रागों का विकास प्राचीन जातियों से हुआ, और 72-मेल प्रणाली वेंकटमखी ने प्रतिपादित की"
+    ],
+    "correctIndex": 3,
+    "explanationEn": "In Indian musicology, ragas evolved out of older melodic frameworks called jatis (described in Bharata’s Natyashastra), and Venkatamakhi codified the 72-Melakarta scheme in Chaturdandi Prakasika (17th century).",
+    "explanationHi": "भारतीय संगीतशास्त्र में राग प्राचीन जातियों से विकसित हुए, और 17वीं शताब्दी में वेंकटमखी ने \"चतुर्दंडी प्रकाशिका\" में 72-मेलकर्ता प्रणाली प्रतिपादित की।",
+    "shortTrick": "Venkatamakhi -> 72 Melakarta (Carnatic); Jatis -> evolved into Ragas.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g23",
+    "subject": "ga",
+    "topic": "Temple Architecture",
+    "subjectId": "ga_history",
+    "subSectionId": "ga_history__art_culture",
+    "microTopicId": "ga_history__art_culture__indian_architecture",
+    "examTier": "tier2",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "In Nagara (North Indian) temple architecture, which pair correctly matches a shikhara/roof subtype with its structural feature?",
+    "questionHi": "नागर (उत्तर भारतीय) मंदिर वास्तुकला में कौन-सा युग्म शिखर/छत के प्रकार को उसकी संरचनात्मक विशेषता से सही सुमेलित करता है?",
+    "optionsEn": [
+      "Latina – rectangular wagon-vaulted roof",
+      "Phamsana – broad base with straight sloping tiers converging upward",
+      "Valabhi – steeply curving inward square spire",
+      "Latina – stepped flat horizontal roof"
+    ],
+    "optionsHi": [
+      "लैटिना – आयताकार वैगन-वॉल्ट छत",
+      "फमसाना – चौड़े आधार पर सीधी ढलान वाली स्लैब जो ऊपर की ओर मिलती हैं",
+      "वलभी – अंदर की ओर तेजी से मुड़ने वाला वर्गाकार शिखर",
+      "लैटिना – चौड़ी सीढ़ीदार समतल छत"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "In Nagara temples: Latina (Rekha-prasada) curves inward to a point; Phamsana has shorter, broader straight-sloping tiers (common on mandapas); Valabhi is rectangular with a vaulted wagon-like roof.",
+    "explanationHi": "नागर शैली में लैटिना अंदर की ओर मुड़ा शिखर है, फमसाना सीधी ढलान वाली परतों से बनता है, और वलभी आयताकार गुंबदाकार (वैगन-वॉल्ट) छत होती है।",
+    "shortTrick": "Latina = curved spire | Phamsana = straight sloping tiers | Valabhi = rectangular wagon-vault.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g24",
+    "subject": "ga",
+    "topic": "Tribal Festivals",
+    "subjectId": "ga_static_gk",
+    "subSectionId": "ga_static_gk__culture_arts",
+    "microTopicId": "ga_static_gk__culture_arts__festivals",
+    "examTier": "tier2",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "The Tutsa tribe of Arunachal Pradesh celebrates the Pongtu Festival primarily to invoke blessings before millet sowing from which deity?",
+    "questionHi": "अरुणाचल प्रदेश की तुत्सा (Tutsa) जनजाति बाजरा बुवाई से पूर्व किस देवता का आशीर्वाद प्राप्त करने हेतु पोंगतु (Pongtu) उत्सव मनाती है?",
+    "optionsEn": [
+      "Donyi-Polo",
+      "Rangkhothak",
+      "Rangfraa",
+      "Nyegi-Nyapa"
+    ],
+    "optionsHi": [
+      "दोनयी-पोलो",
+      "रंगखोथक (Rangkhothak)",
+      "रंगफ्रा",
+      "न्येगी-न्यापा"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Observed every April in Changlang and Tirap districts of Arunachal Pradesh, Pongtu is the principal agricultural festival of the Tutsa tribe dedicated to the supreme deity Rangkhothak.",
+    "explanationHi": "अरुणाचल प्रदेश के चांगलांग और तिरप जिलों में तुत्सा जनजाति अप्रैल में सर्वोच्च देवता रंगखोथक को समर्पित कृषि उत्सव \"पोंगतु\" मनाती है।",
+    "shortTrick": "Tutsa Tribe (Arunachal Pradesh) -> Pongtu Festival -> Deity Rangkhothak.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g25",
+    "subject": "ga",
+    "topic": "Current Affairs — Sports",
+    "subjectId": "ga_static_gk",
+    "subSectionId": "ga_static_gk__awards_sports_days",
+    "microTopicId": "ga_static_gk__awards_sports_days__sports",
+    "examTier": "tier2",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Consider the following statements regarding the 61st National Chess Championship (2024): 1. GM Karthik Venkataraman won the title in Gurgaon with a cash prize of ₹6 lakh. 2. IM Neelash Saha won the silver medal ahead of GM Surya Shekhar Ganguly. Which statement(s) is/are correct?",
+    "questionHi": "61वीं राष्ट्रीय शतरंज चैंपियनशिप (2024) के संदर्भ में कथनों पर विचार कीजिए: 1. जीएम कार्तिक वेंकटरमन ने गुड़गांव में खिताब और ₹6 लाख का पुरस्कार जीता। 2. आईएम नीलाश साहा ने जीएम सूर्य शेखर गांगुली को पछाड़कर रजत पदक जीता। कौन-सा/से कथन सही है/हैं?",
+    "optionsEn": [
+      "Only 1",
+      "Only 2",
+      "Both 1 and 2",
+      "Neither 1 nor 2"
+    ],
+    "optionsHi": [
+      "केवल 1",
+      "केवल 2",
+      "1 और 2 दोनों",
+      "न तो 1 और न ही 2"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "GM Karthik Venkataraman won Gold (9/11) in Gurgaon. However, GM Surya Shekhar Ganguly took Silver on tiebreak, while IM Neelash Saha finished 3rd (Bronze). Thus only Statement 1 is correct.",
+    "explanationHi": "जीएम कार्तिक वेंकटरमन ने स्वर्ण जीता (कथन 1 सत्य), लेकिन रजत पदक जीएम सूर्य शेखर गांगुली को मिला और आईएम नीलाश साहा तीसरे (कांस्य) स्थान पर रहे (कथन 2 असत्य)।",
+    "shortTrick": "61st National Chess 2024 Podium: 1st Karthik Venkataraman, 2nd S.S. Ganguly, 3rd Neelash Saha.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
     "id": "pyq_ga_004",
     "subject": "ga",
     "topic": "Indian Polity",
@@ -2197,6 +2677,1326 @@
     "explanationEn": "The Charaideo Moidams of the Ahom Dynasty (Assam) became India’s 43rd UNESCO World Heritage Site in July 2024. (41st = Santiniketan; 42nd = Hoysala Temples).",
     "explanationHi": "अहोम राजवंश के चराईदेव मोइदम (असम) को जुलाई 2024 में भारत का 43वां यूनेस्को विश्व धरोहर स्थल चुना गया।",
     "shortTrick": "Recent UNESCO sites: 40th Dholavira | 41st Santiniketan | 42nd Hoysala | 43rd Charaideo Moidams.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_006",
+    "subject": "ga",
+    "topic": "Indian Geography",
+    "subjectId": "ga_geography",
+    "subSectionId": "ga_geography__indian_geo",
+    "microTopicId": "ga_geography__indian_geo__mountains_plateaus",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which mountain pass connects Leh (Ladakh) to Srinagar (Kashmir Valley)?",
+    "questionHi": "कौन-सा पर्वतीय दर्रा लेह (लद्दाख) को श्रीनगर (कश्मीर घाटी) से जोड़ता है?",
+    "optionsEn": [
+      "Nathu La",
+      "Zoji La",
+      "Rohtang Pass",
+      "Shipki La"
+    ],
+    "optionsHi": [
+      "नाथू ला",
+      "ज़ोजी ला",
+      "रोहतांग दर्रा",
+      "शिपकी ला"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Zoji La lies in the Himalayas on NH-1 connecting Srinagar and Leh. Nathu La is in Sikkim; Rohtang and Shipki La are in Himachal Pradesh.",
+    "explanationHi": "ज़ोजी ला दर्रा श्रीनगर और लेह को जोड़ता है। नाथू ला सिक्किम में तथा रोहतांग व शिपकी ला हिमाचल में हैं।",
+    "shortTrick": "Zoji La = Srinagar-Leh; Banihal = Jammu-Srinagar.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_020",
+    "subject": "ga",
+    "topic": "Indian Polity",
+    "subjectId": "ga_polity",
+    "subSectionId": "ga_polity__constitution_basics",
+    "microTopicId": "ga_polity__constitution_basics__schedules",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 Model Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which Schedule of the Indian Constitution deals with the Anti-Defection Law (disqualification on grounds of defection)?",
+    "questionHi": "भारतीय संविधान की कौन-सी अनुसूची दल-बदल विरोधी कानून (Anti-Defection Law) से संबंधित है?",
+    "optionsEn": [
+      "Eighth Schedule",
+      "Ninth Schedule",
+      "Tenth Schedule",
+      "Eleventh Schedule"
+    ],
+    "optionsHi": [
+      "आठवीं अनुसूची",
+      "नौवीं अनुसूची",
+      "दसवीं अनुसूची",
+      "ग्यारहवीं अनुसूची"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "The Tenth Schedule was inserted by the 52nd Constitutional Amendment Act, 1985 to curb political defections.",
+    "explanationHi": "दसवीं अनुसूची 52वें संविधान संशोधन अधिनियम, 1985 द्वारा दल-बदल रोकने हेतु जोड़ी गई थी।",
+    "shortTrick": "8th = 22 Languages | 10th = Anti-Defection (52nd, 1985) | 11th = Panchayats | 12th = Municipalities.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g01",
+    "subject": "ga",
+    "topic": "Constitutional Amendments",
+    "subjectId": "ga_polity",
+    "subSectionId": "ga_polity__constitution_basics",
+    "microTopicId": "ga_polity__constitution_basics__constitutional_amendments",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which Articles of the Indian Constitution were amended or inserted by the 106th Constitutional Amendment Act (Nari Shakti Vandan Adhiniyam) to provide 1/3rd reservation for women?",
+    "questionHi": "106वें संविधान संशोधन अधिनियम (नारी शक्ति वंदन अधिनियम) द्वारा महिलाओं को एक-तिहाई आरक्षण प्रदान करने हेतु किन अनुच्छेदों में संशोधन/सम्मिलन किया गया?",
+    "optionsEn": [
+      "Article 239AA only",
+      "Article 330A only",
+      "Article 332A only",
+      "All of the above (Articles 239AA, 330A, 332A)"
+    ],
+    "optionsHi": [
+      "केवल अनुच्छेद 239AA",
+      "केवल अनुच्छेद 330A",
+      "केवल अनुच्छेद 332A",
+      "उपरोक्त सभी (अनुच्छेद 239AA, 330A, 332A)"
+    ],
+    "correctIndex": 3,
+    "explanationEn": "The 106th Amendment Act (2023) amended Article 239AA (Delhi Assembly) and inserted Articles 330A (Lok Sabha), 332A (State Assemblies), and 334A (15-year sunset clause).",
+    "explanationHi": "106वें संविधान संशोधन (2023) ने अनुच्छेद 239AA में संशोधन किया तथा लोकसभा (330A), राज्य विधानसभाओं (332A) और अवधि (334A) के नए अनुच्छेद जोड़े।",
+    "shortTrick": "106th Amendment = 239AA + 330A + 332A + 334A (33% women quota).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g03",
+    "subject": "ga",
+    "topic": "Current Affairs 2025",
+    "subjectId": "ga_static_gk",
+    "subSectionId": "ga_static_gk__current_neighbours",
+    "microTopicId": "ga_static_gk__current_neighbours__current_affairs",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "What is the name of the world’s longest expressway tunnel (22.13 km) opened in China’s Xinjiang Uygur Autonomous Region?",
+    "questionHi": "चीन के शिनजियांग उइगुर स्वायत्त क्षेत्र में खोली गई विश्व की सबसे लंबी एक्सप्रेसवे सुरंग (22.13 किमी) का नाम क्या है?",
+    "optionsEn": [
+      "Karakoram Mega Tunnel",
+      "Pamir Victory Tunnel",
+      "Tianshan Shengli Tunnel",
+      "Silk Route Express Tunnel"
+    ],
+    "optionsHi": [
+      "काराकोरम मेगा सुरंग",
+      "पामीर विक्ट्री सुरंग",
+      "तियानशान शेंगली सुरंग",
+      "सिल्क रूट एक्सप्रेस सुरंग"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "The 22.13-km Tianshan Shengli Tunnel on the G0711 Urumqi–Yuli Expressway cuts through the Tianshan Mountains in Xinjiang, reducing a multi-hour mountain crossing to about 20 minutes.",
+    "explanationHi": "22.13 किमी लंबी तियानशान शेंगली सुरंग शिनजियांग के तियानशान पर्वत से गुजरती है और पहाड़ी पार करने का समय घटाकर लगभग 20 मिनट कर देती है।",
+    "shortTrick": "Tianshan Shengli Tunnel = World’s longest expressway tunnel (22.13 km, Xinjiang).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g04",
+    "subject": "ga",
+    "topic": "Government Schemes",
+    "subjectId": "ga_economy",
+    "subSectionId": "ga_economy__development_schemes",
+    "microTopicId": "ga_economy__development_schemes__govt_schemes",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "The PM-PRANAM (PM Programme for Restoration, Awareness, Nourishment and Amelioration of Mother Earth) scheme primarily aims to:",
+    "questionHi": "पीएम-प्रणाम (PM-PRANAM) योजना का मुख्य उद्देश्य क्या है?",
+    "optionsEn": [
+      "Promote heritage and religious tourism circuits",
+      "Reduce the use of chemical fertilizers by incentivizing alternative fertilizers",
+      "Provide monthly pension to small retail shopkeepers",
+      "Digitize rural land mutation records"
+    ],
+    "optionsHi": [
+      "धार्मिक और विरासत पर्यटन को बढ़ावा देना",
+      "वैकल्पिक उर्वरकों को प्रोत्साहित कर रासायनिक उर्वरकों का उपयोग कम करना",
+      "छोटे दुकानदारों को मासिक पेंशन प्रदान करना",
+      "ग्रामीण भूमि अभिलेखों का डिजिटलीकरण करना"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Announced in Union Budget 2023–24, PM-PRANAM incentivizes States/UTs to cut chemical fertilizer consumption by passing 50% of fertilizer subsidy savings back to them as grants.",
+    "explanationHi": "बजट 2023-24 में घोषित PM-PRANAM राज्यों को रासायनिक उर्वरकों की खपत घटाने और जैविक/वैकल्पिक उर्वरकों को बढ़ावा देने हेतु प्रोत्साहित करती है।",
+    "shortTrick": "PRANAM = Mother Earth nourishment = Chemical fertilizer reduction.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g05",
+    "subject": "ga",
+    "topic": "Indian Polity & New Criminal Laws",
+    "subjectId": "ga_polity",
+    "subSectionId": "ga_polity__judiciary_states",
+    "microTopicId": "ga_polity__judiciary_states__landmark_judgements_articles",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Under the Bharatiya Nyaya Sanhita (BNS), 2023, the colonial-era offence of \"Sedition\" (IPC Section 124A) has been replaced by which provision?",
+    "questionHi": "भारतीय न्याय संहिता (BNS), 2023 के अंतर्गत औपनिवेशिक काल के \"राजद्रोह\" (IPC धारा 124A) को किस प्रावधान से प्रतिस्थापित किया गया है?",
+    "optionsEn": [
+      "Section 150 (Acts endangering sovereignty, unity and integrity of India)",
+      "Section 302",
+      "Section 377",
+      "Section 420"
+    ],
+    "optionsHi": [
+      "धारा 150 (भारत की संप्रभुता, एकता और अखंडता को खतरे में डालने वाले कृत्य)",
+      "धारा 302",
+      "धारा 377",
+      "धारा 420"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "BNS Section 150 replaces IPC Section 124A (Sedition) and penalizes acts endangering the sovereignty, unity, and integrity of India (note: in the final notified BNS Act 2023, it was renumbered Section 152 from Bill clause 150, tested as Section 150 in SSC 2025).",
+    "explanationHi": "BNS में राजद्रोह (IPC 124A) के स्थान पर भारत की संप्रभुता, एकता व अखंडता को खतरे में डालने वाले कृत्यों का प्रावधान (बिल धारा 150 / अधिनियम धारा 152) किया गया है।",
+    "shortTrick": "Key BNS mapping: Sedition replaced -> Acts endangering sovereignty, unity & integrity.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g06",
+    "subject": "ga",
+    "topic": "World Geography & Boundaries",
+    "subjectId": "ga_geography",
+    "subSectionId": "ga_geography__physical_world",
+    "microTopicId": "ga_geography__physical_world__world_geography",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "The historical \"Curzon Line\" demarcated the proposed boundary between which two countries?",
+    "questionHi": "ऐतिहासिक \"कर्ज़न रेखा\" (Curzon Line) किन दो देशों के बीच की प्रस्तावित सीमा को दर्शाती है?",
+    "optionsEn": [
+      "India and Pakistan",
+      "Poland and Russia (USSR)",
+      "North and South Korea",
+      "USA and Canada"
+    ],
+    "optionsHi": [
+      "भारत और पाकिस्तान",
+      "पोलैंड और रूस (सोवियत संघ)",
+      "उत्तर और दक्षिण कोरिया",
+      "अमेरिका और कनाडा"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Proposed in 1919–20 by British Foreign Secretary Lord Curzon, the Curzon Line served as the eastern border basis between Poland and Soviet Russia/USSR.",
+    "explanationHi": "1919-20 में लॉर्ड कर्ज़न द्वारा प्रस्तावित कर्ज़न रेखा पोलैंड और रूस (तत्कालीन सोवियत संघ) के बीच की सीमा रेखा थी।",
+    "shortTrick": "Curzon Line = Poland–Russia; Radcliffe = India–Pakistan; 38th Parallel = Koreas.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g07",
+    "subject": "ga",
+    "topic": "Physical Geography",
+    "subjectId": "ga_geography",
+    "subSectionId": "ga_geography__physical_world",
+    "microTopicId": "ga_geography__physical_world__physical_geography",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which type of volcanic eruption is characterized by the most explosive activity, towering ash columns, and high-viscosity felsic lava?",
+    "questionHi": "किस प्रकार का ज्वालामुखी विस्फोट सर्वाधिक विस्फोटक गतिविधि, ऊँचे राख स्तंभ और उच्च-श्यानता (high-viscosity) वाले लावा के लिए जाना जाता है?",
+    "optionsEn": [
+      "Hawaiian",
+      "Strombolian",
+      "Plinian",
+      "Icelandic"
+    ],
+    "optionsHi": [
+      "हवाईयन",
+      "स्ट्रॉम्बोलियन",
+      "प्लिनियन (Plinian)",
+      "आइसलैंडिक"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Plinian (Vesuvian) eruptions — named after Pliny the Younger who described Mt. Vesuvius (79 CE) — involve silica-rich high-viscosity magma producing violently explosive gas/ash columns.",
+    "explanationHi": "प्लिनियन प्रकार के ज्वालामुखी विस्फोट (जैसे विसुवियस) उच्च-श्यानता वाले मैग्मा के कारण सबसे अधिक विस्फोटक होते हैं।",
+    "shortTrick": "Explosivity order (low -> high): Icelandic/Hawaiian < Strombolian < Vulcanian < Plinian.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g08",
+    "subject": "ga",
+    "topic": "Environment & Ecology",
+    "subjectId": "ga_geography",
+    "subSectionId": "ga_geography__environment_ecology",
+    "microTopicId": "ga_geography__environment_ecology__environment_ecology",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "In the nitrogen cycle, the biological process of \"Nitrification\" involves:",
+    "questionHi": "नाइट्रोजन चक्र में \"नाइट्रीकरण\" (Nitrification) की जैविक प्रक्रिया में क्या होता है?",
+    "optionsEn": [
+      "Conversion of atmospheric nitrogen gas directly to ammonia",
+      "Conversion of ammonia to nitrites and then to nitrates",
+      "Release of nitrogen gas back into the atmosphere",
+      "Direct absorption of nitrogen gas by animals"
+    ],
+    "optionsHi": [
+      "वायुमंडलीय नाइट्रोजन गैस का अमोनिया में रूपांतरण",
+      "अमोनिया का नाइट्राइट और फिर नाइट्रेट में रूपांतरण",
+      "नाइट्रोजन गैस का पुनः वायुमंडल में मुक्त होना",
+      "जंतुओं द्वारा नाइट्रोजन गैस का सीधा अवशोषण"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Nitrification is the two-step aerobic oxidation of ammonia (NH₃/NH₄⁺) into nitrites (NO₂⁻ by Nitrosomonas) and then nitrates (NO₃⁻ by Nitrobacter).",
+    "explanationHi": "नाइट्रीकरण में अमोनिया पहले नाइट्राइट (Nitrosomonas द्वारा) और फिर नाइट्रेट (Nitrobacter द्वारा) में ऑक्सीकृत होती है।",
+    "shortTrick": "Fixation: N₂->NH₃ | Nitrification: NH₃->NO₂⁻->NO₃⁻ | Denitrification: NO₃⁻->N₂.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g09",
+    "subject": "ga",
+    "topic": "Human Geography & Demographics",
+    "subjectId": "ga_geography",
+    "subSectionId": "ga_geography__indian_geo",
+    "microTopicId": "ga_geography__indian_geo__human_geo_tribes_demographics",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Assertion (A): In the Demographic Transition Model, India is currently in the late third stage. Reason (R): Birth rates are falling significantly while death rates have already stabilized at a low level. Select the correct option:",
+    "questionHi": "अभिकथन (A): जनसांख्यिकीय संक्रमण मॉडल में भारत वर्तमान में तीसरे चरण के उत्तरार्ध में है। कारण (R): जन्म दर में तेजी से गिरावट आ रही है जबकि मृत्यु दर पहले ही निम्न स्तर पर स्थिर हो चुकी है। सही विकल्प चुनिए:",
+    "optionsEn": [
+      "Both A and R are true, and R is the correct explanation of A",
+      "Both A and R are true, but R is not the correct explanation of A",
+      "A is true, but R is false",
+      "A is false, but R is true"
+    ],
+    "optionsHi": [
+      "A और R दोनों सत्य हैं, और R, A की सही व्याख्या है",
+      "A और R दोनों सत्य हैं, परंतु R, A की सही व्याख्या नहीं है",
+      "A सत्य है, परंतु R असत्य है",
+      "A असत्य है, परंतु R सत्य है"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Stage 3 (late expanding) is defined by rapidly declining fertility/birth rates alongside already-low mortality rates, matching India’s TFR decline (~2.0) and slowing growth rate.",
+    "explanationHi": "तीसरे चरण की विशेषता निम्न स्थिर मृत्यु दर के साथ जन्म दर में तेज गिरावट है, जो भारत की वर्तमान जनसांख्यिकीय स्थिति की सही व्याख्या करता है।",
+    "shortTrick": "DTM Stage 3 = Low death rate + falling birth rate.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g11",
+    "subject": "ga",
+    "topic": "Sports & Schemes",
+    "subjectId": "ga_static_gk",
+    "subSectionId": "ga_static_gk__awards_sports_days",
+    "microTopicId": "ga_static_gk__awards_sports_days__sports",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Under the State Level Khelo India Centres (SLKIC) component of the Khelo India scheme, how many Kendriya Vidyalayas were formally adopted in collaboration with KVS?",
+    "questionHi": "खेलो इंडिया योजना के राज्य स्तरीय खेलो इंडिया केंद्र (SLKIC) घटक के अंतर्गत KVS के सहयोग से कितने केंद्रीय विद्यालयों का चयन किया गया है?",
+    "optionsEn": [
+      "3",
+      "4",
+      "12",
+      "50"
+    ],
+    "optionsHi": [
+      "3",
+      "4",
+      "12",
+      "50"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Per PIB / Ministry of Youth Affairs & Sports data, 4 Kendriya Vidyalayas were adopted as SLKICs: KV Delhi Cantt, KV Gwalior, KV Sidhi, and KV Ghaziabad.",
+    "explanationHi": "युवा कार्यक्रम एवं खेल मंत्रालय (PIB) के अनुसार 4 केंद्रीय विद्यालयों (दिल्ली कैंट, ग्वालियर, सीधी, गाजियाबाद) को SLKIC के रूप में अपनाया गया है।",
+    "shortTrick": "Verified PIB figure: 4 KVs (Delhi Cantt, Gwalior, Sidhi, Ghaziabad).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g12",
+    "subject": "ga",
+    "topic": "Physics — Gravitation",
+    "subjectId": "ga_science",
+    "subSectionId": "ga_science__physics_chem",
+    "microTopicId": "ga_science__physics_chem__physics",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "If the radius of the Earth were to shrink by 1% while its mass remained constant, the acceleration due to gravity (g) on the Earth’s surface would:",
+    "questionHi": "यदि पृथ्वी का द्रव्यमान स्थिर रहते हुए उसकी त्रिज्या 1% कम हो जाए, तो पृथ्वी की सतह पर गुरुत्वीय त्वरण (g) में क्या परिवर्तन होगा?",
+    "optionsEn": [
+      "Rise by about 1%",
+      "Fall by about 2%",
+      "Rise by about 2%",
+      "Fall by about 1%"
+    ],
+    "optionsHi": [
+      "लगभग 1% बढ़ेगा",
+      "लगभग 2% घटेगा",
+      "लगभग 2% बढ़ेगा",
+      "लगभग 1% घटेगा"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Since g = GM / R², a fractional change Δg/g ≈ −2(ΔR/R). When R decreases by 1% (−1%), g increases by −2 × (−1%) = +2%.",
+    "explanationHi": "चूँकि g = GM / R², त्रिज्या में 1% कमी होने पर g लगभग 2 × 1% = 2% बढ़ जाता है।",
+    "shortTrick": "Inverse-square shortcut: R down by x% => g up by 2x% (for small x).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g16",
+    "subject": "ga",
+    "topic": "Current Affairs 2025",
+    "subjectId": "ga_static_gk",
+    "subSectionId": "ga_static_gk__current_neighbours",
+    "microTopicId": "ga_static_gk__current_neighbours__current_affairs",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "According to Oxford Economics’ Global Cities Index 2025, which pair of cities retained the top two global rankings?",
+    "questionHi": "ऑक्सफोर्ड इकोनॉमिक्स के ग्लोबल सिटीज इंडेक्स 2025 के अनुसार, किन दो शहरों ने विश्व में शीर्ष दो स्थान बरकरार रखे?",
+    "optionsEn": [
+      "Tokyo and Beijing",
+      "New York and London",
+      "Paris and Rome",
+      "Berlin and Moscow"
+    ],
+    "optionsHi": [
+      "टोक्यो और बीजिंग",
+      "न्यूयॉर्क और लंदन",
+      "पेरिस और रोम",
+      "बर्लिन और मॉस्को"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "New York (#1) and London (#2) retained the top two spots in Oxford Economics’ Global Cities Index 2025 across economics, human capital, and governance metrics.",
+    "explanationHi": "ऑक्सफोर्ड इकोनॉमिक्स ग्लोबल सिटीज इंडेक्स 2025 में न्यूयॉर्क (#1) और लंदन (#2) ने अपने शीर्ष दो स्थान बनाए रखे।",
+    "shortTrick": "Oxford Global Cities Index 2025 Top 2: New York & London.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g17",
+    "subject": "ga",
+    "topic": "Mughal Architecture",
+    "subjectId": "ga_history",
+    "subSectionId": "ga_history__art_culture",
+    "microTopicId": "ga_history__art_culture__indian_architecture",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Assertion (A): Humayun’s Tomb was the first major Mughal garden tomb in India and served as a direct architectural precursor to the Taj Mahal. Reason (R): It pioneered the Charbagh garden layout and double-domed structure later perfected in Mughal mausoleums. Choose the correct option:",
+    "questionHi": "अभिकथन (A): हुमायूँ का मकबरा भारत का पहला प्रमुख मुगल उद्यान-मकबरा था और ताजमहल का प्रत्यक्ष वास्तुशिल्प पूर्ववर्ती बना। कारण (R): इसने चारबाग उद्यान शैली और दोहरे गुंबद की संरचना की शुरुआत की। सही विकल्प चुनिए:",
+    "optionsEn": [
+      "Both A and R are true, and R correctly explains A",
+      "Both A and R are true, but R does not explain A",
+      "A is true, but R is false",
+      "A is false, but R is true"
+    ],
+    "optionsHi": [
+      "A और R दोनों सत्य हैं, और R, A की सही व्याख्या है",
+      "A और R दोनों सत्य हैं, परंतु R, A की सही व्याख्या नहीं है",
+      "A सत्य है, परंतु R असत्य है",
+      "A असत्य है, परंतु R सत्य है"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Built by Bega Begum (architect Mirak Mirza Ghiyas) in Delhi, Humayun’s Tomb introduced the Persian Charbagh garden and bulbous double dome that directly inspired the Taj Mahal.",
+    "explanationHi": "दिल्ली स्थित हुमायूँ के मकबरे ने चारबाग उद्यान और दोहरे गुंबद की वास्तुशैली आरंभ की, जिसने आगे चलकर ताजमहल को प्रेरित किया।",
+    "shortTrick": "Humayun’s Tomb = 1st Charbagh garden-tomb + double dome = precursor to Taj Mahal.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g21",
+    "subject": "ga",
+    "topic": "Current Affairs 2025",
+    "subjectId": "ga_static_gk",
+    "subSectionId": "ga_static_gk__current_neighbours",
+    "microTopicId": "ga_static_gk__current_neighbours__current_affairs",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "On Electrical Safety Day 2025 (26 June 2025), which official electrical safety mascot was unveiled by the Ministry of Power / Central Electricity Authority?",
+    "questionHi": "विद्युत सुरक्षा दिवस 2025 (26 जून 2025) पर विद्युत मंत्रालय / केंद्रीय विद्युत प्राधिकरण द्वारा कौन-सा आधिकारिक विद्युत सुरक्षा शुभंकर लॉन्च किया गया?",
+    "optionsEn": [
+      "Vidyut Mitra",
+      "Suraksha Shakti",
+      "Urja Rakshak",
+      "Bijli Veer"
+    ],
+    "optionsHi": [
+      "विद्युत मित्र",
+      "सुरक्षा शक्ति (Suraksha Shakti)",
+      "ऊर्जा रक्षक",
+      "बिजली वीर"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "On 26 June 2025 (Electrical Safety Day, theme \"Smart Energy, Safe Nation\"), MoS Power Shri Shripad Naik and CEA unveiled the \"Suraksha Shakti\" mascot.",
+    "explanationHi": "26 जून 2025 को विद्युत सुरक्षा दिवस (थीम: \"Smart Energy, Safe Nation\") पर \"सुरक्षा शक्ति\" शुभंकर का अनावरण किया गया।",
+    "shortTrick": "Electrical Safety Day (June 26, 2025) -> Mascot: Suraksha Shakti.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g26",
+    "subject": "ga",
+    "topic": "Current Affairs 2025 — Rankings",
+    "subjectId": "ga_static_gk",
+    "subSectionId": "ga_static_gk__current_neighbours",
+    "microTopicId": "ga_static_gk__current_neighbours__current_affairs",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "In the IMD World Competitiveness Ranking 2025, Switzerland ranked 1st globally in both 2024 and 2025 in which specific pillar?",
+    "questionHi": "IMD विश्व प्रतिस्पर्धात्मकता रैंकिंग 2025 में स्विट्ज़रलैंड 2024 और 2025 दोनों में किस स्तंभ में विश्व में प्रथम स्थान पर रहा?",
+    "optionsEn": [
+      "Business Efficiency",
+      "Infrastructure",
+      "Economic Performance",
+      "Employment"
+    ],
+    "optionsHi": [
+      "व्यापार दक्षता",
+      "बुनियादी ढाँचा (Infrastructure)",
+      "आर्थिक प्रदर्शन",
+      "रोजगार"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Switzerland reclaimed #1 overall in IMD World Competitiveness Ranking 2025 and held #1 globally in Infrastructure in both 2024 and 2025.",
+    "explanationHi": "IMD विश्व प्रतिस्पर्धात्मकता रैंकिंग 2025 में स्विट्ज़रलैंड समग्र रूप से प्रथम रहा और 2024 व 2025 दोनों में बुनियादी ढाँचे (Infrastructure) में #1 रहा।",
+    "shortTrick": "IMD 2025: Switzerland #1 overall and #1 in Infrastructure (2024 & 2025).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g27",
+    "subject": "ga",
+    "topic": "Environment & Government Schemes",
+    "subjectId": "ga_geography",
+    "subSectionId": "ga_geography__environment_ecology",
+    "microTopicId": "ga_geography__environment_ecology__biodiversity",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Evaluate the statements about the MISHTI Scheme: 1. It promotes mangrove plantation along India’s coastline using scientific techniques. 2. It was announced in Union Budget 2023–24. 3. It allows private commercial leasing of protected mangrove zones. Which are correct?",
+    "questionHi": "मिष्टी (MISHTI) योजना के बारे में कथनों का मूल्यांकन कीजिए: 1. यह वैज्ञानिक तकनीकों से भारत के तटीय क्षेत्रों में मैंग्रोव वृक्षारोपण को बढ़ावा देती है। 2. इसकी घोषणा बजट 2023-24 में हुई थी। 3. यह संरक्षित मैंग्रोव क्षेत्रों को वाणिज्यिक पट्टे पर देने की अनुमति देती है। कौन-से सही हैं?",
+    "optionsEn": [
+      "1 and 2 only",
+      "2 and 3 only",
+      "1 and 3 only",
+      "All 1, 2, and 3"
+    ],
+    "optionsHi": [
+      "केवल 1 और 2",
+      "केवल 2 और 3",
+      "केवल 1 और 3",
+      "1, 2 और 3 सभी"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "MISHTI (Mangrove Initiative for Shoreline Habitats & Tangible Incomes) was introduced in Budget 2023–24 for scientific mangrove restoration via MGNREGS/CAMPA convergence; it does NOT permit commercial leasing of mangrove zones.",
+    "explanationHi": "MISHTI (बजट 2023-24) तटीय मैंग्रोव संरक्षण एवं वैज्ञानिक वृक्षारोपण से जुड़ी है; यह वाणिज्यिक पट्टे (leasing) की अनुमति नहीं देती।",
+    "shortTrick": "MISHTI = Mangrove Initiative (Budget 2023–24); strictly conservation-focused.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g29",
+    "subject": "ga",
+    "topic": "Indian Classical Music",
+    "subjectId": "ga_static_gk",
+    "subSectionId": "ga_static_gk__culture_arts",
+    "microTopicId": "ga_static_gk__culture_arts__dances_music",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "In Hindustani classical music’s 16-beat Teen Taal, on which matra (beat) does the \"Khali\" (unstressed wave) fall?",
+    "questionHi": "हिंदुस्तानी शास्त्रीय संगीत के 16 मात्राओं वाले \"तीन ताल\" में \"खाली\" किस मात्रा पर पड़ती है?",
+    "optionsEn": [
+      "1st matra",
+      "5th matra",
+      "9th matra",
+      "13th matra"
+    ],
+    "optionsHi": [
+      "1ली मात्रा",
+      "5वीं मात्रा",
+      "9वीं मात्रा",
+      "13वीं मात्रा"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Teen Taal has 4 equal vibhags of 4 matras each (4-4-4-4): Sam on 1st, Tali on 5th and 13th, and Khali on the 9th matra.",
+    "explanationHi": "तीन ताल (16 मात्राएँ, 4-4-4-4 विभाग) में सम 1ली, ताली 5वीं व 13वीं और खाली 9वीं मात्रा पर होती है।",
+    "shortTrick": "Teen Taal beats: 1 (Sam/X), 5 (Tali/2), 9 (Khali/0), 13 (Tali/3).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g01",
+    "subject": "ga",
+    "topic": "New Criminal Laws (2023)",
+    "subjectId": "ga_polity",
+    "subSectionId": "ga_polity__judiciary_states",
+    "microTopicId": "ga_polity__judiciary_states__landmark_judgements_articles",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Consider the following pairs of India’s new criminal laws (effective 1 July 2024) and the colonial Acts they replaced: 1. Bharatiya Nyaya Sanhita (BNS) — Indian Penal Code, 1860. 2. Bharatiya Nagarik Suraksha Sanhita (BNSS) — Code of Criminal Procedure, 1973. 3. Bharatiya Sakshya Adhiniyam (BSA) — Indian Evidence Act, 1872. How many pairs are correctly matched?",
+    "questionHi": "भारत के नए आपराधिक कानूनों (1 जुलाई 2024 से प्रभावी) और उनके द्वारा प्रतिस्थापित पुराने अधिनियमों के युग्मों पर विचार कीजिए: 1. भारतीय न्याय संहिता (BNS) — IPC, 1860। 2. भारतीय नागरिक सुरक्षा संहिता (BNSS) — CrPC, 1973। 3. भारतीय साक्ष्य अधिनियम (BSA) — भारतीय साक्ष्य अधिनियम, 1872। कितने युग्म सही सुमेलित हैं?",
+    "optionsEn": [
+      "Only one pair",
+      "Only two pairs",
+      "All three pairs",
+      "None of the pairs"
+    ],
+    "optionsHi": [
+      "केवल एक युग्म",
+      "केवल दो युग्म",
+      "तीनों युग्म",
+      "कोई भी युग्म नहीं"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "All three mappings are exact: BNS replaced IPC (1860), BNSS replaced CrPC (1973), and BSA replaced the Indian Evidence Act (1872), effective 1 July 2024.",
+    "explanationHi": "तीनों युग्म पूर्णतः सही हैं: BNS ने IPC (1860), BNSS ने CrPC (1973) और BSA ने भारतीय साक्ष्य अधिनियम (1872) को प्रतिस्थापित किया।",
+    "shortTrick": "Mnemonic: Nyaya=IPC, Suraksha=CrPC, Sakshya=Evidence (effective 1 Jul 2024).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g02",
+    "subject": "ga",
+    "topic": "Space Missions — ISRO",
+    "subjectId": "ga_static_gk",
+    "subSectionId": "ga_static_gk__orgs_places_misc",
+    "microTopicId": "ga_static_gk__orgs_places_misc__defence_space_missions",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Assertion (A): ISRO’s LVM3 (formerly GSLV Mk-III) has been human-rated as HLVM3 for the Gaganyaan crewed mission. Reason (R): It uses a cryogenic upper stage (C25) powered by liquid oxygen and liquid hydrogen to lift heavy payloads into Low Earth Orbit. Choose the correct option:",
+    "questionHi": "अभिकथन (A): इसरो के LVM3 (पूर्व GSLV Mk-III) को गगनयान मानवयुक्त मिशन के लिए HLVM3 के रूप में मानव-रेटेड किया गया है। कारण (R): यह लो अर्थ ऑर्बिट में भारी पेलोड ले जाने हेतु द्रव ऑक्सीजन और द्रव हाइड्रोजन आधारित क्रायोजेनिक ऊपरी चरण (C25) का उपयोग करता है। सही विकल्प चुनिए:",
+    "optionsEn": [
+      "Both A and R are true, and R correctly explains A",
+      "Both A and R are true, but R does not explain A",
+      "A is true, but R is false",
+      "A is false, but R is true"
+    ],
+    "optionsHi": [
+      "A और R दोनों सत्य हैं, और R, A की सही व्याख्या है",
+      "A और R दोनों सत्य हैं, परंतु R, A की सही व्याख्या नहीं है",
+      "A सत्य है, परंतु R असत्य है",
+      "A असत्य है, परंतु R सत्य है"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "HLVM3 is the human-rated version of ISRO’s heaviest operational rocket LVM3, whose high-thrust solid/liquid stages and C25 LOX+LH₂ cryogenic stage provide the heavy-lift capacity (~8 tonnes to LEO) required for the Gaganyaan crew module.",
+    "explanationHi": "HLVM3, इसरो के सबसे भारी रॉकेट LVM3 का मानव-रेटेड संस्करण है, जिसका क्रायोजेनिक चरण (LOX+LH₂) गगनयान क्रू मॉड्यूल हेतु आवश्यक भारी लिफ्ट क्षमता प्रदान करता है।",
+    "shortTrick": "Gaganyaan launcher = HLVM3 (Human-rated LVM3 with C25 cryogenic stage).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g03",
+    "subject": "ga",
+    "topic": "Polity — Finance Commission",
+    "subjectId": "ga_polity",
+    "subSectionId": "ga_polity__bodies_local",
+    "microTopicId": "ga_polity__bodies_local__constitutional_bodies",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Evaluate the statements regarding the Finance Commission of India: 1. It is a quasi-judicial constitutional body constituted every five years by the President under Article 280. 2. Its recommendations on Centre-State tax devolution are legally binding on the Union Government. Which statement(s) is/are correct?",
+    "questionHi": "भारत के वित्त आयोग के बारे में कथनों का मूल्यांकन कीजिए: 1. यह अनुच्छेद 280 के अंतर्गत राष्ट्रपति द्वारा प्रत्येक पाँच वर्ष में गठित एक अर्ध-न्यायिक संवैधानिक निकाय है। 2. केंद्र-राज्य कर हस्तांतरण पर इसकी सिफारिशें केंद्र सरकार के लिए कानूनी रूप से बाध्यकारी हैं। कौन-सा/से कथन सही है/हैं?",
+    "optionsEn": [
+      "Only 1",
+      "Only 2",
+      "Both 1 and 2",
+      "Neither 1 nor 2"
+    ],
+    "optionsHi": [
+      "केवल 1",
+      "केवल 2",
+      "1 और 2 दोनों",
+      "न तो 1 और न ही 2"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Statement 1 is correct (Article 280; 16th FC chaired by Dr. Arvind Panagariya). Statement 2 is FALSE: Finance Commission recommendations are strictly advisory, not legally binding.",
+    "explanationHi": "कथन 1 सही है (अनुच्छेद 280)। कथन 2 असत्य है क्योंकि वित्त आयोग की सिफारिशें केवल सलाहकारी (advisory) होती हैं, बाध्यकारी नहीं।",
+    "shortTrick": "Finance Commission (Art 280) = Constitutional + Advisory (NOT binding).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g04",
+    "subject": "ga",
+    "topic": "Indian Geography — Monsoon",
+    "subjectId": "ga_geography",
+    "subSectionId": "ga_geography__indian_geo",
+    "microTopicId": "ga_geography__indian_geo__climate_monsoon",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Assertion (A): The leeward (eastern) side of the Western Ghats, including parts of the Deccan Plateau, receives significantly lower rainfall than the windward Konkan–Malabar coast. Reason (R): Moisture-laden Southwest Monsoon winds ascend the western slopes, cool adiabatically to cause heavy orographic rainfall, and descend dry on the eastern side. Select the right option:",
+    "questionHi": "अभिकथन (A): पश्चिमी घाट के पवनाभिमुख कोंकण-मालाबार तट की तुलना में पूर्वी (पवनविमुख) दक्कन पठार क्षेत्र में काफी कम वर्षा होती है। कारण (R): नमी युक्त दक्षिण-पश्चिम मानसून पवनें पश्चिमी ढलान पर चढ़कर पर्वतीय वर्षा करती हैं और पूर्वी ढलान पर शुष्क होकर उतरती हैं। सही विकल्प चुनिए:",
+    "optionsEn": [
+      "Both A and R are true, and R correctly explains A",
+      "Both A and R are true, but R does not explain A",
+      "A is true, but R is false",
+      "A is false, but R is true"
+    ],
+    "optionsHi": [
+      "A और R दोनों सत्य हैं, और R, A की सही व्याख्या है",
+      "A और R दोनों सत्य हैं, परंतु R, A की सही व्याख्या नहीं है",
+      "A सत्य है, परंतु R असत्य है",
+      "A असत्य है, परंतु R सत्य है"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "The rain-shadow effect of the Western Ghats explains why windward coastal stations (e.g., Mangalore, Mumbai) receive >200 cm rain while leeward Pune/interior Deccan receives far less.",
+    "explanationHi": "पश्चिमी घाट का वृष्टि-छाया (rain-shadow) प्रभाव दक्कन के आंतरिक भागों में कम वर्षा की सटीक वैज्ञानिक व्याख्या करता है।",
+    "shortTrick": "Windward = heavy orographic rain; Leeward = dry rain-shadow zone.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g05",
+    "subject": "ga",
+    "topic": "Government Schemes",
+    "subjectId": "ga_economy",
+    "subSectionId": "ga_economy__development_schemes",
+    "microTopicId": "ga_economy__development_schemes__govt_schemes",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Consider the statements about PM Surya Ghar: Muft Bijli Yojana (2024): 1. It aims to provide up to 300 units of free electricity per month to 1 crore households via rooftop solar installations. 2. It provides direct central financial subsidy up to ₹78,000 for 3 kW or larger residential rooftop systems. Which is/are correct?",
+    "questionHi": "पीएम सूर्य घर: मुफ्त बिजली योजना (2024) के संदर्भ में कथनों पर विचार कीजिए: 1. इसका लक्ष्य रूफटॉप सोलर द्वारा 1 करोड़ परिवारों को प्रति माह 300 यूनिट तक मुफ्त बिजली प्रदान करना है। 2. यह 3 kW या अधिक की आवासीय प्रणाली हेतु ₹78,000 तक की सीधी केंद्रीय सब्सिडी देती है। कौन-सा/से सही है/हैं?",
+    "optionsEn": [
+      "Only 1",
+      "Only 2",
+      "Both 1 and 2",
+      "Neither 1 nor 2"
+    ],
+    "optionsHi": [
+      "केवल 1",
+      "केवल 2",
+      "1 और 2 दोनों",
+      "न तो 1 और न ही 2"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Both statements are accurate: PM Surya Ghar targets 1 crore households with up to 300 free units/month and offers subsidy of ₹30,000 (1 kW), ₹60,000 (2 kW), and ₹78,000 (3 kW+).",
+    "explanationHi": "दोनों कथन सत्य हैं: 1 करोड़ घरों को 300 यूनिट तक मुफ्त बिजली तथा 1 kW पर ₹30,000, 2 kW पर ₹60,000 और 3 kW+ पर ₹78,000 सब्सिडी।",
+    "shortTrick": "PM Surya Ghar = 1 crore homes, 300 free units/month, max ₹78,000 subsidy.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g06",
+    "subject": "ga",
+    "topic": "Temple Architecture",
+    "subjectId": "ga_history",
+    "subSectionId": "ga_history__art_culture",
+    "microTopicId": "ga_history__art_culture__indian_architecture",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which architectural feature distinctly differentiates South Indian Dravida temple architecture from North Indian Nagara temples?",
+    "questionHi": "कौन-सी वास्तुशिल्प विशेषता दक्षिण भारतीय द्रविड़ मंदिर शैली को उत्तर भारतीय नागर मंदिर शैली से स्पष्ट रूप से अलग करती है?",
+    "optionsEn": [
+      "Presence of a sanctum sanctorum (Garbhagriha)",
+      "Stepped pyramidal Vimana and towering gateway Gopurams enclosing a compound wall",
+      "Curvilinear beehive-shaped Shikhara crowned by an Amalaka",
+      "Absence of water tanks within temple premises"
+    ],
+    "optionsHi": [
+      "गर्भगृह (Garbhagriha) की उपस्थिति",
+      "सीढ़ीदार पिरामिडनुमा विमान (Vimana), चारदीवारी और भव्य गोपुरम प्रवेशद्वार",
+      "आमलक से सुसज्जित वक्ररेखीय मधुमक्खी-छत्ते जैसा शिखर",
+      "मंदिर परिसर में जलकुंड (कल्याणी) का अभाव"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Dravida temples (e.g., Brihadisvara, Meenakshi) are enclosed within boundary walls with monumental Gopuram gateways, stepped pyramidal Vimanas, and temple tanks (Kalyani), whereas Nagara temples have curvilinear Shikharas with Amalaka.",
+    "explanationHi": "द्रविड़ शैली के मंदिरों में चारदीवारी, भव्य गोपुरम प्रवेशद्वार, सीढ़ीदार पिरामिडनुमा विमान और जलकुंड होते हैं, जबकि नागर शैली में वक्र शिखर व आमलक होता है।",
+    "shortTrick": "Nagara = Curvilinear Shikhara + Amalaka | Dravida = Pyramidal Vimana + Gopuram.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g07",
+    "subject": "ga",
+    "topic": "Indian Classical Music",
+    "subjectId": "ga_static_gk",
+    "subSectionId": "ga_static_gk__culture_arts",
+    "microTopicId": "ga_static_gk__culture_arts__dances_music",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "In Hindustani classical music, \"Jhaptaal\" consists of 10 matras divided asymmetrically into four vibhags (2-3-2-3). On which matra does the Khali fall?",
+    "questionHi": "हिंदुस्तानी शास्त्रीय संगीत में \"झपताल\" की 10 मात्राएँ चार विभागों (2-3-2-3) में बँटी होती हैं। इसमें \"खाली\" किस मात्रा पर आती है?",
+    "optionsEn": [
+      "3rd matra",
+      "6th matra",
+      "8th matra",
+      "9th matra"
+    ],
+    "optionsHi": [
+      "3री मात्रा",
+      "6ठी मात्रा",
+      "8वीं मात्रा",
+      "9वीं मात्रा"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Jhaptaal (10 matras, 2-3-2-3): Sam on 1st, Tali on 3rd and 8th, and Khali on the 6th matra (start of the 3rd vibhag).",
+    "explanationHi": "झपताल (10 मात्रा, 2-3-2-3) में सम 1ली, ताली 3री व 8वीं तथा खाली 6ठी मात्रा पर पड़ती है।",
+    "shortTrick": "Jhaptaal divisions: 1-2 | 3-4-5 | 6(Khali)-7 | 8-9-10.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g08",
+    "subject": "ga",
+    "topic": "Classical Dances of India",
+    "subjectId": "ga_history",
+    "subSectionId": "ga_history__art_culture",
+    "microTopicId": "ga_history__art_culture__classical_dances",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which classical dance form of India originated in the 15th-century Vaishnava monasteries (Sattras) of Assam under the saint-reformer Srimanta Sankardeva?",
+    "questionHi": "भारत का कौन-सा शास्त्रीय नृत्य 15वीं शताब्दी में असम के वैष्णव मठों (सत्रों) में संत श्रीमंत शंकरदेव के मार्गदर्शन में विकसित हुआ?",
+    "optionsEn": [
+      "Manipuri",
+      "Odissi",
+      "Sattriya",
+      "Kathakali"
+    ],
+    "optionsHi": [
+      "मणिपुरी",
+      "ओडिसी",
+      "सत्रिया (Sattriya)",
+      "कथकली"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Sattriya was introduced by 15th-century Vaishnava saint Srimanta Sankardeva in Assam’s Sattras and recognized as India’s 8th classical dance by Sangeet Natak Akademi in 2000.",
+    "explanationHi": "सत्रिया नृत्य का विकास असम के सत्रों में संत श्रीमंत शंकरदेव ने किया था; वर्ष 2000 में इसे शास्त्रीय नृत्य की मान्यता मिली।",
+    "shortTrick": "Sattriya = Assam + Srimanta Sankardeva + Sangeet Natak Akademi (2000).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g09",
+    "subject": "ga",
+    "topic": "Physics — Space & Gravitation",
+    "subjectId": "ga_science",
+    "subSectionId": "ga_science__physics_chem",
+    "microTopicId": "ga_science__physics_chem__physics",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "What is the approximate escape velocity required for an object to break free from Earth’s gravitational pull without further propulsion, and does it depend on the object’s mass?",
+    "questionHi": "पृथ्वी के गुरुत्वाकर्षण से बिना अतिरिक्त प्रणोदन के बाहर निकलने के लिए आवश्यक पलायन वेग (escape velocity) लगभग कितना है, और क्या यह पिंड के द्रव्यमान पर निर्भर करता है?",
+    "optionsEn": [
+      "7.9 km/s; depends on the object’s mass",
+      "11.2 km/s; independent of the object’s mass",
+      "11.2 km/s; proportional to the object’s mass",
+      "9.8 km/s; independent of the object’s mass"
+    ],
+    "optionsHi": [
+      "7.9 किमी/से; पिंड के द्रव्यमान पर निर्भर",
+      "11.2 किमी/से; पिंड के द्रव्यमान से स्वतंत्र",
+      "11.2 किमी/से; पिंड के द्रव्यमान के समानुपाती",
+      "9.8 किमी/से; पिंड के द्रव्यमान से स्वतंत्र"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Escape velocity v_e = √(2GM/R) = √(2gR) ≈ 11.2 km/s on Earth. Because mass m of the launched object cancels out, v_e is independent of the object’s mass.",
+    "explanationHi": "पृथ्वी का पलायन वेग v_e = √(2gR) ≈ 11.2 किमी/सेकंड होता है और यह प्रक्षेपित वस्तु के द्रव्यमान पर निर्भर नहीं करता।",
+    "shortTrick": "Orbital velocity (LEO) ≈ 7.9 km/s; Escape velocity = √2 × 7.9 ≈ 11.2 km/s.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g11",
+    "subject": "ga",
+    "topic": "Environment — Ramsar & Wetlands",
+    "subjectId": "ga_geography",
+    "subSectionId": "ga_geography__environment_ecology",
+    "microTopicId": "ga_geography__environment_ecology__environmental_acts_climate_bodies",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Evaluate the statements on the Ramsar Convention (1971): 1. It is an intergovernmental treaty adopted in Ramsar, Iran, for the conservation and wise use of wetlands. 2. The Montreux Record is a register of Ramsar sites where ecological changes have occurred or are occurring due to human interference. Which is/are correct?",
+    "questionHi": "रामसर कन्वेंशन (1971) पर कथनों का मूल्यांकन कीजिए: 1. यह आर्द्रभूमियों के संरक्षण और विवेकपूर्ण उपयोग हेतु ईरान के रामसर में अपनाई गई अंतर-सरकारी संधि है। 2. मॉन्ट्रेक्स रिकॉर्ड उन रामसर स्थलों की सूची है जहाँ मानवीय हस्तक्षेप से पारिस्थितिक परिवर्तन हुए हैं। कौन-सा/से सही है/हैं?",
+    "optionsEn": [
+      "Only 1",
+      "Only 2",
+      "Both 1 and 2",
+      "Neither 1 nor 2"
+    ],
+    "optionsHi": [
+      "केवल 1",
+      "केवल 2",
+      "1 और 2 दोनों",
+      "न तो 1 और न ही 2"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Both statements are true. India has two sites currently on the Montreux Record: Keoladeo National Park (Rajasthan) and Loktak Lake (Manipur) (Chilika Lake was removed after successful restoration).",
+    "explanationHi": "दोनों कथन सत्य हैं। भारत के केवलादेव राष्ट्रीय उद्यान (राजस्थान) और लोकटक झील (मणिपुर) मॉन्ट्रेक्स रिकॉर्ड में शामिल हैं।",
+    "shortTrick": "Montreux Record = threatened Ramsar sites (India: Keoladeo & Loktak).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g12",
+    "subject": "ga",
+    "topic": "Polity — Emergency Provisions",
+    "subjectId": "ga_polity",
+    "subSectionId": "ga_polity__union_govt",
+    "microTopicId": "ga_polity__union_govt__emergency_provisions",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which Constitutional Amendment replaced the ground of \"internal disturbance\" with \"armed rebellion\" for proclaiming a National Emergency under Article 352?",
+    "questionHi": "किस संविधान संशोधन द्वारा अनुच्छेद 352 के तहत राष्ट्रीय आपातकाल की उद्घोषणा में \"आंतरिक अशांति\" के स्थान पर \"सशस्त्र विद्रोह\" शब्द जोड़ा गया?",
+    "optionsEn": [
+      "42nd Amendment Act, 1976",
+      "44th Amendment Act, 1978",
+      "52nd Amendment Act, 1985",
+      "86th Amendment Act, 2002"
+    ],
+    "optionsHi": [
+      "42वाँ संशोधन अधिनियम, 1976",
+      "44वाँ संशोधन अधिनियम, 1978",
+      "52वाँ संशोधन अधिनियम, 1985",
+      "86वाँ संशोधन अधिनियम, 2002"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "The 44th Constitutional Amendment Act (1978) replaced \"internal disturbance\" with \"armed rebellion\", mandated written Cabinet advice, and reduced parliamentary approval window from 2 months to 1 month.",
+    "explanationHi": "44वें संविधान संशोधन (1978) ने \"आंतरिक अशांति\" को \"सशस्त्र विद्रोह\" से बदला तथा मंत्रिमंडल की लिखित सिफारिश व 1 माह में संसदीय स्वीकृति अनिवार्य की।",
+    "shortTrick": "44th Amendment (1978) = Armed rebellion + 1-month approval + Art 20 & 21 never suspended.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g15",
+    "subject": "ga",
+    "topic": "Modern History — Acts & Reforms",
+    "subjectId": "ga_history",
+    "subSectionId": "ga_history__modern",
+    "microTopicId": "ga_history__modern__constitutional_developments",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which Charter Act ended the East India Company’s commercial activities altogether, making it a purely administrative body and designating the Governor-General of Bengal as the Governor-General of India?",
+    "questionHi": "किस चार्टर अधिनियम ने ईस्ट इंडिया कंपनी की वाणिज्यिक गतिविधियों को पूरी तरह समाप्त कर इसे विशुद्ध प्रशासनिक निकाय बना दिया तथा बंगाल के गवर्नर-जनरल को भारत का गवर्नर-जनरल बनाया?",
+    "optionsEn": [
+      "Charter Act of 1813",
+      "Charter Act of 1833",
+      "Charter Act of 1853",
+      "Government of India Act, 1858"
+    ],
+    "optionsHi": [
+      "चार्टर अधिनियम, 1813",
+      "चार्टर अधिनियम, 1833",
+      "चार्टर अधिनियम, 1853",
+      "भारत सरकार अधिनियम, 1858"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "The Charter Act of 1833 ended the Company’s remaining tea/China trade monopoly and made Lord William Bentinck the first Governor-General of India.",
+    "explanationHi": "1833 के चार्टर अधिनियम ने कंपनी का व्यापारिक एकाधिकार पूर्णतः समाप्त किया और लॉर्ड विलियम बेंटिंक को भारत का पहला गवर्नर-जनरल बनाया।",
+    "shortTrick": "1813 = ended trade except tea/China | 1833 = ended ALL trade + GG of India (Bentinck).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g16",
+    "subject": "ga",
+    "topic": "Indian Geography — Plateaus & Rivers",
+    "subjectId": "ga_geography",
+    "subSectionId": "ga_geography__indian_geo",
+    "microTopicId": "ga_geography__indian_geo__mountains_plateaus",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Assertion (A): The Chotanagpur Plateau is often termed the \"Ruhr of India\". Reason (R): It is richly endowed with coal, iron ore, and mica deposits and is drained by the Damodar, Subarnarekha, and Barakar rivers. Select the right option:",
+    "questionHi": "अभिकथन (A): छोटानागपुर पठार को प्रायः \"भारत का रूर (Ruhr of India)\" कहा जाता है। कारण (R): यह कोयला, लौह अयस्क व अभ्रक से समृद्ध है और दामोदर, सुवर्णरेखा व बराकर नदियों द्वारा अपवाहित होता है। सही विकल्प चुनिए:",
+    "optionsEn": [
+      "Both A and R are true, and R correctly explains A",
+      "Both A and R are true, but R does not explain A",
+      "A is true, but R is false",
+      "A is false, but R is true"
+    ],
+    "optionsHi": [
+      "A और R दोनों सत्य हैं, और R, A की सही व्याख्या है",
+      "A और R दोनों सत्य हैं, परंतु R, A की सही व्याख्या नहीं है",
+      "A सत्य है, परंतु R असत्य है",
+      "A असत्य है, परंतु R सत्य है"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Like Germany’s industrial Ruhr valley, the Chotanagpur Plateau (Jharkhand and adjoining belts) holds dense coalfields (Jharia, Bokaro), iron ore, and river basins (Damodar, Subarnarekha), making it India’s mineral heartland.",
+    "explanationHi": "जर्मनी की रूर घाटी की भाँति छोटानागपुर पठार कोयला (झरिया, बोकारो), लौह अयस्क और दामोदर-सुवर्णरेखा नदी बेसिन के कारण भारत का खनिज हृदय कहलाता है।",
+    "shortTrick": "Chotanagpur rivers = Damodar, Subarnarekha, Barakar (NOT Chambal/Betwa).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g18",
+    "subject": "ga",
+    "topic": "Polity — Seventh Schedule",
+    "subjectId": "ga_polity",
+    "subSectionId": "ga_polity__constitution_basics",
+    "microTopicId": "ga_polity__constitution_basics__schedules",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Under the 42nd Constitutional Amendment Act (1976), which group of subjects was transferred from the State List to the Concurrent List in the Seventh Schedule?",
+    "questionHi": "42वें संविधान संशोधन अधिनियम (1976) द्वारा सातवीं अनुसूची के अंतर्गत किन विषयों को राज्य सूची से समवर्ती सूची में स्थानांतरित किया गया?",
+    "optionsEn": [
+      "Police, Public Health, and Agriculture",
+      "Education, Forests, Weights & Measures, Protection of Wild Animals & Birds, and Administration of Justice",
+      "Defence, Railways, and Atomic Energy",
+      "Betting, Gambling, and Local Government"
+    ],
+    "optionsHi": [
+      "पुलिस, लोक स्वास्थ्य और कृषि",
+      "शिक्षा, वन, माप-तौल, वन्यजीव एवं पक्षी संरक्षण तथा न्याय प्रशासन",
+      "रक्षा, रेलवे और परमाणु ऊर्जा",
+      "जुआ, सट्टा और स्थानीय स्वशासन"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "The 42nd Amendment moved five subjects from State List to Concurrent List: Education, Forests, Weights & Measures, Protection of Wild Animals & Birds, and Administration of Justice (constitution of courts except SC/HCs).",
+    "explanationHi": "42वें संशोधन (1976) ने 5 विषयों — शिक्षा, वन, माप-तौल, वन्यजीव व पक्षी संरक्षण तथा न्याय प्रशासन — को राज्य सूची से समवर्ती सूची में स्थानांतरित किया।",
+    "shortTrick": "5 subjects shifted by 42nd Amendment: Education, Forests, Wildlife, Weights/Measures, Justice.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g20",
+    "subject": "ga",
+    "topic": "Tribal & Folk Festivals",
+    "subjectId": "ga_static_gk",
+    "subSectionId": "ga_static_gk__culture_arts",
+    "microTopicId": "ga_static_gk__culture_arts__festivals",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which harvest festival of Nagaland is celebrated annually from 1 to 10 December at Kisama Heritage Village to showcase the unity of all Naga tribes?",
+    "questionHi": "नागालैंड का कौन-सा प्रसिद्ध उत्सव सभी नागा जनजातियों की एकता और संस्कृति को प्रदर्शित करने हेतु प्रतिवर्ष 1 से 10 दिसंबर तक किसामा हेरिटेज विलेज में मनाया जाता है?",
+    "optionsEn": [
+      "Chapchar Kut",
+      "Hornbill Festival",
+      "Wangala Festival",
+      "Losar Festival"
+    ],
+    "optionsHi": [
+      "चापचर कुट",
+      "हॉर्नबिल उत्सव (Hornbill Festival)",
+      "वांगला उत्सव",
+      "लोसार उत्सव"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Known as the \"Festival of Festivals\", the Hornbill Festival is celebrated every year (Dec 1–10) at Kisama near Kohima, Nagaland (Chapchar Kut = Mizoram, Wangala = Meghalaya, Losar = Ladakh/Arunachal).",
+    "explanationHi": "\"उत्सवों का उत्सव\" कहलाने वाला हॉर्नबिल महोत्सव प्रतिवर्ष 1–10 दिसंबर को नागालैंड के किसामा (कोहिमा) में मनाया जाता है।",
+    "shortTrick": "Hornbill = Nagaland | Chapchar Kut = Mizoram | Wangala = Meghalaya (Garo).",
     "createdBy": "ssc_pyq_curated_bank"
   },
   {
@@ -5449,6 +7249,966 @@
     "explanationEn": "The National Flag (designed by Pingali Venkayya, adopted on 22 July 1947) has a width-to-length ratio of 2 : 3 with a 24-spoke navy-blue Ashoka Chakra.",
     "explanationHi": "तिरंगे (डिजाइनर: पिंगली वेंकैया, अपनाया गया: 22 जुलाई 1947) की चौड़ाई : लंबाई का अनुपात 2 : 3 है।",
     "shortTrick": "Width : Length = 2 : 3; Adopted on 22 July 1947.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_001",
+    "subject": "ga",
+    "topic": "Indian Polity",
+    "subjectId": "ga_polity",
+    "subSectionId": "ga_polity__union_govt",
+    "microTopicId": "ga_polity__union_govt__parliament",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Under which Article of the Indian Constitution can the President summon a Joint Sitting of both Houses of Parliament?",
+    "questionHi": "भारतीय संविधान के किस अनुच्छेद के अंतर्गत राष्ट्रपति संसद के दोनों सदनों की संयुक्त बैठक बुला सकता है?",
+    "optionsEn": [
+      "Article 108",
+      "Article 110",
+      "Article 112",
+      "Article 123"
+    ],
+    "optionsHi": [
+      "अनुच्छेद 108",
+      "अनुच्छेद 110",
+      "अनुच्छेद 112",
+      "अनुच्छेद 123"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Article 108 provides for a Joint Sitting of Lok Sabha and Rajya Sabha to resolve a deadlock on an Ordinary Bill; it is presided over by the Lok Sabha Speaker.",
+    "explanationHi": "अनुच्छेद 108 के तहत राष्ट्रपति संयुक्त बैठक बुलाते हैं और इसकी अध्यक्षता लोकसभा अध्यक्ष करते हैं।",
+    "shortTrick": "Art 108 = Joint Sitting | Art 110 = Money Bill | Art 112 = Budget | Art 123 = Ordinance.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_002",
+    "subject": "ga",
+    "topic": "Indian Polity",
+    "subjectId": "ga_polity",
+    "subSectionId": "ga_polity__bodies_local",
+    "microTopicId": "ga_polity__bodies_local__constitutional_bodies",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which Article of the Indian Constitution establishes the office of the Comptroller and Auditor General (CAG) of India?",
+    "questionHi": "भारतीय संविधान का कौन-सा अनुच्छेद भारत के नियंत्रक एवं महालेखा परीक्षक (CAG) के पद की स्थापना करता है?",
+    "optionsEn": [
+      "Article 76",
+      "Article 148",
+      "Article 280",
+      "Article 324"
+    ],
+    "optionsHi": [
+      "अनुच्छेद 76",
+      "अनुच्छेद 148",
+      "अनुच्छेद 280",
+      "अनुच्छेद 324"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Article 148 provides for an independent CAG of India. Art 76 = Attorney General, Art 280 = Finance Commission, Art 324 = Election Commission.",
+    "explanationHi": "अनुच्छेद 148 में CAG का प्रावधान है। 76 = महान्यायवादी, 280 = वित्त आयोग, 324 = निर्वाचन आयोग।",
+    "shortTrick": "76 AG | 148 CAG | 280 Finance Commission | 324 ECI.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_003",
+    "subject": "ga",
+    "topic": "Modern History",
+    "subjectId": "ga_history",
+    "subSectionId": "ga_history__modern",
+    "microTopicId": "ga_history__modern__national_movement",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Who founded the \"Servants of India Society\" in 1905 in Pune?",
+    "questionHi": "1905 में पुणे में \"सर्वेंट्स ऑफ इंडिया सोसाइटी\" की स्थापना किसने की थी?",
+    "optionsEn": [
+      "Bal Gangadhar Tilak",
+      "Gopal Krishna Gokhale",
+      "Dadabhai Naoroji",
+      "Lala Lajpat Rai"
+    ],
+    "optionsHi": [
+      "बाल गंगाधर तिलक",
+      "गोपाल कृष्ण गोखले",
+      "दादाभाई नौरोजी",
+      "लाला लाजपत राय"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Gopal Krishna Gokhale (Mahatma Gandhi’s political guru) founded the Servants of India Society in June 1905.",
+    "explanationHi": "गोपाल कृष्ण गोखले ने जून 1905 में सर्वेंट्स ऑफ इंडिया सोसाइटी की स्थापना की थी।",
+    "shortTrick": "1905 Pune = Gokhale = Servants of India Society.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_004",
+    "subject": "ga",
+    "topic": "Ancient History",
+    "subjectId": "ga_history",
+    "subSectionId": "ga_history__ancient",
+    "microTopicId": "ga_history__ancient__gupta_empire",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2022 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2022",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Who among the following was the court poet of Samudragupta and composed the Prayag Prashasti (Allahabad Pillar Inscription)?",
+    "questionHi": "निम्नलिखित में से कौन समुद्रगुप्त के दरबारी कवि थे जिन्होंने प्रयाग प्रशस्ति (इलाहाबाद स्तंभ लेख) की रचना की?",
+    "optionsEn": [
+      "Banabhatta",
+      "Harisena",
+      "Kalidasa",
+      "Ravikirti"
+    ],
+    "optionsHi": [
+      "बाणभट्ट",
+      "हरिषेण",
+      "कालिदास",
+      "रविकीर्ति"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Harisena composed the Sanskrit Prayag Prashasti praising Samudragupta’s conquests. Ravikirti wrote Aihole Inscription (Pulakeshin II); Banabhatta wrote Harshacharita.",
+    "explanationHi": "हरिषेण ने समुद्रगुप्त की प्रयाग प्रशस्ति की रचना की थी।",
+    "shortTrick": "Harisena -> Samudragupta (Prayag); Ravikirti -> Pulakeshin II (Aihole).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_005",
+    "subject": "ga",
+    "topic": "Indian Geography",
+    "subjectId": "ga_geography",
+    "subSectionId": "ga_geography__indian_geo",
+    "microTopicId": "ga_geography__indian_geo__rivers_lakes",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which Indian river is also known as \"Dakshin Ganga\" (Ganga of the South) and is the longest peninsular river?",
+    "questionHi": "किस भारतीय नदी को \"दक्षिण गंगा\" कहा जाता है और जो प्रायद्वीपीय भारत की सबसे लंबी नदी है?",
+    "optionsEn": [
+      "Krishna",
+      "Kaveri",
+      "Godavari",
+      "Mahanadi"
+    ],
+    "optionsHi": [
+      "कृष्णा",
+      "कावेरी",
+      "गोदावरी",
+      "महानदी"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Godavari (~1,465 km), originating at Trimbakeshwar (Nashik, Maharashtra), is the longest peninsular river and is called Dakshin Ganga / Vridha Ganga.",
+    "explanationHi": "गोदावरी (त्र्यंबकेश्वर, महाराष्ट्र से उद्गम) प्रायद्वीपीय भारत की सबसे लंबी नदी है जिसे दक्षिण गंगा कहा जाता है।",
+    "shortTrick": "Godavari = Dakshin Ganga (longest peninsular); Kaveri = Ganga of the South (cultural).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_007",
+    "subject": "ga",
+    "topic": "Indian Economy",
+    "subjectId": "ga_economy",
+    "subSectionId": "ga_economy__banking_fiscal",
+    "microTopicId": "ga_economy__banking_fiscal__rbi",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "What is the interest rate at which the Reserve Bank of India (RBI) lends short-term funds to commercial banks against government securities?",
+    "questionHi": "वह ब्याज दर क्या कहलाती है जिस पर RBI सरकारी प्रतिभूतियों के बदले वाणिज्यिक बैंकों को अल्पकालिक ऋण देता है?",
+    "optionsEn": [
+      "Reverse Repo Rate",
+      "Repo Rate",
+      "Cash Reserve Ratio",
+      "Statutory Liquidity Ratio"
+    ],
+    "optionsHi": [
+      "रिवर्स रेपो दर",
+      "रेपो दर (Repo Rate)",
+      "नकद आरक्षित अनुपात",
+      "सांविधिक तरलता अनुपात"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Repo Rate is the rate at which commercial banks borrow short-term liquidity from the RBI. Raising Repo Rate curbs inflation.",
+    "explanationHi": "रेपो दर वह दर है जिस पर बैंक RBI से अल्पकालिक उधार लेते हैं।",
+    "shortTrick": "RBI lends to banks = Repo; RBI absorbs from banks = Reverse Repo.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_008",
+    "subject": "ga",
+    "topic": "Indian Economy",
+    "subjectId": "ga_economy",
+    "subSectionId": "ga_economy__banking_fiscal",
+    "microTopicId": "ga_economy__banking_fiscal__taxation",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2022 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2022",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which Constitutional Amendment Act introduced the Goods and Services Tax (GST) in India?",
+    "questionHi": "किस संवैधानिक संशोधन अधिनियम द्वारा भारत में वस्तु एवं सेवा कर (GST) लागू किया गया?",
+    "optionsEn": [
+      "100th Amendment Act",
+      "101st Amendment Act",
+      "102nd Amendment Act",
+      "103rd Amendment Act"
+    ],
+    "optionsHi": [
+      "100वां संशोधन अधिनियम",
+      "101वां संशोधन अधिनियम",
+      "102वां संशोधन अधिनियम",
+      "103वां संशोधन अधिनियम"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "The 101st Constitutional Amendment Act (2016) introduced GST (rolled out on 1 July 2017) and created the GST Council under Article 279A.",
+    "explanationHi": "101वें संविधान संशोधन (2016) द्वारा GST और अनुच्छेद 279A (GST परिषद) जोड़ा गया।",
+    "shortTrick": "100=LBA Bangladesh | 101=GST | 102=NCBC | 103=EWS 10%.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_009",
+    "subject": "ga",
+    "topic": "Physics",
+    "subjectId": "ga_science",
+    "subSectionId": "ga_science__physics_chem",
+    "microTopicId": "ga_science__physics_chem__physics_optics",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which type of mirror is used by dentists to see an enlarged, erect image of teeth?",
+    "questionHi": "दाँतों का बड़ा और सीधा प्रतिबिंब देखने के लिए दंत चिकित्सक किस दर्पण का उपयोग करते हैं?",
+    "optionsEn": [
+      "Convex mirror",
+      "Concave mirror",
+      "Plane mirror",
+      "Cylindrical mirror"
+    ],
+    "optionsHi": [
+      "उत्तल दर्पण",
+      "अवतल दर्पण (Concave mirror)",
+      "समतल दर्पण",
+      "बेलनाकार दर्पण"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "When an object lies between the Pole (P) and Focus (F) of a concave mirror, it forms a virtual, erect, and magnified image.",
+    "explanationHi": "अवतल दर्पण के ध्रुव और फोकस के बीच वस्तु रखने पर आभासी, सीधा और बड़ा प्रतिबिंब बनता है।",
+    "shortTrick": "Concave = dentist, shaving, headlights | Convex = rear-view mirrors.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_010",
+    "subject": "ga",
+    "topic": "Chemistry",
+    "subjectId": "ga_science",
+    "subSectionId": "ga_science__physics_chem",
+    "microTopicId": "ga_science__physics_chem__chemistry_acids_reactions",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "What is the chemical name of Baking Soda?",
+    "questionHi": "बेकिंग सोडा का रासायनिक नाम क्या है?",
+    "optionsEn": [
+      "Sodium Carbonate",
+      "Sodium Bicarbonate",
+      "Calcium Oxychloride",
+      "Sodium Hydroxide"
+    ],
+    "optionsHi": [
+      "सोडियम कार्बोनेट",
+      "सोडियम बाइकार्बोनेट (NaHCO₃)",
+      "कैल्शियम ऑक्सीक्लोराइड",
+      "सोडियम हाइड्रॉक्साइड"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Baking soda is Sodium Bicarbonate / Sodium Hydrogen Carbonate (NaHCO₃). Washing soda is Na₂CO₃·10H₂O; Bleaching powder is CaOCl₂.",
+    "explanationHi": "बेकिंग सोडा का रासायनिक नाम सोडियम बाइकार्बोनेट (NaHCO₃) है।",
+    "shortTrick": "Baking = Bi-carbonate (NaHCO₃); Washing = Carbonate (Na₂CO₃·10H₂O).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_011",
+    "subject": "ga",
+    "topic": "Biology",
+    "subjectId": "ga_science",
+    "subSectionId": "ga_science__biology_life",
+    "microTopicId": "ga_science__biology_life__diseases_nutrition",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Deficiency of which vitamin causes impaired blood clotting?",
+    "questionHi": "किस विटामिन की कमी से रक्त का थक्का जमने में समस्या होती है?",
+    "optionsEn": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin D",
+      "Vitamin K"
+    ],
+    "optionsHi": [
+      "विटामिन A",
+      "विटामिन C",
+      "विटामिन D",
+      "विटामिन K"
+    ],
+    "correctIndex": 3,
+    "explanationEn": "Vitamin K (Phylloquinone) is essential for synthesizing prothrombin and other blood-clotting factors in the liver.",
+    "explanationHi": "विटामिन K (फाइलोक्विनोन) रक्त का थक्का जमाने हेतु प्रोथ्रॉम्बिन निर्माण के लिए आवश्यक है।",
+    "shortTrick": "K = Koagulation (clotting); A = Night blindness; C = Scurvy; D = Rickets.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_012",
+    "subject": "ga",
+    "topic": "Art & Culture",
+    "subjectId": "ga_static_gk",
+    "subSectionId": "ga_static_gk__culture_arts",
+    "microTopicId": "ga_static_gk__culture_arts__dances_music",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Sattriya is a classical dance form officially recognized by Sangeet Natak Akademi belonging to which Indian state?",
+    "questionHi": "संगीत नाटक अकादमी द्वारा मान्यता प्राप्त शास्त्रीय नृत्य \"सत्रिया\" किस भारतीय राज्य से संबंधित है?",
+    "optionsEn": [
+      "Manipur",
+      "Assam",
+      "Odisha",
+      "Kerala"
+    ],
+    "optionsHi": [
+      "मणिपुर",
+      "असम",
+      "ओडिशा",
+      "केरल"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Sattriya originated in the Vaishnava monasteries (Sattras) of Assam founded by Srimanta Sankardev in the 15th century and was recognized as classical in 2000.",
+    "explanationHi": "सत्रिया असम का शास्त्रीय नृत्य है जिसकी शुरुआत 15वीं शताब्दी में श्रीमंत शंकरदेव ने की थी।",
+    "shortTrick": "Sattriya -> Assam (Srimanta Sankardev, 8th classical dance).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_gax_018",
+    "subject": "ga",
+    "topic": "Indian Geography",
+    "subjectId": "ga_geography",
+    "subSectionId": "ga_geography__environment_ecology",
+    "microTopicId": "ga_geography__environment_ecology__national_parks",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2022 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2022",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Keibul Lamjao National Park, the world’s only floating national park, is situated in which state?",
+    "questionHi": "विश्व का एकमात्र तैरता हुआ राष्ट्रीय उद्यान \"केबुल लामजाओ\" किस राज्य में स्थित है?",
+    "optionsEn": [
+      "Assam",
+      "Manipur",
+      "Meghalaya",
+      "Mizoram"
+    ],
+    "optionsHi": [
+      "असम",
+      "मणिपुर",
+      "मेघालय",
+      "मिज़ोरम"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Keibul Lamjao National Park floats on Loktak Lake (phumdis) in Manipur and is the natural habitat of the endangered Sangai (brow-antlered deer).",
+    "explanationHi": "केबुल लामजाओ मणिपुर की लोकटक झील पर स्थित है और संगाई हिरण का प्राकृतिक आवास है।",
+    "shortTrick": "Keibul Lamjao -> Loktak Lake -> Manipur -> Sangai Deer.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g02",
+    "subject": "ga",
+    "topic": "Rivers & Water Treaties",
+    "subjectId": "ga_geography",
+    "subSectionId": "ga_geography__indian_geo",
+    "microTopicId": "ga_geography__indian_geo__rivers_lakes",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Under the Indus Waters Treaty (1960), India was allocated unrestricted use of which set of Eastern Rivers?",
+    "questionHi": "सिंधु जल संधि (1960) के अंतर्गत भारत को किन पूर्वी नदियों के जल के अबाध उपयोग का अधिकार मिला है?",
+    "optionsEn": [
+      "Indus, Jhelum, Chenab",
+      "Ravi, Beas, Satluj",
+      "Jhelum, Chenab, Ravi",
+      "Indus, Beas, Satluj"
+    ],
+    "optionsHi": [
+      "सिंधु, झेलम, चिनाब",
+      "रावी, ब्यास, सतलुज",
+      "झेलम, चिनाब, रावी",
+      "सिंधु, ब्यास, सतलुज"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "The 1960 Indus Waters Treaty (brokered by the World Bank) allocated the three Eastern Rivers — Ravi, Beas, and Satluj — to India and the Western Rivers (Indus, Jhelum, Chenab) mainly to Pakistan.",
+    "explanationHi": "1960 की सिंधु जल संधि के अनुसार पूर्वी नदियाँ (रावी, ब्यास, सतलुज) भारत को तथा पश्चिमी नदियाँ (सिंधु, झेलम, चिनाब) मुख्यतः पाकिस्तान को आवंटित हैं।",
+    "shortTrick": "Mnemonic: R-B-S (Ravi, Beas, Satluj) = Eastern = India.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g10",
+    "subject": "ga",
+    "topic": "Modern History",
+    "subjectId": "ga_history",
+    "subSectionId": "ga_history__modern",
+    "microTopicId": "ga_history__modern__constitutional_developments",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Why was Pitt’s India Act of 1784 constitutionally significant in British Indian administration?",
+    "questionHi": "ब्रिटिश भारतीय प्रशासन में 1784 का पिट्स इंडिया एक्ट संवैधानिक रूप से क्यों महत्वपूर्ण था?",
+    "optionsEn": [
+      "It established the Supreme Court at Calcutta",
+      "It distinguished between the commercial and political functions of the East India Company",
+      "It ended the Company’s monopoly over tea trade with China",
+      "It introduced the Portfolio system in the Viceroy’s Council"
+    ],
+    "optionsHi": [
+      "इसने कलकत्ता में सर्वोच्च न्यायालय की स्थापना की",
+      "इसने ईस्ट इंडिया कंपनी के वाणिज्यिक और राजनीतिक कार्यों को अलग किया",
+      "इसने चीन के साथ चाय के व्यापार पर कंपनी का एकाधिकार समाप्त किया",
+      "इसने वायसराय की परिषद में पोर्टफोलियो प्रणाली शुरू की"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Pitt’s India Act (1784) created the Board of Control for political/military affairs while leaving commercial functions with the Court of Directors, initiating Double Government.",
+    "explanationHi": "पिट्स इंडिया एक्ट 1784 ने राजनीतिक मामलों के लिए बोर्ड ऑफ कंट्रोल और वाणिज्यिक मामलों के लिए कोर्ट ऑफ डायरेक्टर्स को पृथक किया (द्वैध शासन)।",
+    "shortTrick": "1773 = SC Calcutta | 1784 = Commercial vs Political split | 1833 = Ended tea monopoly | 1861 = Portfolio.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g15",
+    "subject": "ga",
+    "topic": "Environment & Climate",
+    "subjectId": "ga_geography",
+    "subSectionId": "ga_geography__environment_ecology",
+    "microTopicId": "ga_geography__environment_ecology__environment_ecology",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Constructing sea walls and elevating coastal infrastructure to cope with rising sea levels primarily exemplifies:",
+    "questionHi": "बढ़ते समुद्र स्तर से निपटने के लिए समुद्री दीवारों का निर्माण और तटीय बुनियादी ढाँचे को ऊँचा उठाना मुख्य रूप से किसका उदाहरण है?",
+    "optionsEn": [
+      "Climate Change Mitigation",
+      "Carbon Sequestration",
+      "Geoengineering",
+      "Climate Change Adaptation"
+    ],
+    "optionsHi": [
+      "जलवायु परिवर्तन शमन (Mitigation)",
+      "कार्बन पृथक्करण",
+      "भू-अभियांत्रिकी (Geoengineering)",
+      "जलवायु परिवर्तन अनुकूलन (Adaptation)"
+    ],
+    "correctIndex": 3,
+    "explanationEn": "Mitigation reduces greenhouse-gas emissions (root cause), whereas Adaptation adjusts physical/social systems (sea walls, drought-resilient crops) to handle actual or expected climate impacts.",
+    "explanationHi": "शमन (Mitigation) उत्सर्जन घटाने से जुड़ा है, जबकि अनुकूलन (Adaptation) समुद्री दीवारों जैसे उपायों से जलवायु प्रभावों के अनुरूप ढलने से संबंधित है।",
+    "shortTrick": "Mitigation = cut causes (CO₂); Adaptation = adjust to impacts (sea walls).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g20",
+    "subject": "ga",
+    "topic": "Government Schemes",
+    "subjectId": "ga_economy",
+    "subSectionId": "ga_economy__development_schemes",
+    "microTopicId": "ga_economy__development_schemes__govt_schemes",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Enrollment under the Pradhan Mantri Kisan Maandhan Yojana (PM-KMY) pension scheme is open to eligible small and marginal farmers in which age bracket?",
+    "questionHi": "प्रधानमंत्री किसान मानधन योजना (PM-KMY) पेंशन योजना में नामांकन किस आयु वर्ग के पात्र लघु एवं सीमांत किसानों के लिए खुला है?",
+    "optionsEn": [
+      "18–30 years",
+      "18–40 years",
+      "21–45 years",
+      "25–50 years"
+    ],
+    "optionsHi": [
+      "18–30 वर्ष",
+      "18–40 वर्ष",
+      "21–45 वर्ष",
+      "25–50 वर्ष"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "PM-KMY (launched 2019) is a voluntary contributory pension scheme for small & marginal farmers aged 18–40 years, assuring ₹3,000/month pension after age 60.",
+    "explanationHi": "PM-KMY (2019) में 18 से 40 वर्ष की आयु के लघु एवं सीमांत किसान शामिल हो सकते हैं; 60 वर्ष बाद ₹3,000 मासिक पेंशन मिलती है।",
+    "shortTrick": "PM-KMY / PM-SYM / APY entry age = 18–40 years; pension starts at 60.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g22",
+    "subject": "ga",
+    "topic": "Constitutional Amendments",
+    "subjectId": "ga_polity",
+    "subSectionId": "ga_polity__constitution_basics",
+    "microTopicId": "ga_polity__constitution_basics__constitutional_amendments",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "The provision for nominating Anglo-Indian members to the Lok Sabha and State Legislative Assemblies was discontinued by which Constitutional Amendment Act?",
+    "questionHi": "लोकसभा और राज्य विधानसभाओं में आंग्ल-भारतीय सदस्यों के मनोनयन का प्रावधान किस संविधान संशोधन अधिनियम द्वारा समाप्त किया गया?",
+    "optionsEn": [
+      "101st Amendment Act",
+      "42nd Amendment Act",
+      "104th Amendment Act",
+      "105th Amendment Act"
+    ],
+    "optionsHi": [
+      "101वाँ संशोधन अधिनियम",
+      "42वाँ संशोधन अधिनियम",
+      "104वाँ संशोधन अधिनियम",
+      "105वाँ संशोधन अधिनियम"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "The 104th Constitutional Amendment Act (2019, effective Jan 2020) extended SC/ST legislative reservation by 10 years (to 2030) and did not extend Anglo-Indian nominations under Articles 331 and 333.",
+    "explanationHi": "104वें संविधान संशोधन अधिनियम (2019) ने SC/ST आरक्षण को 10 वर्ष बढ़ाया तथा अनुच्छेद 331 व 333 के तहत आंग्ल-भारतीय मनोनयन को समाप्त कर दिया।",
+    "shortTrick": "104th Amendment = SC/ST +10 yrs, Anglo-Indian nomination ended.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g28",
+    "subject": "ga",
+    "topic": "Current Affairs — Sports",
+    "subjectId": "ga_static_gk",
+    "subSectionId": "ga_static_gk__awards_sports_days",
+    "microTopicId": "ga_static_gk__awards_sports_days__sports",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Who won India’s first-ever Paralympic Gold medal in Archery at the Paris 2024 Paralympic Games?",
+    "questionHi": "पेरिस 2024 पैरालंपिक खेलों में तीरंदाजी (Archery) में भारत का पहला पैरालंपिक स्वर्ण पदक किसने जीता?",
+    "optionsEn": [
+      "Sheetal Devi",
+      "Harvinder Singh",
+      "Rakesh Kumar",
+      "Preethi Pal"
+    ],
+    "optionsHi": [
+      "शीतल देवी",
+      "हरविंदर सिंह",
+      "राकेश कुमार",
+      "प्रीति पाल"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Harvinder Singh created history at Paris 2024 by winning India’s maiden Paralympic Gold in Archery (Men’s Individual Recurve Open), improving upon his Tokyo 2020 Bronze.",
+    "explanationHi": "हरविंदर सिंह ने पेरिस 2024 पैरालंपिक में पुरुष रिकर्व ओपन तीरंदाजी में भारत का पहला ऐतिहासिक स्वर्ण पदक जीता।",
+    "shortTrick": "Harvinder Singh = Tokyo 2020 Bronze + Paris 2024 Gold in Para-Archery.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_g30",
+    "subject": "ga",
+    "topic": "Space Missions — ISRO",
+    "subjectId": "ga_static_gk",
+    "subSectionId": "ga_static_gk__orgs_places_misc",
+    "microTopicId": "ga_static_gk__orgs_places_misc__defence_space_missions",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "The first base module (BAS-1) of India’s indigenous space station, Bharatiya Antariksh Station (BAS), is slated for launch by ISRO in which year?",
+    "questionHi": "भारत के स्वदेशी अंतरिक्ष स्टेशन, भारतीय अंतरिक्ष स्टेशन (BAS) के पहले मॉड्यूल (BAS-1) का प्रक्षेपण इसरो द्वारा किस वर्ष प्रस्तावित है?",
+    "optionsEn": [
+      "2028",
+      "2030",
+      "2035",
+      "2040"
+    ],
+    "optionsHi": [
+      "2028",
+      "2030",
+      "2035",
+      "2040"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "The Union Cabinet approved the first module (BAS-1) of Bharatiya Antariksh Station for launch in 2028, with the full 5-module station targeted for completion by 2035.",
+    "explanationHi": "केंद्रीय मंत्रिमंडल ने BAS के पहले मॉड्यूल (BAS-1) का प्रक्षेपण 2028 में तथा पूर्ण स्टेशन का निर्माण 2035 तक करने को स्वीकृति दी है।",
+    "shortTrick": "BAS-1 launch = 2028 | Full BAS operational = 2035 | Indian on Moon = 2040.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g10",
+    "subject": "ga",
+    "topic": "Biology — Cell Organelles",
+    "subjectId": "ga_science",
+    "subSectionId": "ga_science__biology_life",
+    "microTopicId": "ga_science__biology_life__biology",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which pair of cell organelles possesses its own circular DNA and ribosomes, enabling semi-autonomous protein synthesis?",
+    "questionHi": "कोशिकांगों के किस युग्म में स्वयं का वृत्ताकार डीएनए (DNA) और राइबोसोम पाए जाते हैं, जिससे वे अर्ध-स्वायत्त होते हैं?",
+    "optionsEn": [
+      "Lysosomes and Golgi apparatus",
+      "Mitochondria and Plastids (Chloroplasts)",
+      "Vacuoles and Centrosomes",
+      "Peroxisomes and Endoplasmic Reticulum"
+    ],
+    "optionsHi": [
+      "लाइसोसोम और गॉल्जीकाय",
+      "माइटोकॉन्ड्रिया और लवक (क्लोरोप्लास्ट)",
+      "रिक्तिका और सेंट्रोसोम",
+      "पेरॉक्सिसोम और अंतःप्रद्रव्यी जालिका"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Mitochondria (in animal & plant cells) and Plastids/Chloroplasts (in plant cells) contain their own DNA and 70S ribosomes (endosymbiotic origin).",
+    "explanationHi": "माइटोकॉन्ड्रिया और क्लोरोप्लास्ट (लवक) दोनों में स्वयं का DNA और 70S राइबोसोम होते हैं, इसलिए इन्हें अर्ध-स्वायत्त कोशिकांग कहा जाता है।",
+    "shortTrick": "Semi-autonomous organelles with own DNA = Mitochondria + Plastids.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g13",
+    "subject": "ga",
+    "topic": "Economy — Industrial Classification",
+    "subjectId": "ga_geography",
+    "subSectionId": "ga_geography__indian_geo",
+    "microTopicId": "ga_geography__indian_geo__minerals_industries",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Assertion (A): The software, semiconductor assembly, and watchmaking sectors are classified as \"footloose industries\". Reason (R): Footloose industries depend strictly on proximity to bulky, weight-losing raw materials like iron ore and coal. Choose the right option:",
+    "questionHi": "अभिकथन (A): सॉफ्टवेयर, सेमीकंडक्टर असेंबली और घड़ी निर्माण क्षेत्र \"फुटलूज़ उद्योग\" (footloose industries) कहलाते हैं। कारण (R): फुटलूज़ उद्योग पूरी तरह लौह अयस्क व कोयले जैसे भारी कच्चे माल की निकटता पर निर्भर होते हैं। सही विकल्प चुनिए:",
+    "optionsEn": [
+      "Both A and R are true, and R explains A",
+      "Both A and R are true, but R does not explain A",
+      "A is true, but R is false",
+      "A is false, but R is true"
+    ],
+    "optionsHi": [
+      "A और R दोनों सत्य हैं, और R, A की व्याख्या करता है",
+      "A और R दोनों सत्य हैं, परंतु R, A की व्याख्या नहीं करता",
+      "A सत्य है, परंतु R असत्य है",
+      "A असत्य है, परंतु R सत्य है"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Assertion A is true, but Reason R is FALSE: footloose industries are NOT tied to bulky raw materials — they use lightweight/component inputs and can locate anywhere with good connectivity and skilled labour.",
+    "explanationHi": "अभिकथन A सत्य है परंतु कारण R असत्य है, क्योंकि फुटलूज़ उद्योग भारी कच्चे माल से बंधे नहीं होते और अच्छी कनेक्टिविटी वाले किसी भी स्थान पर स्थापित हो सकते हैं।",
+    "shortTrick": "Footloose = location-flexible, non-bulky inputs (opposite of heavy/weight-losing industries).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g14",
+    "subject": "ga",
+    "topic": "Current Affairs — Space & Science",
+    "subjectId": "ga_static_gk",
+    "subSectionId": "ga_static_gk__orgs_places_misc",
+    "microTopicId": "ga_static_gk__orgs_places_misc__defence_space_missions",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "ISRO’s solar observatory mission Aditya-L1 orbits around the Sun–Earth Lagrange Point 1 (L1), located at approximately what distance from Earth?",
+    "questionHi": "इसरो का सौर वेधशाला मिशन आदित्य-L1 सूर्य-पृथ्वी लैग्रेंज बिंदु 1 (L1) के चारों ओर परिक्रमा करता है, जो पृथ्वी से लगभग कितनी दूरी पर स्थित है?",
+    "optionsEn": [
+      "3.84 lakh km",
+      "1.5 million km",
+      "15 million km",
+      "150 million km"
+    ],
+    "optionsHi": [
+      "3.84 लाख किमी",
+      "15 लाख किमी (1.5 मिलियन किमी)",
+      "1.5 करोड़ किमी",
+      "15 करोड़ किमी"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Lagrange Point L1 lies roughly 1.5 million km (15 lakh km — about 1% of the Earth–Sun distance) from Earth, offering an uninterrupted, eclipse-free view of the Sun.",
+    "explanationHi": "लैग्रेंज बिंदु L1 पृथ्वी से लगभग 15 लाख किमी (1.5 मिलियन किमी) दूर स्थित है, जहाँ से सूर्य का बिना ग्रहण के निरंतर अवलोकन संभव होता है।",
+    "shortTrick": "Earth–Moon ≈ 3.84 lakh km | Earth–L1 ≈ 1.5 million km | Earth–Sun ≈ 150 million km.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g17",
+    "subject": "ga",
+    "topic": "Chemistry — Everyday Science",
+    "subjectId": "ga_science",
+    "subSectionId": "ga_science__physics_chem",
+    "microTopicId": "ga_science__physics_chem__chemistry_acids_reactions",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Acid rain occurs when rainwater pH drops below 5.6 primarily due to atmospheric reaction of water vapour with oxides of which two elements?",
+    "questionHi": "अम्लीय वर्षा तब होती है जब वर्षा जल का pH 5.6 से नीचे गिर जाता है; यह मुख्यतः किन दो तत्वों के ऑक्साइड की जलवाष्प से अभिक्रिया के कारण होती है?",
+    "optionsEn": [
+      "Carbon and Helium",
+      "Sulphur and Nitrogen",
+      "Sodium and Potassium",
+      "Calcium and Magnesium"
+    ],
+    "optionsHi": [
+      "कार्बन और हीलियम",
+      "सल्फर और नाइट्रोजन",
+      "सोडियम और पोटेशियम",
+      "कैल्शियम और मैग्नीशियम"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Emissions of sulphur dioxide (SO₂) and nitrogen oxides (NOₓ) react with atmospheric moisture to form sulphuric acid (H₂SO₄) and nitric acid (HNO₃), lowering rain pH below 5.6.",
+    "explanationHi": "वायुमंडल में सल्फर डाइऑक्साइड (SO₂) और नाइट्रोजन ऑक्साइड (NOₓ) जलवाष्प से क्रिया कर सल्फ्यूरिक व नाइट्रिक अम्ल बनाते हैं।",
+    "shortTrick": "Acid rain culprits = SO₂ + NOₓ -> H₂SO₄ + HNO₃ (pH < 5.6).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_g19",
+    "subject": "ga",
+    "topic": "Economy — Digital Payments",
+    "subjectId": "ga_economy",
+    "subSectionId": "ga_economy__banking_fiscal",
+    "microTopicId": "ga_economy__banking_fiscal__money_banking",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which organization operates India’s Unified Payments Interface (UPI) and leads its international rollout across countries such as France, UAE, Singapore, and Sri Lanka?",
+    "questionHi": "भारत के यूनिफाइड पेमेंट्स इंटरफेस (UPI) का संचालन तथा फ्रांस, यूएई, सिंगापुर और श्रीलंका जैसे देशों में इसका अंतर्राष्ट्रीय विस्तार कौन-सी संस्था करती है?",
+    "optionsEn": [
+      "SEBI",
+      "NPCI (via NPCI International Payments Limited)",
+      "NABARD",
+      "SIDBI"
+    ],
+    "optionsHi": [
+      "SEBI",
+      "NPCI (NPCI इंटरनेशनल पेमेंट्स लिमिटेड के माध्यम से)",
+      "NABARD",
+      "SIDBI"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "The National Payments Corporation of India (NPCI) built and operates UPI, while its subsidiary NPCI International Payments Limited (NIPL) drives global UPI & RuPay acceptance.",
+    "explanationHi": "भारतीय राष्ट्रीय भुगतान निगम (NPCI) UPI का संचालन करता है और इसकी सहायक कंपनी NIPL विदेशों में UPI व RuPay का विस्तार करती है।",
+    "shortTrick": "UPI / RuPay / IMPS / FASTag operator = NPCI (global arm = NIPL).",
     "createdBy": "ssc_pyq_curated_bank"
   },
   {

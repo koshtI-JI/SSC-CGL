@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, BookOpenText, LogOut, Search, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BrandLogo } from './BrandLogo';
+import { PWAInstallButton } from './PWAInstallButton';
 import { ThemeToggleButton } from './ThemeToggleButton';
 
 export interface NavTabItem {
@@ -201,6 +202,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               <BookOpenText className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
             </button>
           )}
+          <PWAInstallButton />
           <ThemeToggleButton compact />
           {notificationSlot}
           <button

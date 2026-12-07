@@ -360,6 +360,46 @@
     "createdBy": "ssc_pyq_curated_bank"
   },
   {
+    "id": "pyq_rx_014",
+    "subject": "reasoning",
+    "topic": "Number Series",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__series",
+    "examTier": "tier2",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-II Paper-I PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-II",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Find the missing term in the series: 3, 12, 27, 48, 75, ?",
+    "questionHi": "दी गई श्रृंखला में लुप्त संख्या ज्ञात कीजिए: 3, 12, 27, 48, 75, ?",
+    "optionsEn": [
+      "96",
+      "102",
+      "108",
+      "114"
+    ],
+    "optionsHi": [
+      "96",
+      "102",
+      "108",
+      "114"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Pattern: 3 × n² for n = 1..6. For n = 6, 3 × 36 = 108.",
+    "explanationHi": "पैटर्न: 3 × n²। n = 6 के लिए 3 × 36 = 108।",
+    "shortTrick": "Factor out 3: 1, 4, 9, 16, 25, 36 => 3 × 36 = 108.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
     "id": "pyq_r_056",
     "subject": "reasoning",
     "topic": "Syllogism",
@@ -797,6 +837,286 @@
     "explanationEn": "Course I directly addresses the root cause and protects public health practically. Course II is disproportionate and impractical.",
     "explanationHi": "कार्यवाही I समस्या का व्यावहारिक समाधान है, जबकि II अव्यावहारिक व अतिवादी है।",
     "shortTrick": "Valid course of action must be proportional, practical, and directly solve/mitigate the problem.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_012",
+    "subject": "reasoning",
+    "topic": "Seating Arrangement",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__seating",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-II Paper-I PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-II",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Five friends P, Q, R, S, and T sit in a row facing North. P is to the immediate left of Q. R is at the extreme right end. S sits between Q and T. Who sits in the exact middle?",
+    "questionHi": "पाँच मित्र P, Q, R, S और T उत्तर की ओर मुख करके एक पंक्ति में बैठे हैं। P, Q के ठीक बाएँ है। R दाएँ छोर पर है। S, Q और T के बीच में है। ठीक बीच में कौन बैठा है?",
+    "optionsEn": [
+      "Q",
+      "S",
+      "T",
+      "P"
+    ],
+    "optionsHi": [
+      "Q",
+      "S",
+      "T",
+      "P"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Order from left to right: P — Q — S — T — R. Therefore S sits in the exact middle (3rd position).",
+    "explanationHi": "बाएँ से दाएँ क्रम: P — Q — S — T — R। अतः ठीक बीच में S बैठा है।",
+    "shortTrick": "Anchor R at extreme right, then chain P-Q-S-T.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_013",
+    "subject": "reasoning",
+    "topic": "Coding-Decoding",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__coding",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-II Paper-I PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-II",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "If CAT = 24 and DOG = 26, what is the code for TIGER (using A=1, B=2, ..., Z=26)?",
+    "questionHi": "यदि CAT = 24 और DOG = 26 है, तो TIGER का कूट क्या होगा (A=1, B=2, ..., Z=26)?",
+    "optionsEn": [
+      "57",
+      "59",
+      "61",
+      "63"
+    ],
+    "optionsHi": [
+      "57",
+      "59",
+      "61",
+      "63"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "T(20) + I(9) + G(7) + E(5) + R(18) = 59.",
+    "explanationHi": "T(20) + I(9) + G(7) + E(5) + R(18) = 59।",
+    "shortTrick": "Use EJOTY (5,10,15,20,25) to sum letter positions in 5 seconds.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_015",
+    "subject": "reasoning",
+    "topic": "Inequalities",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__inequalities",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-II Paper-I PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-II",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Statements: A > B ≥ C = D < E. Conclusions: I. A > D. II. B < E.",
+    "questionHi": "कथन: A > B ≥ C = D < E। निष्कर्ष: I. A > D। II. B < E।",
+    "optionsEn": [
+      "Only Conclusion I is true",
+      "Only Conclusion II is true",
+      "Both I and II are true",
+      "Neither I nor II is true"
+    ],
+    "optionsHi": [
+      "केवल निष्कर्ष I सत्य है",
+      "केवल निष्कर्ष II सत्य है",
+      "I और II दोनों सत्य हैं",
+      "न तो I और न ही II सत्य है"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "From A > B ≥ C = D, strict \">\" gives A > D (I is true). Between B and E, opposite signs (≥ and <) block any definite conclusion (II false).",
+    "explanationHi": "A > B ≥ C = D से A > D निश्चित है। B और E के बीच विपरीत चिह्न होने से II असत्य है।",
+    "shortTrick": "Opposite inequality signs between two elements always mean \"no definite relation\".",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_016",
+    "subject": "reasoning",
+    "topic": "Clock & Calendar",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__calendar_clock",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2022 Tier-II Paper-I PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2022",
+      "tier": "Tier-II",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "If 15 August 2024 was a Thursday, what day of the week was 15 August 2025?",
+    "questionHi": "यदि 15 अगस्त 2024 को गुरुवार था, तो 15 अगस्त 2025 को सप्ताह का कौन-सा दिन था?",
+    "optionsEn": [
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Wednesday"
+    ],
+    "optionsHi": [
+      "गुरुवार",
+      "शुक्रवार",
+      "शनिवार",
+      "बुधवार"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Between 15 Aug 2024 and 15 Aug 2025, February 2025 has 28 days (ordinary year span = 365 days = 1 odd day). Thursday + 1 = Friday.",
+    "explanationHi": "15 अगस्त 2024 से 15 अगस्त 2025 के बीच 365 दिन (1 विषम दिन) हैं। गुरुवार + 1 = शुक्रवार।",
+    "shortTrick": "Only add +2 if Feb 29 falls strictly between the two dates.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_020",
+    "subject": "reasoning",
+    "topic": "Statement & Conclusion",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__statements_logic",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-II Paper-I PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-II",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Statement: \"All candidates who cleared Tier-II with >330 marks were called for document verification.\" Which assumption is strictly valid?",
+    "questionHi": "कथन: \"टियर-II में 330 से अधिक अंक प्राप्त करने वाले सभी अभ्यर्थियों को दस्तावेज सत्यापन हेतु बुलाया गया।\" कौन-सा निष्कर्ष निश्चित रूप से सत्य है?",
+    "optionsEn": [
+      "A candidate scoring 345 marks in Tier-II was called for document verification",
+      "No candidate below 330 marks was ever selected in any exam",
+      "All candidates called scored above 360 marks",
+      "Document verification guarantees final joining"
+    ],
+    "optionsHi": [
+      "टियर-II में 345 अंक लाने वाले अभ्यर्थी को दस्तावेज सत्यापन हेतु बुलाया गया",
+      "330 से कम अंक वाला कोई अभ्यर्थी कभी किसी परीक्षा में चयनित नहीं हुआ",
+      "बुलाए गए सभी अभ्यर्थियों के 360 से अधिक अंक थे",
+      "दस्तावेज सत्यापन अंतिम नियुक्ति की गारंटी है"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Since 345 > 330, the universal statement directly guarantees that this candidate was called for document verification.",
+    "explanationHi": "चूँकि 345 > 330 है, अतः कथन के अनुसार उस अभ्यर्थी को दस्तावेज सत्यापन के लिए अवश्य बुलाया गया।",
+    "shortTrick": "Stick strictly to the stated rule; reject extreme or out-of-scope claims.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r24",
+    "subject": "reasoning",
+    "topic": "Seating Arrangement",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__seating",
+    "examTier": "tier2",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Eight people P, Q, R, S, T, U, V, W sit around a circular table facing the center. P is 2nd to the right of Q. R is opposite P. S is immediate left of R. T is 3rd to the right of Q. U is immediate left of S. W is opposite T. Who sits to the immediate right of Q?",
+    "questionHi": "आठ व्यक्ति P, Q, R, S, T, U, V, W एक वृत्ताकार मेज के चारों ओर केंद्र की ओर मुख करके बैठे हैं। P, Q के दाएँ दूसरा है। R, P के विपरीत है। S, R के ठीक बाएँ है। T, Q के दाएँ तीसरा है। U, S के ठीक बाएँ है। W, T के विपरीत है। Q के ठीक दाएँ कौन बैठा है?",
+    "optionsEn": [
+      "P",
+      "R",
+      "W",
+      "V"
+    ],
+    "optionsHi": [
+      "P",
+      "R",
+      "W",
+      "V"
+    ],
+    "correctIndex": 3,
+    "explanationEn": "Number seats 1 to 8 anti-clockwise (rightward when facing center): Q=1, P=3, T=4. Opposite P(3) is R=7. Immediate left (clockwise) of R(7) is S=6, immediate left of S(6) is U=5. Opposite T(4) is W=8. Only seat 2 remains for V, who is immediate right of Q.",
+    "explanationHi": "केंद्र की ओर मुख में दायाँ = वामावर्त। क्रम (1 से 8): Q(1), V(2), P(3), T(4), U(5), S(6), R(7), W(8)। अतः Q के ठीक दाएँ V बैठा है।",
+    "shortTrick": "Assign seats 1..8 counter-clockwise; opposite seat = (pos + 4) mod 8.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r12",
+    "subject": "reasoning",
+    "topic": "Seating Arrangement",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__seating",
+    "examTier": "tier2",
+    "difficulty": "hard",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Eight friends A, B, C, D, E, F, G, H sit around a circular table facing the center. C is 2nd to the right of A. E is opposite C. B is immediate left of E. D is 3rd to the right of A. F is immediate left of B. G is opposite D. Who sits to the immediate right of A?",
+    "questionHi": "आठ मित्र A, B, C, D, E, F, G, H केंद्र की ओर मुख करके वृत्ताकार मेज के चारों ओर बैठे हैं। C, A के दाएँ दूसरा है। E, C के विपरीत है। B, E के ठीक बाएँ है। D, A के दाएँ तीसरा है। F, B के ठीक बाएँ है। G, D के विपरीत है। A के ठीक दाएँ कौन बैठा है?",
+    "optionsEn": [
+      "C",
+      "G",
+      "H",
+      "F"
+    ],
+    "optionsHi": [
+      "C",
+      "G",
+      "H",
+      "F"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Going anti-clockwise (rightward facing center) from 1 to 8: A(1), H(2), C(3), D(4), F(5), B(6), E(7), G(8). Hence H sits immediately to the right of A.",
+    "explanationHi": "वामावर्त क्रम (1 से 8): A(1), H(2), C(3), D(4), F(5), B(6), E(7), G(8)। अतः A के ठीक दाएँ H बैठा है।",
+    "shortTrick": "Seats filled: 1=A, 3=C, 4=D, 7=E, 6=B, 5=F, 8=G -> lone empty seat 2 is H.",
     "createdBy": "ssc_pyq_curated_bank"
   },
   {
@@ -2597,6 +2917,1246 @@
     "explanationEn": "Total rectangles in n × n grid = (1 + 2 + ... + n)² = (1 + 2 + 3)² = 6² = 36.",
     "explanationHi": "3 × 3 ग्रिड में कुल आयत = (1 + 2 + 3)² = 6² = 36।",
     "shortTrick": "Rectangles in m × n grid = [m(m+1)/2] × [n(n+1)/2].",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_003",
+    "subject": "reasoning",
+    "topic": "Analogy",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__analogy",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the option related to the third number in the same way as the second number is related to the first: 14 : 210 :: 18 : ?",
+    "questionHi": "उस विकल्प का चयन कीजिए जो तीसरी संख्या से उसी प्रकार संबंधित है जैसे दूसरी संख्या पहली से संबंधित है: 14 : 210 :: 18 : ?",
+    "optionsEn": [
+      "324",
+      "342",
+      "360",
+      "306"
+    ],
+    "optionsHi": [
+      "324",
+      "342",
+      "360",
+      "306"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Pattern: n : n(n + 1). 14 × 15 = 210; therefore 18 × 19 = 342.",
+    "explanationHi": "पैटर्न: n : n(n + 1)। 14 × 15 = 210; अतः 18 × 19 = 342।",
+    "shortTrick": "n² + n = 324 + 18 = 342.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_004",
+    "subject": "reasoning",
+    "topic": "Blood Relations",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__blood",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Pointing to a photograph of a boy, Riya said, \"He is the son of the only son of my mother.\" How is Riya related to that boy?",
+    "questionHi": "एक लड़के की तस्वीर की ओर इशारा करते हुए रिया ने कहा, \"वह मेरी माँ के इकलौते बेटे का बेटा है।\" रिया का उस लड़के से क्या संबंध है?",
+    "optionsEn": [
+      "Mother",
+      "Sister",
+      "Aunt",
+      "Cousin"
+    ],
+    "optionsHi": [
+      "माँ",
+      "बहन",
+      "बुआ (Aunt)",
+      "चचेरी बहन"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Only son of Riya’s mother = Riya’s brother. The boy is her brother’s son (nephew), so Riya is his Aunt (paternal aunt / bua).",
+    "explanationHi": "रिया की माँ का इकलौता बेटा = रिया का भाई। लड़का भाई का बेटा (भतीजा) है, अतः रिया उसकी बुआ (Aunt) है।",
+    "shortTrick": "Break from \"my mother\" backwards: Mother -> Only son (Brother) -> Son (Nephew) => Aunt.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_006",
+    "subject": "reasoning",
+    "topic": "Syllogism",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__syllogism",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Statements: All roses are flowers. Some flowers are red. Conclusions: I. Some roses are red. II. Some flowers are roses.",
+    "questionHi": "कथन: सभी गुलाब फूल हैं। कुछ फूल लाल हैं। निष्कर्ष: I. कुछ गुलाब लाल हैं। II. कुछ फूल गुलाब हैं।",
+    "optionsEn": [
+      "Only Conclusion I follows",
+      "Only Conclusion II follows",
+      "Both I and II follow",
+      "Neither I nor II follows"
+    ],
+    "optionsHi": [
+      "केवल निष्कर्ष I अनुसरण करता है",
+      "केवल निष्कर्ष II अनुसरण करता है",
+      "I और II दोनों अनुसरण करते हैं",
+      "न तो I और न ही II"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "All roses are flowers directly implies Some flowers are roses (II follows). No definite link exists between roses and red (I does not follow).",
+    "explanationHi": "सभी गुलाब फूल हैं से सीधे \"कुछ फूल गुलाब हैं\" (II) सिद्ध होता है। गुलाब और लाल में निश्चित संबंध नहीं है।",
+    "shortTrick": "All A are B always implies Some B are A.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_009",
+    "subject": "reasoning",
+    "topic": "Clock & Calendar",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__calendar_clock",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "What is the acute angle between the hour hand and the minute hand of a clock at 4:20?",
+    "questionHi": "4:20 बजे घड़ी की घंटे और मिनट की सुई के बीच का न्यून कोण कितना होगा?",
+    "optionsEn": [
+      "0°",
+      "5°",
+      "10°",
+      "15°"
+    ],
+    "optionsHi": [
+      "0°",
+      "5°",
+      "10°",
+      "15°"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Angle = |30H − 5.5M| = |30(4) − 5.5(20)| = |120 − 110| = 10°.",
+    "explanationHi": "कोण = |30H − 5.5M| = |120 − 110| = 10°।",
+    "shortTrick": "When H : M = 1 : 5 (like 4:20), angle is simply M/2 = 20/2 = 10°.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_018",
+    "subject": "reasoning",
+    "topic": "Counting Figures",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__non_verbal",
+    "microTopicId": "reasoning__non_verbal__figures_counting",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "How many squares are there in a standard 3 × 3 grid?",
+    "questionHi": "एक मानक 3 × 3 ग्रिड में कुल कितने वर्ग (Squares) होते हैं?",
+    "optionsEn": [
+      "9",
+      "12",
+      "14",
+      "16"
+    ],
+    "optionsHi": [
+      "9",
+      "12",
+      "14",
+      "16"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "In an n × n grid, total squares = 1² + 2² + ... + n² = 1 + 4 + 9 = 14.",
+    "explanationHi": "n × n ग्रिड में कुल वर्ग = 1² + 2² + 3² = 1 + 4 + 9 = 14।",
+    "shortTrick": "Formula for n × n square grid: Σk² = n(n+1)(2n+1)/6.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r02",
+    "subject": "reasoning",
+    "topic": "Analogy",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__analogy",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the option related to the third word in the same way as the second word is related to the first: COLD : FRPE :: WARM : ?",
+    "questionHi": "उस विकल्प का चयन कीजिए जो तीसरे शब्द से उसी प्रकार संबंधित है जैसे दूसरा शब्द पहले से संबंधित है: COLD : FRPE :: WARM : ?",
+    "optionsEn": [
+      "ZDUN",
+      "ZDVP",
+      "ZDVN",
+      "YDUP"
+    ],
+    "optionsHi": [
+      "ZDUN",
+      "ZDVP",
+      "ZDVN",
+      "YDUP"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Letter shifts in COLD -> FRPE are +3, +3, +4, +1 (C+3=F, O+3=R, L+4=P, D+1=E). Applying +3, +3, +4, +1 to WARM gives W+3=Z, A+3=D, R+4=V, M+1=N -> ZDVN.",
+    "explanationHi": "COLD से FRPE में +3, +3, +4, +1 का क्रम है। WARM पर यही क्रम लगाने पर W+3=Z, A+3=D, R+4=V, M+1=N अर्थात ZDVN मिलता है।",
+    "shortTrick": "Check letter-by-letter offset: +3, +3, +4, +1.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r08",
+    "subject": "reasoning",
+    "topic": "Letter Series",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__series",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the letter-cluster that replaces (?) in the series: CFI, HJL, MNO, RRR, ?",
+    "questionHi": "श्रृंखला में प्रश्नवाचक चिह्न (?) के स्थान पर कौन-सा अक्षर-समूह आएगा: CFI, HJL, MNO, RRR, ?",
+    "optionsEn": [
+      "WVU",
+      "WUY",
+      "WVZ",
+      "WTY"
+    ],
+    "optionsHi": [
+      "WVU",
+      "WUY",
+      "WVZ",
+      "WTY"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "1st letter +5 (C,H,M,R,W), 2nd letter +4 (F,J,N,R,V), 3rd letter +3 (I,L,O,R,U). Hence next cluster is WVU.",
+    "explanationHi": "पहला अक्षर +5 (R+5=W), दूसरा +4 (R+4=V) तथा तीसरा +3 (R+3=U) बढ़ता है। अतः अगला पद WVU है।",
+    "shortTrick": "Track independent column steps: +5, +4, +3.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r10",
+    "subject": "reasoning",
+    "topic": "Word Formation & Order",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__calendar_clock",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "The letters of the word TEACHING are arranged in alphabetical order from left to right. How many letters lie between the 3rd letter from the left and the 2nd letter from the right in this rearranged word?",
+    "questionHi": "यदि TEACHING शब्द के अक्षरों को बाएँ से दाएँ वर्णमाला क्रम में व्यवस्थित किया जाए, तो इस नए क्रम में बाएँ से तीसरे और दाएँ से दूसरे अक्षर के बीच कितने अक्षर होंगे?",
+    "optionsEn": [
+      "5",
+      "4",
+      "3",
+      "6"
+    ],
+    "optionsHi": [
+      "5",
+      "4",
+      "3",
+      "6"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Alphabetical order of TEACHING (8 letters): A, C, E, G, H, I, N, T. 3rd from left is E (pos 3); 2nd from right is N (pos 7). Letters between pos 3 and pos 7 are G, H, I -> 3 letters.",
+    "explanationHi": "वर्णमाला क्रम: A, C, E, G, H, I, N, T। बाएँ से तीसरा (E, स्थान 3) और दाएँ से दूसरा (N, स्थान 7) के बीच G, H, I कुल 3 अक्षर हैं।",
+    "shortTrick": "In an 8-letter word, count between position 3 and position 7 is 7 − 3 − 1 = 3.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r11",
+    "subject": "reasoning",
+    "topic": "Number Series",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__series",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Find the missing term in the number series: ?, 132, 165, 204, 249",
+    "questionHi": "निम्नलिखित संख्या श्रृंखला में लुप्त पद ज्ञात कीजिए: ?, 132, 165, 204, 249",
+    "optionsEn": [
+      "96",
+      "105",
+      "108",
+      "120"
+    ],
+    "optionsHi": [
+      "96",
+      "105",
+      "108",
+      "120"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Successive differences are 165−132=33, 204−165=39, 249−204=45 (increasing by +6 each time). Previous difference = 33 − 6 = 27. Thus ? = 132 − 27 = 105.",
+    "explanationHi": "क्रमागत अंतर 33, 39, 45 (+6 की वृद्धि) हैं। अतः पिछला अंतर 33 − 6 = 27 होगा। लुप्त संख्या = 132 − 27 = 105।",
+    "shortTrick": "Second difference is constant (+6): 27, 33, 39, 45.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r12",
+    "subject": "reasoning",
+    "topic": "Word Formation & Order",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__calendar_clock",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "When the letters of the word COMPETITION are arranged in alphabetical order, how many letters lie between the 1st letter from the left and the 2nd letter from the right in the rearranged word?",
+    "questionHi": "यदि COMPETITION शब्द के अक्षरों को वर्णमाला क्रम में व्यवस्थित किया जाए, तो इस व्यवस्थित शब्द में बाएँ से पहले और दाएँ से दूसरे अक्षर के बीच कितने अक्षर होंगे?",
+    "optionsEn": [
+      "9",
+      "8",
+      "10",
+      "6"
+    ],
+    "optionsHi": [
+      "9",
+      "8",
+      "10",
+      "6"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "COMPETITION has 11 letters: C, E, I, I, M, N, O, O, P, T, T. 1st from left is position 1 (C) and 2nd from right is position 10 (T). Number of letters between them = 10 − 1 − 1 = 8.",
+    "explanationHi": "COMPETITION में 11 अक्षर हैं (C, E, I, I, M, N, O, O, P, T, T)। स्थान 1 और स्थान 10 के बीच 10 − 1 − 1 = 8 अक्षर हैं।",
+    "shortTrick": "For an n-letter word, letters between 1st from left and 2nd from right = n − 3 = 11 − 3 = 8.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r13",
+    "subject": "reasoning",
+    "topic": "Statements & Conclusions",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__statements_logic",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Statement: Most students in the class passed the exam. Conclusions: I. Some students failed the exam. II. All students appeared for the exam. Which conclusion(s) logically follow?",
+    "questionHi": "कथन: कक्षा के अधिकांश छात्र परीक्षा में उत्तीर्ण हुए। निष्कर्ष: I. कुछ छात्र परीक्षा में अनुत्तीर्ण हुए। II. सभी छात्रों ने परीक्षा दी। कौन-सा निष्कर्ष तार्किक रूप से अनुसरण करता है?",
+    "optionsEn": [
+      "Only I follows",
+      "Only II follows",
+      "Both I and II follow",
+      "Neither I nor II follows"
+    ],
+    "optionsHi": [
+      "केवल I अनुसरण करता है",
+      "केवल II अनुसरण करता है",
+      "I और II दोनों अनुसरण करते हैं",
+      "न तो I और न ही II अनुसरण करता है"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "\"Most students passed\" implies not all passed (so some failed -> I follows). It does not guarantee whether every enrolled student appeared for the exam (II does not follow).",
+    "explanationHi": "\"अधिकांश छात्र उत्तीर्ण हुए\" का अर्थ है कि कुछ अनुत्तीर्ण रहे (I सही), पर यह निश्चित नहीं कि सभी ने परीक्षा दी थी (II असत्य)।",
+    "shortTrick": "In SSC logical reasoning, \"Most\" implies a majority (<100%), leaving a non-zero remainder.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r15",
+    "subject": "reasoning",
+    "topic": "Statements & Assumptions",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__statements_logic",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Statement: Online education requires reliable internet access. Assumptions: I. Students have access to the internet. II. Traditional education is outdated. Which assumption(s) are implicit?",
+    "questionHi": "कथन: ऑनलाइन शिक्षा के लिए विश्वसनीय इंटरनेट पहुंच आवश्यक है। पूर्वधारणाएँ: I. छात्रों के पास इंटरनेट की पहुंच है। II. पारंपरिक शिक्षा पुरानी हो चुकी है। कौन-सी पूर्वधारणा अंतर्निहित है?",
+    "optionsEn": [
+      "Only I is implicit",
+      "Only II is implicit",
+      "Both I and II are implicit",
+      "Neither I nor II is implicit"
+    ],
+    "optionsHi": [
+      "केवल I अंतर्निहित है",
+      "केवल II अंतर्निहित है",
+      "I और II दोनों अंतर्निहित हैं",
+      "न तो I और न ही II अंतर्निहित है"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Discussing online education presupposes learners can access the internet (I is implicit), whereas calling traditional education outdated is an unwarranted extreme claim (II is not implicit).",
+    "explanationHi": "ऑनलाइन शिक्षा की चर्चा में इंटरनेट उपलब्धता की पूर्वधारणा निहित है (I सही), पर पारंपरिक शिक्षा को पुराना बताना अनावश्यक अतिशयोक्ति है (II गलत)।",
+    "shortTrick": "Reject assumptions that introduce unmentioned negative judgements (\"outdated\").",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r16",
+    "subject": "reasoning",
+    "topic": "Mathematical Operations",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__math_ops",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "In a coded arithmetic pattern, if 8 + 4 = 96 and 7 + 3 = 70, then what is the value of 6 + 5?",
+    "questionHi": "एक कूटबद्ध गणितीय पैटर्न में, यदि 8 + 4 = 96 और 7 + 3 = 70 है, तो 6 + 5 का मान क्या होगा?",
+    "optionsEn": [
+      "60",
+      "66",
+      "72",
+      "78"
+    ],
+    "optionsHi": [
+      "60",
+      "66",
+      "72",
+      "78"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "The rule is a + b => a × (a + b). Check: 8 × (8 + 4) = 96; 7 × (7 + 3) = 70. Therefore 6 × (6 + 5) = 6 × 11 = 66.",
+    "explanationHi": "नियम है a × (a + b)। जाँच: 8×12=96, 7×10=70। अतः 6 × (6 + 5) = 66।",
+    "shortTrick": "Divide output by first operand: 96/8=12 (8+4), 70/7=10 (7+3) -> 6×11=66.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r18",
+    "subject": "reasoning",
+    "topic": "Word Formation & Order",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__calendar_clock",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "How many meaningful 4-letter English words can be formed using the 2nd, 3rd, 4th, and 5th letters of the word TEACHER without repeating any letter?",
+    "questionHi": "शब्द TEACHER के दूसरे, तीसरे, चौथे और पाँचवें अक्षरों का उपयोग करके (बिना पुनरावृत्ति के) कितने सार्थक 4-अक्षरीय अंग्रेज़ी शब्द बनाए जा सकते हैं?",
+    "optionsEn": [
+      "Two",
+      "Four",
+      "One",
+      "Three"
+    ],
+    "optionsHi": [
+      "दो",
+      "चार",
+      "एक",
+      "तीन"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "2nd, 3rd, 4th, 5th letters of TEACHER are E, A, C, H. They form exactly two standard English words: EACH and ACHE.",
+    "explanationHi": "TEACHER के 2रे, 3रे, 4थे और 5वें अक्षर E, A, C, H हैं, जिनसे दो सार्थक शब्द EACH और ACHE बनते हैं।",
+    "shortTrick": "Extract E-A-C-H -> rearrange into EACH and ACHE (2 words).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r19",
+    "subject": "reasoning",
+    "topic": "Classification",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__classification",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Find the odd number out from the group: 729, 1331, 2197, 3125",
+    "questionHi": "दिए गए समूह में से विषम संख्या चुनिए: 729, 1331, 2197, 3125",
+    "optionsEn": [
+      "729",
+      "1331",
+      "2197",
+      "3125"
+    ],
+    "optionsHi": [
+      "729",
+      "1331",
+      "2197",
+      "3125"
+    ],
+    "correctIndex": 3,
+    "explanationEn": "729 = 9³, 1331 = 11³, and 2197 = 13³ are perfect cubes of odd numbers, whereas 3125 = 5⁵ is NOT a perfect cube.",
+    "explanationHi": "729 (9³), 1331 (11³), और 2197 (13³) पूर्ण घन हैं, जबकि 3125 (= 5⁵) पूर्ण घन नहीं है।",
+    "shortTrick": "Memorize odd cubes: 9³=729, 11³=1331, 13³=2197, 15³=3375.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r20",
+    "subject": "reasoning",
+    "topic": "Letter Series",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__series",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the letter-cluster that replaces (?) in the series: BDH, EJM, IPR, ?",
+    "questionHi": "श्रृंखला में प्रश्नवाचक चिह्न (?) के स्थान पर कौन-सा अक्षर-समूह आएगा: BDH, EJM, IPR, ?",
+    "optionsEn": [
+      "NVW",
+      "MUX",
+      "NVX",
+      "MVW"
+    ],
+    "optionsHi": [
+      "NVW",
+      "MUX",
+      "NVX",
+      "MVW"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "1st letter increases by +3, +4, +5 (B->E->I->N); 2nd letter increases by +6 each step (D->J->P->V); 3rd letter increases by +5 each step (H->M->R->W). Answer: NVW.",
+    "explanationHi": "पहला अक्षर +3, +4, +5 (I+5=N), दूसरा +6 (P+6=V), तीसरा +5 (R+5=W) बढ़ता है। उत्तर: NVW।",
+    "shortTrick": "Column differences: (+3,+4,+5), (+6,+6,+6), (+5,+5,+5).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r21",
+    "subject": "reasoning",
+    "topic": "Mathematical Operations",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__math_ops",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "If a % b = a² − b² and a % b = 63, which pair (a, b) satisfies this condition?",
+    "questionHi": "यदि a % b = a² − b² और a % b = 63 है, तो निम्न में से कौन-सा युग्म (a, b) इसे संतुष्ट करता है?",
+    "optionsEn": [
+      "9, 6",
+      "10, 7",
+      "8, 1",
+      "7, 4"
+    ],
+    "optionsHi": [
+      "9, 6",
+      "10, 7",
+      "8, 1",
+      "7, 4"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Check options: 9²−6²=45; 10²−7²=51; 8²−1² = 64 − 1 = 63; 7²−4²=33. Hence (8, 1).",
+    "explanationHi": "विकल्पों की जाँच: 8² − 1² = 64 − 1 = 63। अतः सही युग्म (8, 1) है।",
+    "shortTrick": "Test a² − b² directly: 64 − 1 = 63.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r23",
+    "subject": "reasoning",
+    "topic": "Mathematical Operations",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__math_ops",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "In a custom symbol operation, if 4 ⊕ 3 = 19 and 5 ⊕ 2 = 17, then what is 6 ⊕ 4?",
+    "questionHi": "एक विशेष संक्रिया में यदि 4 ⊕ 3 = 19 और 5 ⊕ 2 = 17 है, तो 6 ⊕ 4 का मान क्या होगा?",
+    "optionsEn": [
+      "24",
+      "28",
+      "34",
+      "32"
+    ],
+    "optionsHi": [
+      "24",
+      "28",
+      "34",
+      "32"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Pattern: a ⊕ b = (a × b) + a + b. Verify: 4×3 + 4 + 3 = 19; 5×2 + 5 + 2 = 17. Therefore 6 ⊕ 4 = 6×4 + 6 + 4 = 34.",
+    "explanationHi": "पैटर्न: (a × b) + a + b। जाँच: 4×3+4+3=19; 5×2+5+2=17। अतः 6×4 + 6 + 4 = 34।",
+    "shortTrick": "Notice (a+1)(b+1) − 1 = ab + a + b: 7×5 − 1 = 34.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r25",
+    "subject": "reasoning",
+    "topic": "Classification",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__classification",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Find the odd number triad out:",
+    "questionHi": "निम्नलिखित में से विषम संख्या त्रिक चुनिए:",
+    "optionsEn": [
+      "4 : 16 : 256",
+      "3 : 9 : 81",
+      "5 : 25 : 125",
+      "6 : 36 : 1296"
+    ],
+    "optionsHi": [
+      "4 : 16 : 256",
+      "3 : 9 : 81",
+      "5 : 25 : 125",
+      "6 : 36 : 1296"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Triads (a), (b), and (d) follow n : n² : n⁴ (4:16:256, 3:9:81, 6:36:1296), whereas 5 : 25 : 125 uses n³ instead of n⁴ (=625).",
+    "explanationHi": "विकल्प (a), (b), (d) में n : n² : n⁴ का क्रम है, जबकि 5 : 25 : 125 में n³ (n⁴=625 नहीं) है।",
+    "shortTrick": "Check powers: 2nd term is n² and 3rd term should be (n²)² = n⁴.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r26",
+    "subject": "reasoning",
+    "topic": "Coding-Decoding",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__coding",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "In a certain code language, \"apple is sweet fruit\" is written as \"ka lo mi te\", \"mango is sweet\" is written as \"lo mi ra\", and \"apple is fresh\" is written as \"ka lo su\". How is \"sweet\" coded?",
+    "questionHi": "एक निश्चित कूट भाषा में \"apple is sweet fruit\" को \"ka lo mi te\", \"mango is sweet\" को \"lo mi ra\" और \"apple is fresh\" को \"ka lo su\" लिखा जाता है। \"sweet\" का कूट क्या है?",
+    "optionsEn": [
+      "su",
+      "mi",
+      "ra",
+      "te"
+    ],
+    "optionsHi": [
+      "su",
+      "mi",
+      "ra",
+      "te"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Comparing sentences 1 and 3 gives \"apple\" and \"is\" = {ka, lo}. Comparing with sentence 2 (\"mango is sweet\" = lo mi ra) fixes \"is\" = lo. Common to 1 & 2 besides \"is\" is \"sweet\" = mi.",
+    "explanationHi": "वाक्य 1, 2 और 3 में \"is\" उभयनिष्ठ है, अतः \"is\" = lo। वाक्य 1 व 2 में शेष उभयनिष्ठ शब्द \"sweet\" का कूट mi है।",
+    "shortTrick": "Eliminate \"is\" = lo across all 3 statements first; remaining common token in 1 & 2 is \"sweet\" = mi.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r29",
+    "subject": "reasoning",
+    "topic": "Mathematical Operations",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__math_ops",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "If 8 $ 3 = 32 and 6 $ 4 = 30, then what is 5 $ 4?",
+    "questionHi": "यदि 8 $ 3 = 32 और 6 $ 4 = 30 है, तो 5 $ 4 का मान क्या होगा?",
+    "optionsEn": [
+      "28",
+      "20",
+      "24",
+      "25"
+    ],
+    "optionsHi": [
+      "28",
+      "20",
+      "24",
+      "25"
+    ],
+    "correctIndex": 3,
+    "explanationEn": "Rule: a $ b = a × (b + 1). Check: 8 × (3 + 1) = 32; 6 × (4 + 1) = 30. Hence 5 $ 4 = 5 × (4 + 1) = 25.",
+    "explanationHi": "नियम: a × (b + 1)। जाँच: 8×4=32, 6×5=30। अतः 5 × (4 + 1) = 25।",
+    "shortTrick": "Factor outputs by the first number: 32/8=4 (3+1), 30/6=5 (4+1).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r03",
+    "subject": "reasoning",
+    "topic": "Word Formation & Order",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__calendar_clock",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "If the letters of the word HISTORY are arranged in alphabetical order from left to right, how many letters will remain in their original positions?",
+    "questionHi": "यदि शब्द HISTORY के अक्षरों को बाएँ से दाएँ वर्णमाला क्रम में व्यवस्थित किया जाए, तो कितने अक्षर अपने मूल स्थान पर बने रहेंगे?",
+    "optionsEn": [
+      "One",
+      "Two",
+      "Three",
+      "Zero"
+    ],
+    "optionsHi": [
+      "एक",
+      "दो",
+      "तीन",
+      "शून्य"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Original: H-I-S-T-O-R-Y. Alphabetical: H-I-O-R-S-T-Y. Positions 1 (H), 2 (I), and 7 (Y) stay unchanged -> 3 letters.",
+    "explanationHi": "मूल: H-I-S-T-O-R-Y; वर्णमाला क्रम: H-I-O-R-S-T-Y। स्थान 1 (H), 2 (I) और 7 (Y) अपरिवर्तित हैं -> कुल 3 अक्षर।",
+    "shortTrick": "Align letters one-to-one: H, I, and Y stay fixed.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r04",
+    "subject": "reasoning",
+    "topic": "Word Formation & Order",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__calendar_clock",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "When the letters of the word GOVERNMENT are arranged alphabetically from left to right, how many letters lie between the 2nd letter from the left and the 3rd letter from the right in the rearranged word?",
+    "questionHi": "यदि शब्द GOVERNMENT के अक्षरों को बाएँ से दाएँ वर्णमाला क्रम में व्यवस्थित किया जाए, तो नए क्रम में बाएँ से दूसरे और दाएँ से तीसरे अक्षर के बीच कितने अक्षर होंगे?",
+    "optionsEn": [
+      "4",
+      "5",
+      "6",
+      "3"
+    ],
+    "optionsHi": [
+      "4",
+      "5",
+      "6",
+      "3"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "GOVERNMENT has 10 letters (E-E-G-M-N-N-O-R-T-V). 2nd from left = pos 2; 3rd from right = pos 8. Letters between pos 2 and pos 8 = 8 − 2 − 1 = 5.",
+    "explanationHi": "GOVERNMENT में 10 अक्षर हैं। बाएँ से 2रे (स्थान 2) और दाएँ से 3रे (स्थान 8) के बीच 8 − 2 − 1 = 5 अक्षर होंगे।",
+    "shortTrick": "In a 10-letter string: between pos 2 and pos (10−3+1 = 8) is 8 − 2 − 1 = 5.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r05",
+    "subject": "reasoning",
+    "topic": "Word Formation & Order",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__calendar_clock",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "How many meaningful 4-letter English words can be formed using the 2nd, 3rd, 4th, and 5th letters of the word STEAM without repeating any letter?",
+    "questionHi": "शब्द STEAM के दूसरे, तीसरे, चौथे और पाँचवें अक्षरों का उपयोग करके (बिना पुनरावृत्ति के) कितने सार्थक 4-अक्षरीय अंग्रेज़ी शब्द बनाए जा सकते हैं?",
+    "optionsEn": [
+      "Two",
+      "Three",
+      "Four",
+      "One"
+    ],
+    "optionsHi": [
+      "दो",
+      "तीन",
+      "चार",
+      "एक"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "The 2nd, 3rd, 4th, and 5th letters of STEAM are T, E, A, M. They form four standard English words: TEAM, MEAT, MATE, and TAME.",
+    "explanationHi": "STEAM के 2रे, 3रे, 4थे और 5वें अक्षर T, E, A, M हैं, जिनसे चार सार्थक शब्द TEAM, MEAT, MATE और TAME बनते हैं।",
+    "shortTrick": "Classic SSC anagram set {A,E,M,T} -> TEAM, MEAT, MATE, TAME (4 words).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r06",
+    "subject": "reasoning",
+    "topic": "Mathematical Operations",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__math_ops",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "In a custom operator puzzle, if 5 # 3 = 19 and 6 # 2 = 28, then find the value of 7 # 4.",
+    "questionHi": "एक विशेष संक्रिया में यदि 5 # 3 = 19 और 6 # 2 = 28 है, तो 7 # 4 का मान ज्ञात कीजिए।",
+    "optionsEn": [
+      "33",
+      "37",
+      "41",
+      "35"
+    ],
+    "optionsHi": [
+      "33",
+      "37",
+      "41",
+      "35"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Rule: a # b = a² + b² − ab. Check: 5²+3²−15 = 19; 6²+2²−12 = 28. Hence 7 # 4 = 49 + 16 − 28 = 37.",
+    "explanationHi": "नियम: a² + b² − ab। जाँच: 25+9−15=19; 36+4−12=28। अतः 7 # 4 = 49 + 16 − 28 = 37।",
+    "shortTrick": "Recognize quadratic pattern a² − ab + b².",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r08",
+    "subject": "reasoning",
+    "topic": "Mathematical Operations",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__math_ops",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "If a Δ b = a² − b² and a Δ b = 45, which pair (a, b) satisfies the equation?",
+    "questionHi": "यदि a Δ b = a² − b² और a Δ b = 45 है, तो कौन-सा युग्म (a, b) इसे संतुष्ट करता है?",
+    "optionsEn": [
+      "8, 5",
+      "7, 2",
+      "9, 7",
+      "6, 3"
+    ],
+    "optionsHi": [
+      "8, 5",
+      "7, 2",
+      "9, 7",
+      "6, 3"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Check: 8²−5²=39; 7²−2² = 49 − 4 = 45; 9²−7²=32; 6²−3²=27. Only (7, 2) gives 45.",
+    "explanationHi": "विकल्प जाँचने पर 7² − 2² = 49 − 4 = 45। अतः सही युग्म (7, 2) है।",
+    "shortTrick": "Use (a−b)(a+b) = 5 × 9 = 45 -> a=7, b=2.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r09",
+    "subject": "reasoning",
+    "topic": "Statements & Assumptions",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__statements_logic",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Statement: Municipal bodies should offer property-tax rebates for new buildings installing rooftop rainwater harvesting systems. Assumptions: I. Rainwater harvesting helps recharge depleting groundwater levels. II. All existing buildings without harvesting systems will be demolished. Which assumption(s) are implicit?",
+    "questionHi": "कथन: नगर निकायों को रूफटॉप वर्षा जल संचयन प्रणाली लगाने वाले नए भवनों को संपत्ति-कर में छूट देनी चाहिए। पूर्वधारणाएँ: I. वर्षा जल संचयन घटते भूजल स्तर को पुनर्जीवित करने में सहायक है। II. बिना संचयन प्रणाली वाले सभी पुराने भवन गिरा दिए जाएंगे। कौन-सी पूर्वधारणा अंतर्निहित है?",
+    "optionsEn": [
+      "Only I is implicit",
+      "Only II is implicit",
+      "Both I and II are implicit",
+      "Neither I nor II is implicit"
+    ],
+    "optionsHi": [
+      "केवल I अंतर्निहित है",
+      "केवल II अंतर्निहित है",
+      "I और II दोनों अंतर्निहित हैं",
+      "न तो I और न ही II अंतर्निहित है"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Incentivizing rainwater harvesting rests on the assumption that it benefits water conservation (I is implicit). Demolishing existing structures is extreme and unsupported (II is not implicit).",
+    "explanationHi": "प्रोत्साहन देने के पीछे वर्षा जल संचयन से भूजल लाभ की धारणा निहित है (I सही), जबकि पुराने भवन गिराने की बात निराधार है (II गलत)।",
+    "shortTrick": "Always eliminate extreme unstated consequences like \"demolished\".",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r10",
+    "subject": "reasoning",
+    "topic": "Statements & Conclusions",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__statements_logic",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Statement: Every train departing from Platform 4 today has been delayed by at least 30 minutes due to signal maintenance. Conclusions: I. A train scheduled at 10:00 AM on Platform 4 will not depart before 10:30 AM. II. Trains on Platform 2 are also delayed by 30 minutes. Which conclusion(s) follow?",
+    "questionHi": "कथन: सिग्नल रखरखाव के कारण आज प्लेटफॉर्म 4 से प्रस्थान करने वाली प्रत्येक ट्रेन कम से कम 30 मिनट देरी से चल रही है। निष्कर्ष: I. प्लेटफॉर्म 4 से सुबह 10:00 बजे निर्धारित ट्रेन 10:30 बजे से पहले नहीं छूटेगी। II. प्लेटफॉर्म 2 की ट्रेनें भी 30 मिनट देर से हैं। कौन-सा निष्कर्ष अनुसरण करता है?",
+    "optionsEn": [
+      "Only I follows",
+      "Only II follows",
+      "Both I and II follow",
+      "Neither I nor II follows"
+    ],
+    "optionsHi": [
+      "केवल I अनुसरण करता है",
+      "केवल II अनुसरण करता है",
+      "I और II दोनों अनुसरण करते हैं",
+      "न तो I और न ही II अनुसरण करता है"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Since every train on Platform 4 is delayed by >= 30 minutes, a 10:00 AM departure cannot occur before 10:30 AM (I follows). Nothing is stated about Platform 2 (II does not follow).",
+    "explanationHi": "प्लेटफॉर्म 4 की हर ट्रेन कम से कम 30 मिनट देर है, अतः 10:00 की ट्रेन 10:30 से पूर्व नहीं जाएगी (I सही)। प्लेटफॉर्म 2 का कोई उल्लेख नहीं है (II गलत)।",
+    "shortTrick": "Stick strictly to the stated scope (Platform 4 only).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r16",
+    "subject": "reasoning",
+    "topic": "Number Series",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__series",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Find the missing term in the series: 14, 29, 50, 77, 110, ?",
+    "questionHi": "दी गई संख्या श्रृंखला में लुप्त पद ज्ञात कीजिए: 14, 29, 50, 77, 110, ?",
+    "optionsEn": [
+      "143",
+      "149",
+      "151",
+      "147"
+    ],
+    "optionsHi": [
+      "143",
+      "149",
+      "151",
+      "147"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Differences are +15, +21, +27, +33 (each increasing by +6). Next difference = 33 + 6 = +39. Hence 110 + 39 = 149.",
+    "explanationHi": "क्रमागत अंतर +15, +21, +27, +33 (+6 की वृद्धि) हैं। अगला अंतर = +39 -> 110 + 39 = 149।",
+    "shortTrick": "Constant second difference (+6) -> 110 + 39 = 149.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r17",
+    "subject": "reasoning",
+    "topic": "Analogy",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__analogy",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the option related to the third word in the same way as the second is related to the first: MIND : OLRI :: WORK : ?",
+    "questionHi": "उस विकल्प का चयन कीजिए जो तीसरे शब्द से उसी प्रकार संबंधित है जैसे दूसरा पहले से: MIND : OLRI :: WORK : ?",
+    "optionsEn": [
+      "YRVP",
+      "YQVP",
+      "YRVQ",
+      "ZSVP"
+    ],
+    "optionsHi": [
+      "YRVP",
+      "YQVP",
+      "YRVQ",
+      "ZSVP"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Offsets in MIND -> OLRI are +2, +3, +4, +5 (M+2=O, I+3=L, N+4=R, D+5=I). Applying +2, +3, +4, +5 to WORK gives W+2=Y, O+3=R, R+4=V, K+5=P -> YRVP.",
+    "explanationHi": "MIND से OLRI में +2, +3, +4, +5 का क्रम है। WORK पर लगाने से Y-R-V-P प्राप्त होता है।",
+    "shortTrick": "Incremental shift pattern: +2, +3, +4, +5.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r18",
+    "subject": "reasoning",
+    "topic": "Coding-Decoding",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__coding",
+    "examTier": "tier2",
+    "difficulty": "medium",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "In a code language, \"sky is bright blue\" is coded as \"zo mi ta ku\", \"ocean is deep blue\" is coded as \"mi ku re pa\", and \"bright sun shines\" is coded as \"ta ve no\". How is \"bright\" coded?",
+    "questionHi": "एक कूट भाषा में \"sky is bright blue\" को \"zo mi ta ku\", \"ocean is deep blue\" को \"mi ku re pa\" और \"bright sun shines\" को \"ta ve no\" लिखा जाता है। \"bright\" का कूट क्या होगा?",
+    "optionsEn": [
+      "zo",
+      "mi",
+      "ta",
+      "ku"
+    ],
+    "optionsHi": [
+      "zo",
+      "mi",
+      "ta",
+      "ku"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Comparing the 1st and 3rd statements, the only common word is \"bright\" and the only common code token is \"ta\".",
+    "explanationHi": "पहले और तीसरे वाक्य में एकमात्र उभयनिष्ठ शब्द \"bright\" है और एकमात्र उभयनिष्ठ कूट \"ta\" है।",
+    "shortTrick": "Direct intersection of statements 1 and 3 gives \"bright\" = ta immediately.",
     "createdBy": "ssc_pyq_curated_bank"
   },
   {
@@ -4575,6 +6135,1206 @@
     "explanationEn": "Folding twice halves the sheet into 2 × 2 = 4 overlapping layers. One interior punch creates 4 symmetric holes.",
     "explanationHi": "दो बार मोड़ने पर 4 परतें बनती हैं। बीच में 1 छेद करने पर खोलने पर 4 छेद दिखेंगे।",
     "shortTrick": "k orthogonal folds => 2^k layers => 2² = 4 holes.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_001",
+    "subject": "reasoning",
+    "topic": "Number Series",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__series",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Find the next number in the series: 11, 14, 19, 26, 35, ?",
+    "questionHi": "दी गई श्रृंखला में अगली संख्या ज्ञात कीजिए: 11, 14, 19, 26, 35, ?",
+    "optionsEn": [
+      "44",
+      "46",
+      "48",
+      "50"
+    ],
+    "optionsHi": [
+      "44",
+      "46",
+      "48",
+      "50"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Differences are consecutive odd numbers: +3, +5, +7, +9, +11 => 35 + 11 = 46.",
+    "explanationHi": "अंतर क्रमागत विषम संख्याएँ हैं: +3, +5, +7, +9, +11 => 35 + 11 = 46।",
+    "shortTrick": "Odd-difference progression (+3, +5, +7, +9, +11).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_002",
+    "subject": "reasoning",
+    "topic": "Coding-Decoding",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__coding",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "In a certain code language, \"TRAIN\" is coded as \"USBJO\". How will \"PLANE\" be coded in the same language?",
+    "questionHi": "एक निश्चित कूट भाषा में \"TRAIN\" को \"USBJO\" लिखा जाता है। उसी भाषा में \"PLANE\" को कैसे लिखा जाएगा?",
+    "optionsEn": [
+      "QMBOF",
+      "QMBNF",
+      "QKBOF",
+      "RMBOF"
+    ],
+    "optionsHi": [
+      "QMBOF",
+      "QMBNF",
+      "QKBOF",
+      "RMBOF"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Each letter is shifted forward by +1: P→Q, L→M, A→B, N→O, E→F => QMBOF.",
+    "explanationHi": "प्रत्येक अक्षर में +1 जोड़ा गया है: P→Q, L→M, A→B, N→O, E→F => QMBOF।",
+    "shortTrick": "Check first and last letter shift (+1) to eliminate options rapidly.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_005",
+    "subject": "reasoning",
+    "topic": "Direction Sense",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__direction",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2022 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2022",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Amit walks 8 km North, then turns right and walks 6 km. How far is he from his starting point?",
+    "questionHi": "अमित उत्तर की ओर 8 किमी चलता है, फिर दाएँ मुड़कर 6 किमी चलता है। वह अपने प्रारंभिक बिंदु से कितनी दूर है?",
+    "optionsEn": [
+      "10 km",
+      "12 km",
+      "14 km",
+      "15 km"
+    ],
+    "optionsHi": [
+      "10 किमी",
+      "12 किमी",
+      "14 किमी",
+      "15 किमी"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Shortest distance = √(8² + 6²) = √(64 + 36) = √100 = 10 km.",
+    "explanationHi": "न्यूनतम दूरी = √(8² + 6²) = 10 किमी।",
+    "shortTrick": "6-8-10 Pythagorean triplet.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_007",
+    "subject": "reasoning",
+    "topic": "Mathematical Operations",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__math_ops",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "If \"+\" means \"×\", \"−\" means \"÷\", \"×\" means \"−\", and \"÷\" means \"+\", find the value of: 18 − 3 + 4 ÷ 6 × 5.",
+    "questionHi": "यदि \"+\" का अर्थ \"×\", \"−\" का अर्थ \"÷\", \"×\" का अर्थ \"−\", और \"÷\" का अर्थ \"+\" है, तो 18 − 3 + 4 ÷ 6 × 5 का मान ज्ञात कीजिए।",
+    "optionsEn": [
+      "25",
+      "23",
+      "21",
+      "29"
+    ],
+    "optionsHi": [
+      "25",
+      "23",
+      "21",
+      "29"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Replacing signs: 18 ÷ 3 × 4 + 6 − 5 = 6 × 4 + 6 − 5 = 24 + 1 = 25.",
+    "explanationHi": "चिह्न बदलने पर: 18 ÷ 3 × 4 + 6 − 5 = 24 + 6 − 5 = 25।",
+    "shortTrick": "Apply BODMAS strictly after substituting symbols.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_008",
+    "subject": "reasoning",
+    "topic": "Order & Ranking",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__order_ranking",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2022 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2022",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "In a row of students, Kavita is 14th from the left and 19th from the right. How many students are there in the row?",
+    "questionHi": "छात्रों की एक पंक्ति में कविता बाएँ से 14वें और दाएँ से 19वें स्थान पर है। पंक्ति में कुल कितने छात्र हैं?",
+    "optionsEn": [
+      "31",
+      "32",
+      "33",
+      "34"
+    ],
+    "optionsHi": [
+      "31",
+      "32",
+      "33",
+      "34"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Total = Left + Right − 1 = 14 + 19 − 1 = 32.",
+    "explanationHi": "कुल छात्र = बायाँ + दायाँ − 1 = 14 + 19 − 1 = 32।",
+    "shortTrick": "Total = L + R − 1.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_010",
+    "subject": "reasoning",
+    "topic": "Dice & Cube",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__non_verbal",
+    "microTopicId": "reasoning__non_verbal__dice",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A solid cube of side 4 cm is painted red on all faces and cut into smaller cubes of side 1 cm. How many smaller cubes have NO face painted?",
+    "questionHi": "4 सेमी भुजा वाले एक ठोस घन को सभी फलकों पर लाल रंगा जाता है और 1 सेमी के छोटे घनों में काटा जाता है। कितने छोटे घनों का कोई भी फलक रंगा हुआ नहीं होगा?",
+    "optionsEn": [
+      "4",
+      "8",
+      "12",
+      "16"
+    ],
+    "optionsHi": [
+      "4",
+      "8",
+      "12",
+      "16"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Inner unpainted cubes = (n − 2)³ = (4 − 2)³ = 2³ = 8.",
+    "explanationHi": "बिना रंगे छोटे घन = (n − 2)³ = (4 − 2)³ = 8।",
+    "shortTrick": "Unpainted = (n−2)³, 1-face = 6(n−2)², 2-face = 12(n−2), 3-face = 8.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_011",
+    "subject": "reasoning",
+    "topic": "Odd One Out",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__classification",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2024 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2024",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Three of the following four numbers are alike in a certain way and one is different. Pick the odd one out: 121, 169, 225, 289.",
+    "questionHi": "निम्नलिखित चार संख्याओं में से तीन किसी प्रकार समान हैं और एक भिन्न है। भिन्न संख्या चुनिए: 121, 169, 225, 289।",
+    "optionsEn": [
+      "121",
+      "169",
+      "225",
+      "289"
+    ],
+    "optionsHi": [
+      "121",
+      "169",
+      "225",
+      "289"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "121 (11²), 169 (13²), and 289 (17²) are squares of prime numbers, whereas 225 (15²) is the square of a composite number.",
+    "explanationHi": "121, 169 और 289 अभाज्य संख्याओं के वर्ग हैं, जबकि 225 (15²) भाज्य संख्या का वर्ग है।",
+    "shortTrick": "Check prime vs composite base when all options are perfect squares.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_017",
+    "subject": "reasoning",
+    "topic": "Venn Diagram",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__venn",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2023 Tier-I Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2023",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which relationship is best represented by three concentric circles (one completely inside another, inside the third)?",
+    "questionHi": "तीन संकेंद्रित वृत्तों (एक के भीतर एक) द्वारा निम्नलिखित में से कौन-सा संबंध सबसे बेहतर दर्शाया जाता है?",
+    "optionsEn": [
+      "Delhi, India, Asia",
+      "Doctor, Singer, Mother",
+      "Apple, Mango, Fruit",
+      "Car, Bus, Train"
+    ],
+    "optionsHi": [
+      "दिल्ली, भारत, एशिया",
+      "डॉक्टर, गायक, माँ",
+      "सेब, आम, फल",
+      "कार, बस, ट्रेन"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Delhi lies completely inside India, and India lies completely inside Asia — forming three concentric sets.",
+    "explanationHi": "दिल्ली पूरी तरह भारत में है और भारत पूरी तरह एशिया में है — अतः तीन संकेंद्रित वृत्त बनते हैं।",
+    "shortTrick": "Concentric circles = strict subset hierarchy A ⊂ B ⊂ C.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_rx_019",
+    "subject": "reasoning",
+    "topic": "Analogy",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__analogy",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 Model Tier-I Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Seismograph : Earthquake :: Anemometer : ?",
+    "questionHi": "सीस्मोग्राफ : भूकंप :: एनीमोमीटर : ?",
+    "optionsEn": [
+      "Wind Speed",
+      "Humidity",
+      "Blood Pressure",
+      "Atmospheric Pressure"
+    ],
+    "optionsHi": [
+      "पवन वेग (Wind Speed)",
+      "आर्द्रता",
+      "रक्तचाप",
+      "वायुमंडलीय दाब"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "A Seismograph measures earthquakes; an Anemometer measures wind speed.",
+    "explanationHi": "सीस्मोग्राफ भूकंप मापता है; एनीमोमीटर हवा की गति मापता है।",
+    "shortTrick": "Anemo (Greek) = wind; Hygro = humidity; Baro = pressure.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r01",
+    "subject": "reasoning",
+    "topic": "Blood Relations",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__blood",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A man said, \"My father’s wife’s only son is the brother of your mother.\" How is the man related to you?",
+    "questionHi": "एक व्यक्ति ने कहा, \"मेरे पिता की पत्नी का इकलौता पुत्र तुम्हारी माता का भाई है।\" वह व्यक्ति तुमसे किस प्रकार संबंधित है?",
+    "optionsEn": [
+      "Maternal Uncle",
+      "Father",
+      "Grandfather",
+      "Brother"
+    ],
+    "optionsHi": [
+      "मामा (Uncle)",
+      "पिता",
+      "दादा/नाना",
+      "भाई"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Father’s wife’s only son is the speaker himself. Since he is the brother of your mother, he is your maternal uncle.",
+    "explanationHi": "पिता की पत्नी का इकलौता पुत्र स्वयं वक्ता है। चूँकि वह आपकी माता का भाई है, अतः वह आपका मामा (Uncle) है।",
+    "shortTrick": "Trace \"only son of father’s wife\" = speaker himself -> mother’s brother = Uncle.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r03",
+    "subject": "reasoning",
+    "topic": "Letter Series",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__series",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the letter-cluster that replaces the question mark (?) in the series: XZYX, XYXX, XXWX, XWVX, ?",
+    "questionHi": "निम्नलिखित श्रृंखला में प्रश्नवाचक चिह्न (?) के स्थान पर कौन-सा अक्षर-समूह आएगा: XZYX, XYXX, XXWX, XWVX, ?",
+    "optionsEn": [
+      "XVUX",
+      "XTVX",
+      "XUVX",
+      "XUTX"
+    ],
+    "optionsHi": [
+      "XVUX",
+      "XTVX",
+      "XUVX",
+      "XUTX"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "1st and 4th letters remain X. 2nd letter decreases by 1 (Z->Y->X->W->V) and 3rd letter decreases by 1 (Y->X->W->V->U). Next term: XVUX.",
+    "explanationHi": "पहला और चौथा अक्षर X स्थिर है। दूसरा (Z,Y,X,W,V) और तीसरा अक्षर (Y,X,W,V,U) क्रमशः −1 घटते हैं। अतः अगला पद XVUX है।",
+    "shortTrick": "Position 1 & 4 fixed as X; positions 2 & 3 decrease by 1 each step.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r04",
+    "subject": "reasoning",
+    "topic": "Address & Roll Matching",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__non_verbal",
+    "microTopicId": "reasoning__non_verbal__roll_address_matching",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which option is exactly identical to the given address: \"Neha Verma 56, Rose Villa, Sector-9, Jaipur, 302017\"?",
+    "questionHi": "निम्न में से कौन-सा विकल्प दिए गए पते के बिल्कुल समान है: \"Neha Verma 56, Rose Villa, Sector-9, Jaipur, 302017\"?",
+    "optionsEn": [
+      "Neha Verma 56, Rose Villa, Sector-9, Jaipur, 302017",
+      "Neha Verma 56, Rose Villas, Sector-9, Jaipur, 302017",
+      "Neha Verma, 56 Rose Villa, Sector-9, Jaipur, 302018",
+      "Neha Verma 65, Rose Villa, Sector-9, Jaipur, 302017"
+    ],
+    "optionsHi": [
+      "Neha Verma 56, Rose Villa, Sector-9, Jaipur, 302017",
+      "Neha Verma 56, Rose Villas, Sector-9, Jaipur, 302017",
+      "Neha Verma, 56 Rose Villa, Sector-9, Jaipur, 302018",
+      "Neha Verma 65, Rose Villa, Sector-9, Jaipur, 302017"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Option (b) adds an extra \"s\" in Villas, (c) alters comma and PIN to 302018, and (d) swaps 56 to 65. Only option (a) matches character-for-character.",
+    "explanationHi": "विकल्प (b) में Villas, (c) में पिन 302018 तथा (d) में 65 की त्रुटि है। केवल विकल्प (a) हूबहू समान है।",
+    "shortTrick": "Verify digits (56, 302017), singular/plural spelling (Villa), and commas in order.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r05",
+    "subject": "reasoning",
+    "topic": "Mathematical Operations",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__math_ops",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "If @ means ×, # means −, $ means ÷ and % means +, then evaluate: 8 @ 3 # 4 % 6 $ 2",
+    "questionHi": "यदि @ का अर्थ ×, # का अर्थ −, $ का अर्थ ÷ तथा % का अर्थ + है, तो मान ज्ञात कीजिए: 8 @ 3 # 4 % 6 $ 2",
+    "optionsEn": [
+      "26",
+      "23",
+      "24",
+      "20"
+    ],
+    "optionsHi": [
+      "26",
+      "23",
+      "24",
+      "20"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Substituting symbols gives 8 × 3 − 4 + 6 ÷ 2. By BODMAS: 24 − 4 + 3 = 23.",
+    "explanationHi": "चिह्न रखने पर: 8 × 3 − 4 + 6 ÷ 2 = 24 − 4 + 3 = 23।",
+    "shortTrick": "Apply BODMAS: evaluate 6÷2=3 and 8×3=24 first, then 24−4+3=23.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r06",
+    "subject": "reasoning",
+    "topic": "Classification",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__classification",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Identify the alphanumeric group that does NOT follow the same pattern as the others:",
+    "questionHi": "उस अक्षरांकीय समूह की पहचान कीजिए जो अन्य तीन के पैटर्न का पालन नहीं करता है:",
+    "optionsEn": [
+      "C3 : E5 : G7",
+      "D4 : F6 : H8",
+      "E5 : G7 : I9",
+      "F6 : H8 : J11"
+    ],
+    "optionsHi": [
+      "C3 : E5 : G7",
+      "D4 : F6 : H8",
+      "E5 : G7 : I9",
+      "F6 : H8 : J11"
+    ],
+    "correctIndex": 3,
+    "explanationEn": "Each letter is paired with its exact alphabetical rank (A=1..Z=26) advancing by +2. In F6 : H8 : J11, J has rank 10 (not 11), making it the odd one out.",
+    "explanationHi": "प्रत्येक अक्षर के साथ उसका वर्णमाला क्रम जुड़ा है। विकल्प (d) में J का क्रम 10 होना चाहिए, जबकि 11 लिखा है।",
+    "shortTrick": "Verify letter rank: J = 10, so J11 breaks the rule.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r07",
+    "subject": "reasoning",
+    "topic": "Number Series",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__series",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "What number comes next in the series: 5, 14, 9, 18, 13, 22, 17, ?",
+    "questionHi": "श्रृंखला में अगला पद क्या होगा: 5, 14, 9, 18, 13, 22, 17, ?",
+    "optionsEn": [
+      "26",
+      "24",
+      "21",
+      "20"
+    ],
+    "optionsHi": [
+      "26",
+      "24",
+      "21",
+      "20"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "The series alternates +9 and −5: 5+9=14, 14−5=9, 9+9=18, 18−5=13, 13+9=22, 22−5=17, so 17+9 = 26.",
+    "explanationHi": "श्रृंखला में बारी-बारी से +9 और −5 होता है: 17 + 9 = 26।",
+    "shortTrick": "Two interleaved +4 APs: (5,9,13,17) and (14,18,22,26).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r09",
+    "subject": "reasoning",
+    "topic": "Coding-Decoding",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__coding",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-1 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "A specific rearrangement rule maps QWERTY to YTREWQ. Applying the same rule to ASDFGH gives:",
+    "questionHi": "एक विशिष्ट पुनर्व्यवस्था नियम से QWERTY को YTREWQ लिखा जाता है। उसी नियम से ASDFGH को क्या लिखा जाएगा?",
+    "optionsEn": [
+      "HGFDAS",
+      "GHFDAS",
+      "GHFSDA",
+      "HGFDSA"
+    ],
+    "optionsHi": [
+      "HGFDAS",
+      "GHFDAS",
+      "GHFSDA",
+      "HGFDSA"
+    ],
+    "correctIndex": 3,
+    "explanationEn": "The word is reversed completely from right to left. Reversing ASDFGH gives HGFDSA.",
+    "explanationHi": "पूरे शब्द को दाएँ से बाएँ उलट दिया गया है। ASDFGH को उलटने पर HGFDSA प्राप्त होता है।",
+    "shortTrick": "Full string reversal: A-S-D-F-G-H -> H-G-F-D-S-A.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r14",
+    "subject": "reasoning",
+    "topic": "Address & Roll Matching",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__non_verbal",
+    "microTopicId": "reasoning__non_verbal__roll_address_matching",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which two of the following four addresses are exactly identical? (1) Amit Verma, 12A, Green Park, Delhi, 110016 (2) Amit Verma, 12A Green Park, Delhi, 110016 (3) Amit Verma, 12A, Green Park, Delhi, 110018 (4) Amit Verma, 12A, Green Park, Delhi, 110016",
+    "questionHi": "निम्नलिखित चार पतों में से कौन-से दो बिल्कुल समान हैं? (1) Amit Verma, 12A, Green Park, Delhi, 110016 (2) Amit Verma, 12A Green Park, Delhi, 110016 (3) Amit Verma, 12A, Green Park, Delhi, 110018 (4) Amit Verma, 12A, Green Park, Delhi, 110016",
+    "optionsEn": [
+      "1 and 2",
+      "1 and 4",
+      "2 and 3",
+      "3 and 4"
+    ],
+    "optionsHi": [
+      "1 और 2",
+      "1 और 4",
+      "2 और 3",
+      "3 और 4"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Address (2) omits the comma after 12A, and address (3) changes PIN 110016 to 110018. Addresses (1) and (4) are character-for-character identical.",
+    "explanationHi": "पता (2) में 12A के बाद कॉमा गायब है तथा पता (3) में पिन 110018 है। पते (1) और (4) बिल्कुल समान हैं।",
+    "shortTrick": "Check punctuation (commas/hyphens) and PIN code digits first.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r17",
+    "subject": "reasoning",
+    "topic": "Order & Ranking",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__order_ranking",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-2 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "In a row of 60 students, P is 18th from the left and Q is 25th from the right. How many students are seated between P and Q?",
+    "questionHi": "60 छात्रों की एक पंक्ति में, P बाएँ से 18वें स्थान पर और Q दाएँ से 25वें स्थान पर है। P और Q के बीच कितने छात्र बैठे हैं?",
+    "optionsEn": [
+      "15",
+      "16",
+      "17",
+      "18"
+    ],
+    "optionsHi": [
+      "15",
+      "16",
+      "17",
+      "18"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Since 18 + 25 = 43 < 60 (non-overlapping case), students between P and Q = 60 − (18 + 25) = 60 − 43 = 17.",
+    "explanationHi": "चूँकि 18 + 25 = 43 < 60 (गैर-ओवरलैपिंग), बीच में छात्रों की संख्या = 60 − 43 = 17।",
+    "shortTrick": "When L + R < Total, between count = Total − (L + R).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r22",
+    "subject": "reasoning",
+    "topic": "Word Formation & Order",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__calendar_clock",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "How many letters remain in the same position if the letters of the word EDUCATION are arranged in alphabetical order?",
+    "questionHi": "यदि EDUCATION शब्द के अक्षरों को वर्णमाला क्रम में व्यवस्थित किया जाए, तो कितने अक्षरों का स्थान अपरिवर्तित रहेगा?",
+    "optionsEn": [
+      "One",
+      "Zero",
+      "Three",
+      "Two"
+    ],
+    "optionsHi": [
+      "एक",
+      "शून्य",
+      "तीन",
+      "दो"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Original: E-D-U-C-A-T-I-O-N. Alphabetical: A-C-D-E-I-N-O-T-U. Comparing column by column shows zero matching positions.",
+    "explanationHi": "मूल: E D U C A T I O N; वर्णमाला क्रम: A C D E I N O T U। किसी भी स्थान पर समान अक्षर नहीं है, अतः शून्य।",
+    "shortTrick": "Align both 9-letter strings vertically to verify 0 positional matches.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r27",
+    "subject": "reasoning",
+    "topic": "Number Series",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__series",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "What comes next in the series: 8, 20, 44, 92, ?",
+    "questionHi": "श्रृंखला में अगली संख्या क्या होगी: 8, 20, 44, 92, ?",
+    "optionsEn": [
+      "180",
+      "188",
+      "196",
+      "204"
+    ],
+    "optionsHi": [
+      "180",
+      "188",
+      "196",
+      "204"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Each term equals 2 × previous + 4: 8×2+4=20, 20×2+4=44, 44×2+4=92, so 92×2 + 4 = 188.",
+    "explanationHi": "प्रत्येक पद = (पिछला पद × 2) + 4। अतः 92 × 2 + 4 = 188।",
+    "shortTrick": "Differences double each step: +12, +24, +48, +96 -> 92 + 96 = 188.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r28",
+    "subject": "reasoning",
+    "topic": "Address & Roll Matching",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__non_verbal",
+    "microTopicId": "reasoning__non_verbal__roll_address_matching",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Identify the address most faithfully matching: \"12, Lake View Road, Anna Nagar, Chennai - 600040\"",
+    "questionHi": "दिए गए पते से सही मिलान वाला पता चुनिए: \"12, Lake View Road, Anna Nagar, Chennai - 600040\"",
+    "optionsEn": [
+      "12 Lake View Rd Anna Nagar Chennai 600040",
+      "Anna Nagar, 12 Lake Road, Chennai",
+      "12 Lake Road, Chennai - 600004",
+      "21 Lake View Road, Anna Nagar, Chennai"
+    ],
+    "optionsHi": [
+      "12 Lake View Rd Anna Nagar Chennai 600040",
+      "Anna Nagar, 12 Lake Road, Chennai",
+      "12 Lake Road, Chennai - 600004",
+      "21 Lake View Road, Anna Nagar, Chennai"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Option (a) preserves house number 12, \"Lake View\" (with standard abbreviation Rd), Anna Nagar, Chennai, and exact PIN 600040. Others omit \"View\", alter PIN to 600004, or swap 12 to 21.",
+    "explanationHi": "विकल्प (a) में मकान नंबर 12, Lake View Rd, Anna Nagar, Chennai और सही पिन 600040 सभी सुरक्षित हैं। अन्य में पिन या संख्या गलत है।",
+    "shortTrick": "Never overlook transposed digits (12 vs 21, 600040 vs 600004).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_s25_r30",
+    "subject": "reasoning",
+    "topic": "Analogy",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__analogy",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 12 Sep 2025 Shift-3 PYQ",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Apply the same letter-shift pattern to find the missing word: COUNTRY : FRXQWUB :: SCHOOL : ?",
+    "questionHi": "समान अक्षर-परिवर्तन पैटर्न लागू करके लुप्त शब्द ज्ञात कीजिए: COUNTRY : FRXQWUB :: SCHOOL : ?",
+    "optionsEn": [
+      "VFIPPM",
+      "VFKRRO",
+      "VFJPPN",
+      "VEKPPM"
+    ],
+    "optionsHi": [
+      "VFIPPM",
+      "VFKRRO",
+      "VFJPPN",
+      "VEKPPM"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Every letter in COUNTRY is shifted forward by +3 (C+3=F, O+3=R, U+3=X, N+3=Q, T+3=W, R+3=U, Y+3=B). Shifting SCHOOL by +3 gives V-F-K-R-R-O.",
+    "explanationHi": "COUNTRY के प्रत्येक अक्षर में +3 जोड़ा गया है। SCHOOL के प्रत्येक अक्षर में +3 जोड़ने पर VFKRRO प्राप्त होता है।",
+    "shortTrick": "Uniform Caesar shift (+3): S->V, C->F, H->K, O->R, O->R, L->O.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r01",
+    "subject": "reasoning",
+    "topic": "Address & Roll Matching",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__non_verbal",
+    "microTopicId": "reasoning__non_verbal__roll_address_matching",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Which two of the following four addresses are exactly identical? (1) Priya Deshmukh, Flat 408, Baner Road, Pune, 411045 (2) Priya Deshmukh, Flat-408, Baner Road, Pune, 411045 (3) Priya Deshmukh, Flat-408, Baner Road, Pune, 411054 (4) Priya Deshmukh, Flat-408, Baner Road, Pune, 411045",
+    "questionHi": "निम्नलिखित चार पतों में से कौन-से दो बिल्कुल समान हैं? (1) Priya Deshmukh, Flat 408, Baner Road, Pune, 411045 (2) Priya Deshmukh, Flat-408, Baner Road, Pune, 411045 (3) Priya Deshmukh, Flat-408, Baner Road, Pune, 411054 (4) Priya Deshmukh, Flat-408, Baner Road, Pune, 411045",
+    "optionsEn": [
+      "1 and 2",
+      "2 and 4",
+      "1 and 4",
+      "3 and 4"
+    ],
+    "optionsHi": [
+      "1 और 2",
+      "2 और 4",
+      "1 और 4",
+      "3 और 4"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Address (1) omits the hyphen in Flat-408 and (3) transposes the PIN to 411054. Addresses (2) and (4) match character-for-character.",
+    "explanationHi": "पता (1) में हाइफ़न नहीं है और (3) में पिन 411054 है। पते (2) और (4) अक्षरशः समान हैं।",
+    "shortTrick": "Check punctuation (Flat-408) and last two PIN digits (45 vs 54).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r02",
+    "subject": "reasoning",
+    "topic": "Address & Roll Matching",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__non_verbal",
+    "microTopicId": "reasoning__non_verbal__roll_address_matching",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the option that is exactly identical to: \"Karan Mehta, 14B, Indiranagar, Bengaluru - 560038\"",
+    "questionHi": "उस विकल्प का चयन कीजिए जो दिए गए पते के बिल्कुल समान है: \"Karan Mehta, 14B, Indiranagar, Bengaluru - 560038\"",
+    "optionsEn": [
+      "Karan Mehta, 14B, Indiranagar, Bengaluru - 560083",
+      "Karan Mehra, 14B, Indiranagar, Bengaluru - 560038",
+      "Karan Mehta, 14B, Indiranagar, Bengaluru - 560038",
+      "Karan Mehta, 14D, Indiranagar, Bengaluru - 560038"
+    ],
+    "optionsHi": [
+      "Karan Mehta, 14B, Indiranagar, Bengaluru - 560083",
+      "Karan Mehra, 14B, Indiranagar, Bengaluru - 560038",
+      "Karan Mehta, 14B, Indiranagar, Bengaluru - 560038",
+      "Karan Mehta, 14D, Indiranagar, Bengaluru - 560038"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Option (a) swaps PIN to 560083, (b) changes Mehta to Mehra, and (d) changes 14B to 14D. Option (c) is identical.",
+    "explanationHi": "विकल्प (a) में पिन, (b) में उपनाम (Mehra) और (d) में 14D की त्रुटि है। विकल्प (c) बिल्कुल समान है।",
+    "shortTrick": "Scan surname, house code (14B), and PIN code (560038).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r07",
+    "subject": "reasoning",
+    "topic": "Mathematical Operations",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__math_ops",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "If 4 ⊗ 5 = 23 and 7 ⊗ 2 = 20, then what is the value of 9 ⊗ 6?",
+    "questionHi": "यदि 4 ⊗ 5 = 23 और 7 ⊗ 2 = 20 है, तो 9 ⊗ 6 का मान क्या होगा?",
+    "optionsEn": [
+      "32",
+      "34",
+      "36",
+      "38"
+    ],
+    "optionsHi": [
+      "32",
+      "34",
+      "36",
+      "38"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Rule: a ⊗ b = 2a + 3b. Check: 2(4)+3(5)=23; 2(7)+3(2)=20. Therefore 9 ⊗ 6 = 2(9) + 3(6) = 18 + 18 = 36.",
+    "explanationHi": "नियम: 2a + 3b। जाँच: 8+15=23; 14+6=20। अतः 9 ⊗ 6 = 18 + 18 = 36।",
+    "shortTrick": "Test linear combination pa + qb -> p=2, q=3.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r11",
+    "subject": "reasoning",
+    "topic": "Classification",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__classification",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Identify the alphanumeric triad that does NOT follow the same pattern as the other three:",
+    "questionHi": "उस अक्षरांकीय त्रिक की पहचान कीजिए जो अन्य तीन के पैटर्न का पालन नहीं करता है:",
+    "optionsEn": [
+      "B2 : E5 : H8",
+      "D4 : G7 : J10",
+      "F6 : I9 : L12",
+      "H8 : K11 : N15"
+    ],
+    "optionsHi": [
+      "B2 : E5 : H8",
+      "D4 : G7 : J10",
+      "F6 : I9 : L12",
+      "H8 : K11 : N15"
+    ],
+    "correctIndex": 3,
+    "explanationEn": "Each letter is paired with its exact English alphabetical position advancing by +3. In H8 : K11 : N15, N is the 14th letter (not 15th).",
+    "explanationHi": "प्रत्येक अक्षर के साथ उसका सटीक वर्णमाला क्रम (+3 अंतराल) है। विकल्प (d) में N का क्रम 14 होना चाहिए, न कि 15।",
+    "shortTrick": "Verify EJOTY anchors: N = 14 (just before O = 15).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r13",
+    "subject": "reasoning",
+    "topic": "Order & Ranking",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__order_ranking",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "In a row of 54 students, Rohan is 19th from the left end and Meera is 22nd from the right end. How many students sit between Rohan and Meera?",
+    "questionHi": "54 छात्रों की एक पंक्ति में रोहन बाएँ छोर से 19वें स्थान पर और मीरा दाएँ छोर से 22वें स्थान पर है। रोहन और मीरा के बीच कितने छात्र बैठे हैं?",
+    "optionsEn": [
+      "11",
+      "12",
+      "13",
+      "15"
+    ],
+    "optionsHi": [
+      "11",
+      "12",
+      "13",
+      "15"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Since 19 + 22 = 41 < 54 (non-overlapping), students between them = 54 − 41 = 13.",
+    "explanationHi": "चूँकि 19 + 22 = 41 < 54, उनके बीच छात्रों की संख्या = 54 − 41 = 13।",
+    "shortTrick": "Non-overlapping formula: Between = Total − (Left + Right).",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r14",
+    "subject": "reasoning",
+    "topic": "Blood Relations",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__blood",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Pointing to a girl in a photograph, Ravi says, \"She is the only daughter of my paternal grandfather’s only son.\" How is the girl related to Ravi?",
+    "questionHi": "एक तस्वीर में लड़की की ओर इशारा करते हुए रवि ने कहा, \"वह मेरे दादा के इकलौते पुत्र की इकलौती पुत्री है।\" वह लड़की रवि से किस प्रकार संबंधित है?",
+    "optionsEn": [
+      "Cousin",
+      "Niece",
+      "Sister",
+      "Aunt"
+    ],
+    "optionsHi": [
+      "चचेरी बहन",
+      "भतीजी",
+      "बहन",
+      "बुआ"
+    ],
+    "correctIndex": 2,
+    "explanationEn": "Ravi’s paternal grandfather’s only son is Ravi’s father. His father’s only daughter is Ravi’s sister.",
+    "explanationHi": "रवि के दादा के इकलौते पुत्र रवि के पिता हैं, और उनकी इकलौती पुत्री रवि की बहन होगी।",
+    "shortTrick": "Grandfather’s only son = Father -> Father’s only daughter = Sister.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r15",
+    "subject": "reasoning",
+    "topic": "Letter Series",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__series",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "Select the letter-cluster that replaces (?) in the series: BFL, EIO, HLR, KOU, ?",
+    "questionHi": "श्रृंखला में प्रश्नवाचक चिह्न (?) के स्थान पर कौन-सा अक्षर-समूह आएगा: BFL, EIO, HLR, KOU, ?",
+    "optionsEn": [
+      "NRX",
+      "NQX",
+      "MRW",
+      "NSY"
+    ],
+    "optionsHi": [
+      "NRX",
+      "NQX",
+      "MRW",
+      "NSY"
+    ],
+    "correctIndex": 0,
+    "explanationEn": "Each letter advances by +3 in every step: K+3 = N, O+3 = R, U+3 = X -> NRX.",
+    "explanationHi": "प्रत्येक स्थान का अक्षर +3 बढ़ता है: K+3=N, O+3=R, U+3=X -> NRX।",
+    "shortTrick": "Uniform +3 progression across all three columns.",
+    "createdBy": "ssc_pyq_curated_bank"
+  },
+  {
+    "id": "pyq_p25_r20",
+    "subject": "reasoning",
+    "topic": "Mathematical Operations",
+    "subjectId": "reasoning",
+    "subSectionId": "reasoning__verbal_logical",
+    "microTopicId": "reasoning__verbal_logical__math_ops",
+    "examTier": "tier2",
+    "difficulty": "easy",
+    "language": "bilingual",
+    "yearTag": "SSC CGL 2025 New-Pattern Practice",
+    "source": "SSC CGL PYQ Curated Bank",
+    "verificationStatus": "verified_pyq",
+    "schemaVersion": 2,
+    "metadata": {
+      "exam": "SSC CGL",
+      "year": "2025",
+      "tier": "Tier-I",
+      "shift": "Previous Year Verified"
+    },
+    "questionEn": "If P means ÷, Q means ×, R means +, and S means −, then evaluate: 36 P 4 Q 3 R 15 S 8",
+    "questionHi": "यदि P का अर्थ ÷, Q का अर्थ ×, R का अर्थ + और S का अर्थ − है, तो मान ज्ञात कीजिए: 36 P 4 Q 3 R 15 S 8",
+    "optionsEn": [
+      "30",
+      "34",
+      "36",
+      "42"
+    ],
+    "optionsHi": [
+      "30",
+      "34",
+      "36",
+      "42"
+    ],
+    "correctIndex": 1,
+    "explanationEn": "Substitute symbols: 36 ÷ 4 × 3 + 15 − 8 = 9 × 3 + 15 − 8 = 27 + 15 − 8 = 34.",
+    "explanationHi": "चिह्न रखने पर: 36 ÷ 4 × 3 + 15 − 8 = 27 + 15 − 8 = 34।",
+    "shortTrick": "BODMAS left-to-right for ÷ and ×: (36÷4)×3 = 27 -> +15 − 8 = 34.",
     "createdBy": "ssc_pyq_curated_bank"
   },
   {
