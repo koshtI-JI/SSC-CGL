@@ -221,3 +221,72 @@ export function buildSubmissionPayload<TStamp = unknown>(
     updatedAt: serverTime,
   };
 }
+
+/**
+ * Exhaustive list of group room statuses permitted by `firestore.rules`
+ * (`allow list: if existing().status in [...]`). Every `groupRooms` collection
+ * query must filter by this allowlist (or a subset) so Firestore rules accept it.
+ */
+export const ALL_FIRESTORE_GROUP_ROOM_STATUSES = [
+  'waiting',
+  'ready',
+  'running',
+  'started',
+  'completed',
+  'cancelled',
+  'expired',
+] as const;
+
+export function isFirestoreNotFoundError(err: unknown): boolean {
+  const code = (err as { code?: string })?.code ?? '';
+  const msg = err instanceof Error ? err.message : String(err);
+  return code === 'not-found' || msg.includes('No document to update');
+}
+
+export function isFirestorePermissionDeniedError(err: unknown): boolean {
+  const code = (err as { code?: string })?.code ?? '';
+  const msg = err instanceof Error ? err.message : String(err);
+  return code === 'permission-denied' || msg.includes('PERMISSION_DENIED') || msg.includes('Missing or insufficient permissions');
+}
+
+/**
+ * Safely creates or updates a Firestore document when security rules enforce
+ * strict `allow create` vs `allow update` schemas.
+ *
+ * Why this is required: calling `updateDoc` directly on a non-existent document
+ * causes Firestore to evaluate `allow update` against a missing `resource` and
+ * reject with `permission-denied` (NOT `not-found`), which previously prevented
+ * new group-room participants from ever falling through to `setDoc`.
+ */
+export async function upsertFirestoreRecord(ops: {
+  exists: () => Promise<boolean | null>;
+  create: () => Promise<void>;
+  update: () => Promise<void>;
+}): Promise<'created' | 'updated'> {
+  const docExists = await ops.exists().catch(() => null);
+  if (docExists === true) {
+    try {
+      await ops.update();
+      return 'updated';
+    } catch (updateErr) {
+      if (isFirestoreNotFoundError(updateErr) || isFirestorePermissionDeniedError(updateErr)) {
+        await ops.create();
+        return 'created';
+      }
+      throw updateErr;
+    }
+  }
+
+  try {
+    await ops.create();
+    return 'created';
+  } catch (createErr) {
+    if (isFirestorePermissionDeniedError(createErr)) {
+      // Handle race condition where the document was created concurrently or `exists()` read failed.
+      await ops.update();
+      return 'updated';
+    }
+    throw createErr;
+  }
+}
+

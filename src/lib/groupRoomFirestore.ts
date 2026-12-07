@@ -48,6 +48,7 @@ import {
   type GroupRoomParticipant,
 } from '../utils/groupTestEngine';
 import {
+  ALL_FIRESTORE_GROUP_ROOM_STATUSES,
   GROUP_PAPER_SENTINEL_ID,
   isValidFirestoreRuleId,
   sanitizeFirestoreActorId,
@@ -59,6 +60,7 @@ import {
   buildParticipantPayload as buildRawParticipantPayload,
   buildParticipantMutableUpdatePayload as buildRawParticipantMutableUpdatePayload,
   buildSubmissionPayload as buildRawSubmissionPayload,
+  upsertFirestoreRecord,
 } from '../utils/groupFirestorePayload';
 
 export {
@@ -188,10 +190,25 @@ function getRememberedFirestoreGroupRoomIds(uid: string): string[] {
   }
 }
 
-function isDocNotFoundError(err: unknown): boolean {
-  const code = (err as { code?: string })?.code ?? '';
-  const msg = err instanceof Error ? err.message : String(err);
-  return code === 'not-found' || msg.includes('No document to update');
+function allGroupRoomsQuery() {
+  return query(
+    collection(db, 'groupRooms'),
+    where('status', 'in', [...ALL_FIRESTORE_GROUP_ROOM_STATUSES])
+  );
+}
+
+function roomParticipantsQuery(roomId: string) {
+  return query(
+    collection(db, 'groupRooms', roomId, 'participants'),
+    where('roomId', '==', roomId)
+  );
+}
+
+function roomSubmissionsQuery(roomId: string) {
+  return query(
+    collection(db, 'groupRooms', roomId, 'submissions'),
+    where('roomId', '==', roomId)
+  );
 }
 
 function buildGroupRoomPayload(room: GroupRoomDoc, isCreate: boolean): Record<string, unknown> {
@@ -234,36 +251,30 @@ export async function syncGroupRoomToFirestore(
   const path = `groupRooms/${room.roomId}`;
   const roomRef = doc(db, 'groupRooms', room.roomId);
   try {
-    if (options?.isCreate) {
-      const existingSnap = await getDoc(roomRef).catch(() => null);
-      if (existingSnap?.exists()) {
-        await updateDoc(roomRef, buildGroupRoomMutableUpdatePayload(room));
-      } else {
+    const writeMode = await upsertFirestoreRecord({
+      exists: async () => {
+        const snap = await getDoc(roomRef);
+        return snap.exists();
+      },
+      create: async () => {
         await setDoc(roomRef, buildGroupRoomPayload(room, true));
-        if (room.lockedQuestions?.length) {
-          const paperPayload = buildGroupPaperPayload({
-            title: room.config.title,
-            subjectScope: room.config.subjectScope,
-            durationMinutes: room.config.durationMinutes,
-            positiveMarks: room.config.positiveMarks,
-            negativeMarks: room.config.negativeMarks,
-            questionIds: room.lockedQuestions.map((q) => q.id),
-            topicTag: room.config.microTopicId || room.config.microTopicTitle,
-            createdBy: room.hostUid,
-          });
-          await setDoc(doc(db, 'tests', `group_${room.roomId}`), paperPayload).catch(() => {});
-        }
-      }
-    } else {
-      try {
+      },
+      update: async () => {
         await updateDoc(roomRef, buildGroupRoomMutableUpdatePayload(room));
-      } catch (updateErr) {
-        if (isDocNotFoundError(updateErr)) {
-          await setDoc(roomRef, buildGroupRoomPayload(room, true));
-        } else {
-          throw updateErr;
-        }
-      }
+      },
+    });
+    if (writeMode === 'created' && room.lockedQuestions?.length) {
+      const paperPayload = buildGroupPaperPayload({
+        title: room.config.title,
+        subjectScope: room.config.subjectScope,
+        durationMinutes: room.config.durationMinutes,
+        positiveMarks: room.config.positiveMarks,
+        negativeMarks: room.config.negativeMarks,
+        questionIds: room.lockedQuestions.map((q) => q.id),
+        topicTag: room.config.microTopicId || room.config.microTopicTitle,
+        createdBy: room.hostUid,
+      });
+      await setDoc(doc(db, 'tests', `group_${room.roomId}`), paperPayload).catch(() => {});
     }
     rememberFirestoreGroupRoomId(room.hostUid, room.roomId);
     if (options?.actorUid) {
@@ -299,15 +310,18 @@ export async function syncParticipantToFirestore(
   const path = `groupRooms/${roomId}/participants/${safeUid}`;
   const partRef = doc(db, 'groupRooms', roomId, 'participants', safeUid);
   try {
-    try {
-      await updateDoc(partRef, buildParticipantMutableUpdatePayload(participant));
-    } catch (updateErr) {
-      if (isDocNotFoundError(updateErr)) {
+    await upsertFirestoreRecord({
+      exists: async () => {
+        const snap = await getDoc(partRef);
+        return snap.exists();
+      },
+      create: async () => {
         await setDoc(partRef, buildParticipantPayload(roomId, { ...participant, uid: safeUid }));
-      } else {
-        throw updateErr;
-      }
-    }
+      },
+      update: async () => {
+        await updateDoc(partRef, buildParticipantMutableUpdatePayload(participant));
+      },
+    });
     rememberFirestoreGroupRoomId(safeUid, roomId);
     return true;
   } catch (err) {
@@ -496,7 +510,7 @@ export function subscribeGroupRoomFirestore(
 
     unsubs.push(
       onSnapshot(
-        collection(db, 'groupRooms', roomId, 'participants'),
+        roomParticipantsQuery(roomId),
         (snap) => {
           const list = snap.docs.map((d) => d.data() as FirestoreGroupParticipantRecord);
           callbacks.onParticipants?.(list);
@@ -509,7 +523,7 @@ export function subscribeGroupRoomFirestore(
 
     unsubs.push(
       onSnapshot(
-        collection(db, 'groupRooms', roomId, 'submissions'),
+        roomSubmissionsQuery(roomId),
         (snap) => {
           const list = snap.docs.map((d) => d.data() as FirestoreGroupSubmissionRecord);
           callbacks.onSubmissions?.(list);
@@ -546,12 +560,12 @@ export async function hardDeleteGroupRoomFromFirestore(
   }
   try {
     // Safety guard: check submissions subcollection first — NEVER destroy finalized group exam results!
-    const subsSnap = await getDocs(collection(db, 'groupRooms', roomId, 'submissions'));
+    const subsSnap = await getDocs(roomSubmissionsQuery(roomId));
     if (!subsSnap.empty) {
       return { deleted: false, preservedBecauseResultsExist: true };
     }
 
-    const partsSnap = await getDocs(collection(db, 'groupRooms', roomId, 'participants'));
+    const partsSnap = await getDocs(roomParticipantsQuery(roomId));
     const batch = writeBatch(db);
     for (const pDoc of partsSnap.docs) {
       batch.delete(pDoc.ref);
@@ -597,13 +611,13 @@ export async function purgeExpiredGroupRoomsFromFirestore(
     };
   }
   try {
-    const roomsSnap = await getDocs(collection(db, 'groupRooms'));
+    const roomsSnap = await getDocs(allGroupRoomsQuery());
     const purgedRoomIds: string[] = [];
     let preservedCount = 0;
 
     for (const roomDoc of roomsSnap.docs) {
       const data = roomDoc.data() as FirestoreGroupRoomSummary;
-      const subsSnap = await getDocs(collection(db, 'groupRooms', roomDoc.id, 'submissions'));
+      const subsSnap = await getDocs(roomSubmissionsQuery(roomDoc.id));
       const canDelete = shouldHardDeleteGroupRoom(
         {
           status: data.status,
@@ -651,13 +665,13 @@ export async function purgeExpiredGroupRoomsFromFirestore(
 export async function listAllGroupRoomsFromFirestore(): Promise<GroupRoomDoc[]> {
   if (isFirestoreQuotaExceeded()) return [];
   try {
-    const roomsSnap = await getDocs(collection(db, 'groupRooms'));
+    const roomsSnap = await getDocs(allGroupRoomsQuery());
     const rooms = await Promise.all(
       roomsSnap.docs.map(async (roomDoc) => {
         const summary = roomDoc.data() as FirestoreGroupRoomSummary;
         const [partsSnap, subsSnap] = await Promise.all([
-          getDocs(collection(db, 'groupRooms', roomDoc.id, 'participants')).catch(() => null),
-          getDocs(collection(db, 'groupRooms', roomDoc.id, 'submissions')).catch(() => null),
+          getDocs(roomParticipantsQuery(roomDoc.id)).catch(() => null),
+          getDocs(roomSubmissionsQuery(roomDoc.id)).catch(() => null),
         ]);
         const participants: GroupRoomParticipant[] = (partsSnap?.docs ?? [])
           .map((d) => {
@@ -827,8 +841,8 @@ async function hydrateFirestoreGroupRoomDoc(
   localPool: QuestionDoc[] = []
 ): Promise<GroupRoomDoc> {
   const [partsSnap, subsSnap, paperSnap] = await Promise.all([
-    getDocs(collection(db, 'groupRooms', roomId, 'participants')).catch(() => null),
-    getDocs(collection(db, 'groupRooms', roomId, 'submissions')).catch(() => null),
+    getDocs(roomParticipantsQuery(roomId)).catch(() => null),
+    getDocs(roomSubmissionsQuery(roomId)).catch(() => null),
     getDoc(doc(db, 'tests', `group_${roomId}`)).catch(() => null),
   ]);
 
@@ -1229,7 +1243,8 @@ export async function setGroupReadyInFirestore(params: {
   uid: string;
   ready: boolean;
 }): Promise<{ ok: boolean; room?: GroupRoomDoc; error?: string }> {
-  const me = params.room.participants.find((p) => p.uid === params.uid);
+  const safeUid = sanitizeFirestoreActorId(params.uid, params.uid);
+  const me = params.room.participants.find((p) => p.uid === params.uid || p.uid === safeUid);
   if (!me) {
     return { ok: false, error: 'You are not a participant in this room.' };
   }
@@ -1249,7 +1264,9 @@ export async function setGroupReadyInFirestore(params: {
     ok: true,
     room: {
       ...params.room,
-      participants: params.room.participants.map((p) => (p.uid === params.uid ? updatedMe : p)),
+      participants: params.room.participants.map((p) =>
+        p.uid === me.uid ? updatedMe : p
+      ),
       updatedAtMs: now,
     },
   };
@@ -1259,7 +1276,8 @@ export async function startGroupRoomInFirestore(params: {
   room: GroupRoomDoc;
   actorUid: string;
 }): Promise<{ ok: boolean; room?: GroupRoomDoc; error?: string }> {
-  if (params.room.hostUid !== params.actorUid) {
+  const safeActorUid = sanitizeFirestoreActorId(params.actorUid, params.actorUid);
+  if (params.room.hostUid !== params.actorUid && params.room.hostUid !== safeActorUid) {
     return { ok: false, error: 'Only the room host can start the live group test.' };
   }
   const gate = canStartGroupRoom(params.room);
@@ -1336,7 +1354,8 @@ export async function cancelGroupRoomInFirestore(
   room: GroupRoomDoc,
   actorUid: string
 ): Promise<{ ok: boolean; room?: GroupRoomDoc; hardDeleted?: boolean; error?: string }> {
-  if (room.hostUid !== actorUid) {
+  const safeActorUid = sanitizeFirestoreActorId(actorUid, actorUid);
+  if (room.hostUid !== actorUid && room.hostUid !== safeActorUid) {
     return { ok: false, error: 'Only the room host may cancel the room.' };
   }
   const hasResults = Object.keys(room.results || {}).length > 0;
