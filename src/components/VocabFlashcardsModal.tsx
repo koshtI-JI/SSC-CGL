@@ -18,6 +18,7 @@ import {
   toggleVocabStar,
 } from '../utils/vocabDeck';
 import type { SrsReviewQuality } from '../utils/studyCoach';
+import { recordDailyQuestionActivity } from '../lib/firestoreService';
 
 interface VocabFlashcardsModalProps {
   uid: string;
@@ -99,9 +100,17 @@ export const VocabFlashcardsModal: React.FC<VocabFlashcardsModalProps> = ({
   const handleRate = (quality: SrsReviewQuality) => {
     if (!currentCard) return;
     rateVocabCard(uid, currentCard.id, quality);
+    void recordDailyQuestionActivity({
+      uid,
+      studentName: 'Aspirant',
+      subject: 'english',
+      attemptedCount: 1,
+      correctCount: quality === 'good' || quality === 'easy' ? 1 : 0,
+      timeSec: 12,
+    });
     setFlipped(false);
     setVersion((v) => v + 1);
-    if (quality === 'again') {
+    if (quality === 'again' || !dueOnly) {
       setCursorIdx((prev) => (filteredCards.length > 1 ? prev + 1 : 0));
     }
     onProgressChanged?.();
@@ -292,7 +301,7 @@ export const VocabFlashcardsModal: React.FC<VocabFlashcardsModalProps> = ({
               <div className="flex items-center justify-between gap-2 pb-3">
                 <div className="flex items-center gap-2 text-[11px]">
                   <span className="rounded-md bg-indigo-100 dark:bg-indigo-950/70 px-2 py-0.5 font-bold uppercase text-indigo-800 dark:text-indigo-300">
-                    {currentCard.category}
+                    {currentCard.category} · {currentCard.partOfSpeech}
                   </span>
                   <span className="text-slate-500 dark:text-slate-400 font-medium">
                     {currentCard.examFreqLabel}
@@ -354,6 +363,17 @@ export const VocabFlashcardsModal: React.FC<VocabFlashcardsModalProps> = ({
                       </div>
                     </div>
                   </div>
+
+                  {currentCard.exampleSentence && (
+                    <div className="rounded-xl bg-slate-50 dark:bg-[#0f141d] border border-slate-200/80 dark:border-slate-800 p-2.5 text-xs">
+                      <span className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mr-1.5">
+                        Usage:
+                      </span>
+                      <span className="italic text-slate-700 dark:text-slate-300">
+                        &ldquo;{currentCard.exampleSentence}&rdquo;
+                      </span>
+                    </div>
+                  )}
 
                   <div className="rounded-xl bg-indigo-50/70 dark:bg-indigo-950/25 border border-indigo-200/70 dark:border-indigo-800/50 p-3 text-xs space-y-1">
                     <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-indigo-800 dark:text-indigo-300">

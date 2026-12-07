@@ -48,6 +48,7 @@ import {
   acknowledgeResolvedTicket,
   ensureAdminStudentPreviewProfile,
   ensureDailyAutomationSuite,
+  initializeAiUsageTelemetryPersistence,
   restoreAdminSession,
   restoreStudentSession,
   runClientStorageHardCleanup,
@@ -71,11 +72,14 @@ import {
 import {
   connectGroupRoomWebSocket,
   fetchGroupRoomRemote,
+  isGatewayFallbackStatus,
   revokeGuestGatewayToken,
   submitGroupAttemptRemote,
 } from './storage/groupTestClient';
 import {
+  fetchGroupRoomFromFirestore,
   mergeFirestoreRoomSnapshot,
+  submitGroupAttemptInFirestore,
   subscribeGroupRoomFirestore,
   syncGroupSubmissionToFirestore,
 } from './lib/groupRoomFirestore';
@@ -246,9 +250,16 @@ function AppSessionHost() {
           const savedGuest = loadOneTimeGuestSession();
           if (savedGuest) {
             const fetched = await fetchGroupRoomRemote(savedGuest.roomId, savedGuest.token);
-            if (mounted && fetched.ok && fetched.room) {
+            let restoredRoom = fetched.ok ? fetched.room : undefined;
+            if (!restoredRoom && isGatewayFallbackStatus(fetched.statusCode)) {
+              const fsFetched = await fetchGroupRoomFromFirestore(savedGuest.roomId);
+              if (fsFetched.ok && fsFetched.room) {
+                restoredRoom = fsFetched.room;
+              }
+            }
+            if (mounted && restoredRoom) {
               setGuestSession(savedGuest);
-              setGuestRoom(fetched.room);
+              setGuestRoom(restoredRoom);
               setPhase('guest_group_ready');
               return;
             }
@@ -384,6 +395,11 @@ function AppWorkspace(props: {
     cohortProfiles,
     leaderboard,
     questions,
+    dynamicQuestions,
+    correctedOverrides,
+    dailyStatsByDate,
+    permanentDailyReports,
+    aiUsageStats,
     tests,
     attempts,
     tasks,
@@ -460,6 +476,15 @@ function AppWorkspace(props: {
       : phase === 'admin_ready'
         ? adminPreviewStudent
         : null;
+
+  useEffect(() => {
+    initializeAiUsageTelemetryPersistence(() => ({
+      uid:
+        activeProctorStudent?.uid ??
+        (phase === 'admin_ready' ? ADMIN_PREVIEW_UID : 'system'),
+      studentName: activeProctorStudent?.displayName ?? adminId ?? 'System',
+    }));
+  }, [activeProctorStudent?.uid, activeProctorStudent?.displayName, phase, adminId]);
 
   const proctor = useStudentProctorPublisher({
     student: activeProctorStudent,
@@ -747,7 +772,7 @@ function AppWorkspace(props: {
           subject,
           bestAccuracy: Math.max(prevEntry?.bestAccuracy ?? 0, scorePercent),
           attempts: (prevEntry?.attempts ?? 0) + 1,
-          mastered: Boolean(prevEntry?.mastered) || scorePercent > 80,
+          mastered: Boolean(prevEntry?.mastered) || scorePercent >= 60,
           updatedAtMs: Date.now(),
         },
       };
@@ -1364,6 +1389,16 @@ function AppWorkspace(props: {
                             setActiveGroupRoom(fresh.room);
                             return fresh.room;
                           }
+                          if (isGatewayFallbackStatus(fresh.statusCode)) {
+                            const fsFresh = await fetchGroupRoomFromFirestore(
+                              activeGroupRoom.roomId,
+                              activeGroupRoom.lockedQuestions
+                            );
+                            if (fsFresh.ok && fsFresh.room) {
+                              setActiveGroupRoom(fsFresh.room);
+                              return fsFresh.room;
+                            }
+                          }
                           return null;
                         }
                       : undefined
@@ -1378,15 +1413,37 @@ function AppWorkspace(props: {
                             scoringConfig,
                             autoSubmitted,
                           });
-                          if (!res.ok || !res.room) {
+                          let finalRoom = res.ok ? res.room : undefined;
+                          let submittedViaFirestore = false;
+                          if (!finalRoom && isGatewayFallbackStatus(res.statusCode)) {
+                            const fsSub = await submitGroupAttemptInFirestore({
+                              room: activeGroupRoom,
+                              uid: ADMIN_PREVIEW_UID,
+                              displayName: adminPreviewStudent.displayName,
+                              isGuest: false,
+                              responses: groupResps,
+                              totalTimeSec,
+                              scoringConfig,
+                              autoSubmitted,
+                            });
+                            if (fsSub.ok && fsSub.room) {
+                              finalRoom = fsSub.room;
+                              submittedViaFirestore = true;
+                            } else {
+                              throw new Error(fsSub.error || res.error || 'Failed to save your group exam submission.');
+                            }
+                          }
+                          if (!finalRoom) {
                             throw new Error(res.error || 'Failed to save your group exam submission.');
                           }
-                          setActiveGroupRoom(res.room);
-                          const myRes = res.room.results?.[ADMIN_PREVIEW_UID];
-                          if (myRes) {
-                            void syncGroupSubmissionToFirestore(res.room, myRes);
+                          setActiveGroupRoom(finalRoom);
+                          if (!submittedViaFirestore) {
+                            const myRes = finalRoom.results?.[ADMIN_PREVIEW_UID];
+                            if (myRes) {
+                              void syncGroupSubmissionToFirestore(finalRoom, myRes);
+                            }
                           }
-                          return res.room;
+                          return finalRoom;
                         }
                       : undefined
                   }
@@ -1466,6 +1523,9 @@ function AppWorkspace(props: {
                 student={adminPreviewStudent}
                 tests={tests.filter((t) => t.published)}
                 questions={questions}
+                dynamicQuestions={dynamicQuestions}
+                correctedOverrides={correctedOverrides}
+                dailyStatsByDate={dailyStatsByDate}
                 leaderboard={leaderboard}
                 cohortProfiles={cohortProfiles}
                 attempts={attempts.filter((a) => a.uid === ADMIN_PREVIEW_UID)}
@@ -1556,6 +1616,10 @@ function AppWorkspace(props: {
               sessionLogs={sessionLogs}
               leaderboard={leaderboard}
               questions={questions}
+              dynamicQuestions={dynamicQuestions}
+              correctedOverrides={correctedOverrides}
+              permanentDailyReports={permanentDailyReports}
+              aiUsageStats={aiUsageStats}
               tests={tests}
               attempts={attempts}
               tasks={tasks}
@@ -1566,7 +1630,6 @@ function AppWorkspace(props: {
               reportedQueries={reportedQueries}
               syncHealth={syncHealth}
               failedOpsCount={failedOps.length}
-              remoteControl={remoteControl}
               onPreviewAsStudent={async () => {
                 const prof = await ensureAdminStudentPreviewProfile(ADMIN_PREVIEW_UID, adminId);
                 setAdminPreviewStudent(prof);
@@ -1668,6 +1731,16 @@ function AppWorkspace(props: {
                           setActiveGroupRoom(fresh.room);
                           return fresh.room;
                         }
+                        if (isGatewayFallbackStatus(fresh.statusCode)) {
+                          const fsFresh = await fetchGroupRoomFromFirestore(
+                            activeGroupRoom.roomId,
+                            activeGroupRoom.lockedQuestions
+                          );
+                          if (fsFresh.ok && fsFresh.room) {
+                            setActiveGroupRoom(fsFresh.room);
+                            return fsFresh.room;
+                          }
+                        }
                         return null;
                       }
                     : undefined
@@ -1682,15 +1755,37 @@ function AppWorkspace(props: {
                           scoringConfig,
                           autoSubmitted,
                         });
-                        if (!res.ok || !res.room) {
+                        let finalRoom = res.ok ? res.room : undefined;
+                        let submittedViaFirestore = false;
+                        if (!finalRoom && isGatewayFallbackStatus(res.statusCode)) {
+                          const fsSub = await submitGroupAttemptInFirestore({
+                            room: activeGroupRoom,
+                            uid: studentProfile.uid,
+                            displayName: studentProfile.displayName,
+                            isGuest: false,
+                            responses: groupResps,
+                            totalTimeSec,
+                            scoringConfig,
+                            autoSubmitted,
+                          });
+                          if (fsSub.ok && fsSub.room) {
+                            finalRoom = fsSub.room;
+                            submittedViaFirestore = true;
+                          } else {
+                            throw new Error(fsSub.error || res.error || 'Failed to save your group exam submission.');
+                          }
+                        }
+                        if (!finalRoom) {
                           throw new Error(res.error || 'Failed to save your group exam submission.');
                         }
-                        setActiveGroupRoom(res.room);
-                        const myRes = res.room.results?.[studentProfile.uid];
-                        if (myRes) {
-                          void syncGroupSubmissionToFirestore(res.room, myRes);
+                        setActiveGroupRoom(finalRoom);
+                        if (!submittedViaFirestore) {
+                          const myRes = finalRoom.results?.[studentProfile.uid];
+                          if (myRes) {
+                            void syncGroupSubmissionToFirestore(finalRoom, myRes);
+                          }
                         }
-                        return res.room;
+                        return finalRoom;
                       }
                     : undefined
                 }
@@ -1769,6 +1864,9 @@ function AppWorkspace(props: {
               student={studentProfile}
               tests={tests}
               questions={questions}
+              dynamicQuestions={dynamicQuestions}
+              correctedOverrides={correctedOverrides}
+              dailyStatsByDate={dailyStatsByDate}
               leaderboard={leaderboard}
               cohortProfiles={cohortProfiles}
               attempts={attempts}

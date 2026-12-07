@@ -4,11 +4,14 @@ export type DifficultyLevel = 'easy' | 'medium' | 'hard';
 
 export type LanguageMode = 'en' | 'hi';
 
+export type ExamTier = 'tier1' | 'tier2';
+
 export type AssessmentKind =
   | 'tier1_full_mock'
   | 'tier2_full_mock'
   | 'sectional'
   | 'smart_topic'
+  | 'topic_drill'
   | 'adaptive_drill'
   | 'focus_booster'
   | 'revision_test'
@@ -100,6 +103,9 @@ export interface StudentProfile {
   syllabusMastery?: Record<string, TopicMasteryEntry>;
   optInPaper2Jso?: boolean;
   optInPaper3Aao?: boolean;
+  selectedTier?: 'tier1' | 'tier2';
+  dailyQuestionTarget?: number;
+  lastResetAtMs?: number;
   createdAt?: unknown;
   updatedAt?: unknown;
 }
@@ -166,6 +172,9 @@ export interface QuestionInput {
   microTopicId?: string;
   subTopicId?: string;
   subTopicTitle?: string;
+  examTier?: 'tier1' | 'tier2';
+  stimulusGroupId?: string;
+  activeBlankNumber?: number;
   difficulty: DifficultyLevel;
   language?: 'en' | 'hi' | 'bilingual';
   yearTag?: string;
@@ -213,6 +222,7 @@ export interface MockTestDoc {
   sectionOrder?: SubjectKey[];
   sectionDurationSec?: number;
   sectionDurationsSec?: Partial<Record<SubjectKey, number>>;
+  expiresAtMs?: number;
   createdAt?: unknown;
   updatedAt?: unknown;
 }
@@ -528,6 +538,48 @@ export interface CorrectedQuestionOverrideDoc {
   updatedBy: string;
   updatedAtMs: number;
   updatedAt?: unknown;
+}
+
+export interface DailyStatsDoc {
+  id?: string;
+  uid: string;
+  dateKey: string;
+  studyTimeSec: number;
+  questionsAttempted: number;
+  correctQuestions: number;
+  testsCompleted: number;
+  rewardRatePct?: number;
+  subjectStats: Partial<Record<SubjectKey, { attempted: number; correct: number }>>;
+  updatedAtMs: number;
+  updatedAt?: unknown;
+}
+
+export interface PermanentDailyReportDoc {
+  id: string;
+  uid: string;
+  studentName: string;
+  dateKey: string;
+  totalStudyTimeSec: number;
+  totalQuestionsPracticed: number;
+  totalCorrectQuestions: number;
+  testsCompleted: number;
+  accuracyPct: number;
+  updatedAtMs: number;
+  updatedAt?: unknown;
+}
+
+export interface AiUsageStatDoc {
+  id: string;
+  uid: string;
+  studentName: string;
+  feature: string;
+  model: string;
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+  callsCount: number;
+  createdAtMs: number;
+  createdAt?: unknown;
 }
 
 export const SUBJECT_LABELS: Record<SubjectKey, { en: string; hi: string; short: string }> = {

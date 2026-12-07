@@ -107,6 +107,11 @@
           }
         },
         "syllabusMastery": { "type": "object" },
+        "optInPaper2Jso": { "type": "boolean" },
+        "optInPaper3Aao": { "type": "boolean" },
+        "selectedTier": { "type": "string", "enum": ["tier1", "tier2"], "maxLength": 16 },
+        "dailyQuestionTarget": { "type": "integer" },
+        "lastResetAtMs": { "type": "number" },
         "avatarDataUrl": { "type": "string", "maxLength": 80000 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -144,7 +149,7 @@
     },
     "Question": {
       "title": "Question",
-      "description": "Bilingual SSC CGL question stored in the live question bank.",
+      "description": "Bilingual SSC CGL question stored in the live or dynamic question bank.",
       "type": "object",
       "properties": {
         "subject": {
@@ -153,6 +158,14 @@
           "maxLength": 32
         },
         "topic": { "type": "string", "maxLength": 80 },
+        "subjectId": { "type": "string", "maxLength": 80 },
+        "subSectionId": { "type": "string", "maxLength": 80 },
+        "microTopicId": { "type": "string", "maxLength": 120 },
+        "subTopicId": { "type": "string", "maxLength": 160 },
+        "subTopicTitle": { "type": "string", "maxLength": 120 },
+        "examTier": { "type": "string", "enum": ["tier1", "tier2"], "maxLength": 16 },
+        "stimulusGroupId": { "type": "string", "maxLength": 80 },
+        "activeBlankNumber": { "type": "integer" },
         "difficulty": {
           "type": "string",
           "enum": ["easy", "medium", "hard"],
@@ -208,9 +221,11 @@
         "questionCount": { "type": "integer" },
         "published": { "type": "boolean" },
         "examMode": { "type": "string", "enum": ["standard", "tier1_sectional"] },
+        "examTier": { "type": "string", "enum": ["tier1", "tier2"], "maxLength": 16 },
         "topicTag": { "type": "string", "maxLength": 80 },
         "sectionOrder": { "type": "array" },
         "sectionDurationSec": { "type": "integer" },
+        "expiresAtMs": { "type": "number" },
         "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -239,6 +254,8 @@
         "testId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "testTitle": { "type": "string", "maxLength": 120 },
         "subjectScope": { "type": "string", "maxLength": 40 },
+        "assessmentType": { "type": "string", "maxLength": 40 },
+        "examTier": { "type": "string", "enum": ["tier1", "tier2"], "maxLength": 16 },
         "topicTag": { "type": "string", "maxLength": 80 },
         "score": { "type": "number" },
         "maxScore": { "type": "number" },
@@ -755,6 +772,62 @@
         "submittedAt",
         "updatedAt"
       ]
+    },
+    "DailyStats": {
+      "title": "DailyStats",
+      "description": "Per-student IST daily resettable practice and accuracy metrics.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "maxLength": 20 },
+        "studyTimeSec": { "type": "integer" },
+        "questionsAttempted": { "type": "integer" },
+        "correctQuestions": { "type": "integer" },
+        "testsCompleted": { "type": "integer" },
+        "rewardRatePct": { "type": "number" },
+        "subjectStats": { "type": "object" },
+        "updatedAtMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "dateKey", "studyTimeSec", "questionsAttempted", "correctQuestions", "testsCompleted", "updatedAtMs", "updatedAt"]
+    },
+    "PermanentDailyReport": {
+      "title": "PermanentDailyReport",
+      "description": "Indestructible non-deletable daily audit record for Admin analytics and PDF export.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 160, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 80 },
+        "dateKey": { "type": "string", "maxLength": 20 },
+        "totalStudyTimeSec": { "type": "integer" },
+        "totalQuestionsPracticed": { "type": "integer" },
+        "totalCorrectQuestions": { "type": "integer" },
+        "testsCompleted": { "type": "integer" },
+        "accuracyPct": { "type": "number" },
+        "updatedAtMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "studentName", "dateKey", "totalStudyTimeSec", "totalQuestionsPracticed", "testsCompleted", "updatedAtMs", "updatedAt"]
+    },
+    "AiUsageStat": {
+      "title": "AiUsageStat",
+      "description": "Persisted live AI API call and token consumption audit telemetry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 80 },
+        "feature": { "type": "string", "maxLength": 64 },
+        "model": { "type": "string", "maxLength": 80 },
+        "promptTokens": { "type": "integer" },
+        "completionTokens": { "type": "integer" },
+        "totalTokens": { "type": "integer" },
+        "callsCount": { "type": "integer" },
+        "createdAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "studentName", "feature", "model", "promptTokens", "completionTokens", "totalTokens", "callsCount", "createdAtMs", "createdAt"]
     }
   },
   "firestore": {
@@ -786,9 +859,21 @@
       "schema": { "$ref": "#/entities/TestDraft" },
       "description": "Auto-saved exam drafts for exact resume."
     },
+    "/students/{studentUid}/dailyStats/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyStats" },
+      "description": "Resettable per-day student study and question practice summary."
+    },
     "/progressBackups/{backupId}": {
       "schema": { "$ref": "#/entities/ProgressBackup" },
       "description": "Permanent non-deletable student progress backups."
+    },
+    "/permanentDailyReports/{reportId}": {
+      "schema": { "$ref": "#/entities/PermanentDailyReport" },
+      "description": "Permanent non-deletable daily student performance logs."
+    },
+    "/aiUsageStats/{usageId}": {
+      "schema": { "$ref": "#/entities/AiUsageStat" },
+      "description": "Persisted real AI API calls and token consumption records."
     },
     "/leaderboard/{studentUid}": {
       "schema": { "$ref": "#/entities/LeaderboardEntry" },
@@ -797,6 +882,10 @@
     "/questions/{questionId}": {
       "schema": { "$ref": "#/entities/Question" },
       "description": "Bilingual SSC CGL question bank."
+    },
+    "/dynamicQuestions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "AI-generated shortfall questions persisted to bank for future reuse."
     },
     "/tests/{testId}": {
       "schema": { "$ref": "#/entities/MockTest" },

@@ -974,10 +974,170 @@ test('Security Hardening: fail-closed admin auth, constant-time secret enforceme
       body: JSON.stringify({}),
     });
     assert.equal(badImportRes.status, 400);
+
+    // 10. Reverse-proxy same-origin requests (X-Forwarded-Host or Sec-Fetch-Site: same-origin) succeed,
+    //     while untrusted cross-origin requests are still rejected with 403.
+    const proxyOrigin = 'https://ais-dev-preview.example.run.app';
+    const proxiedRoomRes = await fetch(`${baseUrl}/api/groups`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${stuRes.token}`,
+        Origin: proxyOrigin,
+        'X-Forwarded-Host': 'ais-dev-preview.example.run.app',
+      },
+      body: JSON.stringify({
+        config: {
+          title: 'Proxied Live Room',
+          mode: 'live',
+          scope: 'sectional',
+          subjectScope: 'quant',
+          questionIds: ['q1'],
+          questionCount: 1,
+          durationMinutes: 10,
+          positiveMarks: 2,
+          negativeMarks: 0.5,
+          maxParticipants: 4,
+          revealExplanationsAfterCompletion: true,
+        },
+        lockedQuestions: [
+          {
+            id: 'q1',
+            subject: 'quant',
+            topic: 'Percentage',
+            difficulty: 'easy',
+            source: 'Bank',
+            questionEn: '20% of 50 = ?',
+            optionsEn: ['5', '10', '15', '20'],
+            correctIndex: 1,
+            createdBy: 'admin',
+          },
+        ],
+      }),
+    });
+    assert.equal(proxiedRoomRes.status, 201);
+
+    const secFetchRoomRes = await fetch(`${baseUrl}/api/groups`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${stuRes.token}`,
+        Origin: 'https://internal-rewritten-proxy.example.com',
+        'Sec-Fetch-Site': 'same-origin',
+      },
+      body: JSON.stringify({
+        config: {
+          title: 'Sec-Fetch Same-Origin Room',
+          mode: 'live',
+          scope: 'sectional',
+          subjectScope: 'quant',
+          questionIds: ['q1'],
+          questionCount: 1,
+          durationMinutes: 10,
+          positiveMarks: 2,
+          negativeMarks: 0.5,
+          maxParticipants: 4,
+          revealExplanationsAfterCompletion: true,
+        },
+        lockedQuestions: [
+          {
+            id: 'q1',
+            subject: 'quant',
+            topic: 'Percentage',
+            difficulty: 'easy',
+            source: 'Bank',
+            questionEn: '20% of 50 = ?',
+            optionsEn: ['5', '10', '15', '20'],
+            correctIndex: 1,
+            createdBy: 'admin',
+          },
+        ],
+      }),
+    });
+    assert.equal(secFetchRoomRes.status, 201);
+
+    const evilCorsRes = await fetch(`${baseUrl}/api/groups`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${stuRes.token}`,
+        Origin: 'https://evil-attacker.example.com',
+        'Sec-Fetch-Site': 'cross-site',
+      },
+      body: JSON.stringify({}),
+    });
+    assert.equal(evilCorsRes.status, 403);
   } finally {
     wss.close();
     await new Promise<void>((resolve) => server.close(() => resolve()));
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('Group client token isolation never leaks guest tokens into host room creation & detects fallback statuses cleanly', async () => {
+  const { resolveActiveGroupToken, isGatewayFallbackStatus } = await import('./groupTestClient');
+  const { GUEST_SESSION_STORAGE_KEY } = await import('../utils/guestSession');
+  const prevStorage = (globalThis as { sessionStorage?: Storage }).sessionStorage;
+  const prevWindow = (globalThis as { window?: unknown }).window;
+  const mem = new Map<string, string>();
+  const mockStorage: Storage = {
+    get length() {
+      return mem.size;
+    },
+    clear() {
+      mem.clear();
+    },
+    getItem(k: string) {
+      return mem.get(k) ?? null;
+    },
+    key(i: number) {
+      return Array.from(mem.keys())[i] ?? null;
+    },
+    removeItem(k: string) {
+      mem.delete(k);
+    },
+    setItem(k: string, v: string) {
+      mem.set(k, v);
+    },
+  };
+  (globalThis as { sessionStorage?: Storage }).sessionStorage = mockStorage;
+  (globalThis as { window?: { sessionStorage: Storage } }).window = {
+    sessionStorage: mockStorage,
+  };
+
+  try {
+    mem.set(
+      GUEST_SESSION_STORAGE_KEY,
+      JSON.stringify({
+        guestUid: 'guest_123',
+        displayName: 'Guest',
+        roomId: 'grp_1',
+        roomCode: 'ABCD-1234',
+        token: 'guest-jwt-token',
+        joinedAtMs: Date.now(),
+        consumed: false,
+      })
+    );
+    // Without primary student/admin token, host operations must NOT send guest token
+    assert.equal(resolveActiveGroupToken(undefined, false), null);
+    // Guest-capable operations can opt into guest fallback
+    assert.equal(resolveActiveGroupToken(undefined, true), 'guest-jwt-token');
+
+    mem.set('getcgl_repo_gateway_session_v1', 'student-jwt-token');
+    assert.equal(resolveActiveGroupToken(undefined, false), 'student-jwt-token');
+
+    assert.equal(isGatewayFallbackStatus(403), true);
+    assert.equal(isGatewayFallbackStatus(401), true);
+    assert.equal(isGatewayFallbackStatus(404), true);
+    assert.equal(isGatewayFallbackStatus(405), true);
+    assert.equal(isGatewayFallbackStatus(502), true);
+    assert.equal(isGatewayFallbackStatus(0), true);
+    assert.equal(isGatewayFallbackStatus(400), false);
+    assert.equal(isGatewayFallbackStatus(409), false);
+  } finally {
+    (globalThis as { sessionStorage?: Storage }).sessionStorage = prevStorage;
+    (globalThis as { window?: unknown }).window = prevWindow;
+  }
+});
+
 

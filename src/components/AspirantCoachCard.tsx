@@ -43,7 +43,7 @@ export const AspirantCoachCard: React.FC<AspirantCoachCardProps> = ({
         <div className="space-y-2 max-w-2xl">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-slate-600 dark:text-slate-400">
             <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-blue-700 dark:text-blue-400">
-              Daily Study Coach
+              Daily Study Coach · Resets Daily (IST)
             </span>
             <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
             <span className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums font-semibold text-amber-700 dark:text-amber-400">
@@ -115,21 +115,21 @@ export const AspirantCoachCard: React.FC<AspirantCoachCardProps> = ({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
               <Target className="h-4 w-4 text-blue-700 dark:text-blue-400" aria-hidden="true" />
-              <span>Daily Question Target</span>
+              <span>Daily Question Target (100–1000)</span>
             </div>
             <div
               className="inline-flex items-center rounded-lg bg-slate-100/90 dark:bg-[#0b0f17] p-0.5 border border-slate-200/90 dark:border-white/[0.08]"
               role="group"
               aria-label="Select daily question goal"
             >
-              {[25, 50, 100].map((g) => {
+              {[100, 250, 500, 1000].map((g) => {
                 const isSelected = dailyGoalValue === g;
                 return (
                   <button
                     key={g}
                     type="button"
                     onClick={() => onChangeDailyGoal(g)}
-                    className={`relative rounded-md px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
+                    className={`relative rounded-md px-2 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
                       isSelected
                         ? 'text-blue-700 dark:text-blue-300'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -148,6 +148,22 @@ export const AspirantCoachCard: React.FC<AspirantCoachCardProps> = ({
                 );
               })}
             </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <input
+              type="range"
+              min={100}
+              max={1000}
+              step={25}
+              aria-label="Custom Daily Question Target Slider (100 to 1000)"
+              value={Math.max(100, Math.min(1000, dailyGoalValue))}
+              onChange={(e) => onChangeDailyGoal(Number(e.target.value))}
+              className="flex-1 accent-blue-700 cursor-pointer h-1.5"
+            />
+            <span className="font-mono text-[11px] font-bold text-slate-600 dark:text-slate-300 tabular-nums w-12 text-right">
+              {Math.max(100, Math.min(1000, dailyGoalValue))}Q
+            </span>
           </div>
 
           <div className="flex items-baseline justify-between font-mono text-xs tabular-nums">
@@ -184,7 +200,7 @@ export const AspirantCoachCard: React.FC<AspirantCoachCardProps> = ({
         <div className="space-y-3 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-              Subject Accuracy Snapshot
+              Today&apos;s Subject Accuracy Snapshot
             </span>
             <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
               {recentFullMockAvg200 !== null
@@ -195,7 +211,7 @@ export const AspirantCoachCard: React.FC<AspirantCoachCardProps> = ({
 
           {subjectBreakdown.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0f141d] p-4 text-xs text-slate-500 dark:text-slate-400">
-              Complete any mock or sectional sprint to populate live accuracy bars across Quant, Reasoning, English, and GA.
+              Attempt questions in any mock, practice sprint, or syllabus drill today to see today&apos;s live correct / attempted count per subject.
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 pt-1">

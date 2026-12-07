@@ -1,34 +1,35 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
   Database,
+  Download,
   Edit3,
   Search,
   ShieldCheck,
   Trash2,
-  Upload,
   X,
   XCircle,
 } from 'lucide-react';
 import {
-  addQuestionsBatchWithIds,
   deleteQuestion,
   resolveReportedQueryWithOverride,
   updateQuestionVerificationStatus,
 } from '../lib/firestoreService';
 import {
+  buildQuestionBankExportJson,
+  loadStaticQuestionsForTier,
+} from '../lib/questionService';
+import {
   SUBJECT_LABELS,
+  type CorrectedQuestionOverrideDoc,
   type DifficultyLevel,
   type QuestionDoc,
-  type QuestionInput,
   type QuestionVerificationStatus,
   type SubjectKey,
 } from '../types/exam';
-import {
-  isVerifiedForScoredExam,
-  normalizeQuestionInputFromV2OrLegacy,
-} from '../utils/questionSchema';
+import { isVerifiedForScoredExam } from '../utils/questionSchema';
+import { applyCorrectedQuestionOverrides } from '../utils/sessionAndOverrides';
 import { analyzePyqDataset, classifyQuestionCategory } from '../utils/sscExamIntelligence';
 import { recordAdminAuditEntry } from '../utils/adminAuditTrail';
 import { WipeQuestionsModal } from './WipeQuestionsModal';
@@ -37,6 +38,8 @@ interface AdminQuestionBankPanelProps {
   adminUid: string;
   adminEmail: string;
   questions: QuestionDoc[];
+  dynamicQuestions?: QuestionDoc[];
+  correctedOverrides?: Record<string, CorrectedQuestionOverrideDoc>;
   onNotify: (type: 'ok' | 'err', text: string) => void;
 }
 
@@ -79,10 +82,13 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
   adminUid,
   adminEmail,
   questions,
+  dynamicQuestions = [],
+  correctedOverrides = {},
   onNotify,
 }) => {
   const [search, setSearch] = useState('');
   const [subjectFilter, setSubjectFilter] = useState<'all' | SubjectKey>('all');
+  const [sourceFilter, setSourceFilter] = useState<'all' | 'tier1' | 'tier2' | 'dynamic' | 'firestore'>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [page, setPage] = useState(1);
   const PAGE_SIZE = 25;
@@ -98,10 +104,57 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
   const [editTrick, setEditTrick] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [showJsonImport, setShowJsonImport] = useState(false);
-  const [jsonDraft, setJsonDraft] = useState('');
-  const [importing, setImporting] = useState(false);
   const [showWipeModal, setShowWipeModal] = useState(false);
+  const [staticTier1, setStaticTier1] = useState<QuestionDoc[]>([]);
+  const [staticTier2, setStaticTier2] = useState<QuestionDoc[]>([]);
+
+  useEffect(() => {
+    let alive = true;
+    void Promise.all([
+      loadStaticQuestionsForTier('tier1', 'all'),
+      loadStaticQuestionsForTier('tier2', 'all'),
+    ]).then(([t1, t2]) => {
+      if (!alive) return;
+      setStaticTier1(t1);
+      setStaticTier2(t2);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  type BankOrigin = 'tier1' | 'tier2' | 'dynamic' | 'firestore';
+  interface MergedBankItem {
+    q: QuestionDoc;
+    origin: BankOrigin;
+  }
+
+  const mergedEntries = useMemo<MergedBankItem[]>(() => {
+    const byId = new Map<string, MergedBankItem>();
+    for (const q of staticTier1) {
+      byId.set(q.id, { q, origin: 'tier1' });
+    }
+    for (const q of staticTier2) {
+      byId.set(q.id, { q, origin: 'tier2' });
+    }
+    for (const q of dynamicQuestions) {
+      byId.set(q.id, { q, origin: 'dynamic' });
+    }
+    for (const q of questions) {
+      byId.set(q.id, { q, origin: 'firestore' });
+    }
+    const ordered = Array.from(byId.values());
+    const overridden = applyCorrectedQuestionOverrides(
+      ordered.map((e) => e.q),
+      correctedOverrides
+    );
+    return ordered.map((entry, idx) => ({
+      q: overridden[idx],
+      origin: entry.origin,
+    }));
+  }, [staticTier1, staticTier2, dynamicQuestions, questions, correctedOverrides]);
+
+  const mergedQuestions = useMemo(() => mergedEntries.map((e) => e.q), [mergedEntries]);
 
   const openEditModal = (q: QuestionDoc) => {
     setEditingQuestion(q);
@@ -146,14 +199,14 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
     }
   };
 
-  const pyqReport = useMemo(() => analyzePyqDataset(questions), [questions]);
+  const pyqReport = useMemo(() => analyzePyqDataset(mergedQuestions), [mergedQuestions]);
   const [showPyqBreakdown, setShowPyqBreakdown] = useState(false);
 
   const stats = useMemo(() => {
     let verified = 0;
     let needsReview = 0;
     let rejected = 0;
-    for (const q of questions) {
+    for (const q of mergedQuestions) {
       if (q.verificationStatus === 'rejected') rejected += 1;
       else if (
         q.verificationStatus === 'ai_generated_unverified' ||
@@ -164,12 +217,13 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
         verified += 1;
       }
     }
-    return { total: questions.length, verified, needsReview, rejected };
-  }, [questions]);
+    return { total: mergedQuestions.length, verified, needsReview, rejected };
+  }, [mergedQuestions]);
 
-  const filtered = useMemo(() => {
+  const filteredEntries = useMemo(() => {
     const needle = search.trim().toLowerCase();
-    return questions.filter((q) => {
+    return mergedEntries.filter(({ q, origin }) => {
+      if (sourceFilter !== 'all' && origin !== sourceFilter) return false;
       if (subjectFilter !== 'all' && q.subject !== subjectFilter) return false;
       if (statusFilter === 'needs_review') {
         if (
@@ -195,11 +249,13 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
         q.id.toLowerCase().includes(needle)
       );
     });
-  }, [questions, search, subjectFilter, statusFilter]);
+  }, [mergedEntries, search, sourceFilter, subjectFilter, statusFilter]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const filtered = useMemo(() => filteredEntries.map((e) => e.q), [filteredEntries]);
+  const totalPages = Math.max(1, Math.ceil(filteredEntries.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
-  const pageQuestions = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const pageEntries = filteredEntries.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const pageQuestions = pageEntries.map((e) => e.q);
   const selectedList = Object.keys(selectedIds).filter((id) => selectedIds[id]);
 
   const handleBulkStatus = async (nextStatus: 'admin_verified' | 'rejected') => {
@@ -267,47 +323,25 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
     }
   };
 
-  const handleBulkJsonImport = async () => {
-    if (!jsonDraft.trim()) {
-      onNotify('err', 'Paste a JSON array of questions first.');
+  const handleExportJson = () => {
+    if (filtered.length === 0) {
+      onNotify('err', 'No matching questions to export.');
       return;
     }
-    setImporting(true);
-    try {
-      const rawParsed: unknown = JSON.parse(jsonDraft);
-      const rows = Array.isArray(rawParsed) ? rawParsed : [rawParsed];
-      const validQuestions: QuestionInput[] = [];
-      let skippedCount = 0;
-      for (const row of rows) {
-        const normalized = normalizeQuestionInputFromV2OrLegacy(row);
-        if (normalized.item) {
-          validQuestions.push({
-            ...normalized.item,
-            verificationStatus: normalized.item.verificationStatus ?? 'admin_verified',
-          });
-        } else {
-          skippedCount += 1;
-        }
-      }
-      if (validQuestions.length === 0) {
-        onNotify(
-          'err',
-          'No valid questions found. Every question requires 4 distinct options and a valid correctIndex (0–3).'
-        );
-        return;
-      }
-      const res = await addQuestionsBatchWithIds(validQuestions, adminUid);
-      setJsonDraft('');
-      setShowJsonImport(false);
-      onNotify(
-        'ok',
-        `Imported ${res.ids.length} verified question(s) into the Question Bank${skippedCount > 0 ? ` (${skippedCount} invalid row(s) skipped)` : ''}.`
-      );
-    } catch (err) {
-      onNotify('err', err instanceof Error ? err.message : 'Bulk JSON import failed.');
-    } finally {
-      setImporting(false);
-    }
+    const payload = buildQuestionBankExportJson(filtered, {
+      exportedBy: adminEmail || adminUid,
+      scopeLabel: `${sourceFilter}_${subjectFilter}_${statusFilter}`,
+    });
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `path-to-cgl-question-bank-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    onNotify('ok', `Exported ${filtered.length} question(s) as JSON.`);
   };
 
   return (
@@ -323,17 +357,17 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
               <span>Question Bank &amp; Verification Review Queue</span>
             </h2>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 max-w-2xl">
-              Only verified questions enter official SSC CGL Tier-I &amp; Tier-II mocks. Approve or reject AI-generated questions here, import validated JSON batches, or hard-delete obsolete items.
+              Explore bundled Tier-1 &amp; Tier-2 static banks, AI-saved dynamic questions, and Firestore questions with live corrected overrides applied. Edit any question globally or export filtered banks to JSON.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setShowJsonImport((v) => !v)}
+              onClick={handleExportJson}
               className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#18202c] px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             >
-              <Upload className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" aria-hidden="true" />
-              <span>{showJsonImport ? 'Close JSON Import' : 'Bulk JSON Import'}</span>
+              <Download className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" aria-hidden="true" />
+              <span>Export JSON</span>
             </button>
             <button
               type="button"
@@ -426,38 +460,6 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
           )}
         </div>
 
-        {showJsonImport && (
-          <div className="rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/40 dark:bg-blue-950/20 p-4 space-y-3">
-            <div className="text-xs font-semibold text-slate-900 dark:text-white">
-              Bulk Import Validated Question JSON Array
-            </div>
-            <textarea
-              rows={5}
-              value={jsonDraft}
-              onChange={(e) => setJsonDraft(e.target.value)}
-              placeholder='[{"subject":"quant","topic":"Percentage","difficulty":"medium","questionEn":"...","optionsEn":["A","B","C","D"],"correctIndex":1,"explanationEn":"..."}]'
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1020] p-3 font-mono text-xs text-slate-900 dark:text-slate-100"
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowJsonImport(false)}
-                className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={importing}
-                onClick={() => void handleBulkJsonImport()}
-                className="rounded-lg bg-blue-700 hover:bg-blue-800 px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
-              >
-                {importing ? 'Validating & Saving...' : 'Validate & Import'}
-              </button>
-            </div>
-          </div>
-        )}
-
         {/* Filter Bar */}
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <div className="relative flex-1">
@@ -465,15 +467,36 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               placeholder="Search by question stem (EN/HI), topic, or ID..."
               className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1020] pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-slate-100"
             />
           </div>
           <select
+            aria-label="Filter by source or tier"
+            value={sourceFilter}
+            onChange={(e) => {
+              setSourceFilter(e.target.value as 'all' | 'tier1' | 'tier2' | 'dynamic' | 'firestore');
+              setPage(1);
+            }}
+            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1020] px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-100"
+          >
+            <option value="all">All Sources &amp; Tiers</option>
+            <option value="tier1">Static Tier 1 ({staticTier1.length})</option>
+            <option value="tier2">Static Tier 2 ({staticTier2.length})</option>
+            <option value="dynamic">AI Saved Bank ({dynamicQuestions.length})</option>
+            <option value="firestore">Firestore Custom ({questions.length})</option>
+          </select>
+          <select
             aria-label="Filter by subject"
             value={subjectFilter}
-            onChange={(e) => setSubjectFilter(e.target.value as 'all' | SubjectKey)}
+            onChange={(e) => {
+              setSubjectFilter(e.target.value as 'all' | SubjectKey);
+              setPage(1);
+            }}
             className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1020] px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-100"
           >
             <option value="all">All Subjects</option>
@@ -486,7 +509,10 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
           <select
             aria-label="Filter by verification status"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+            onChange={(e) => {
+              setStatusFilter(e.target.value as StatusFilter);
+              setPage(1);
+            }}
             className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1020] px-3 py-2 text-xs font-medium text-slate-800 dark:text-slate-100"
           >
             <option value="all">All Statuses ({stats.total})</option>
@@ -553,9 +579,10 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
                 )}
               </div>
             </div>
-            {pageQuestions.map((q) => {
+            {pageEntries.map(({ q, origin }) => {
               const badge = STATUS_LABEL[q.verificationStatus ?? 'default'];
               const isBusy = busyId === q.id;
+              const isFirestoreMutable = origin === 'firestore';
               return (
                 <article
                   key={q.id}
@@ -563,17 +590,22 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                      <input
-                        type="checkbox"
-                        checked={Boolean(selectedIds[q.id])}
-                        onChange={(e) =>
-                          setSelectedIds((prev) => ({ ...prev, [q.id]: e.target.checked }))
-                        }
-                        aria-label={`Select ${q.id}`}
-                        className="h-3.5 w-3.5 accent-blue-700 cursor-pointer"
-                      />
+                      {isFirestoreMutable && (
+                        <input
+                          type="checkbox"
+                          checked={Boolean(selectedIds[q.id])}
+                          onChange={(e) =>
+                            setSelectedIds((prev) => ({ ...prev, [q.id]: e.target.checked }))
+                          }
+                          aria-label={`Select ${q.id}`}
+                          className="h-3.5 w-3.5 accent-blue-700 cursor-pointer"
+                        />
+                      )}
                       <span className="font-mono font-semibold text-slate-500 dark:text-slate-400">
                         {q.id}
+                      </span>
+                      <span className="rounded border border-blue-200 dark:border-blue-800/70 bg-blue-50 dark:bg-blue-950/30 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-blue-700 dark:text-blue-300">
+                        {origin === 'tier1' ? 'Tier 1 Bank' : origin === 'tier2' ? 'Tier 2 Bank' : origin === 'dynamic' ? 'AI Bank' : 'Firestore'}
                       </span>
                       <span className="rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111A2E] px-2 py-0.5 font-semibold text-slate-700 dark:text-slate-200">
                         {SUBJECT_LABELS[q.subject].short}
@@ -603,7 +635,7 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
                         <Edit3 className="h-3 w-3" aria-hidden="true" />
                         <span>Edit</span>
                       </button>
-                      {q.verificationStatus !== 'admin_verified' && (
+                      {isFirestoreMutable && q.verificationStatus !== 'admin_verified' && (
                         <button
                           type="button"
                           disabled={isBusy}
@@ -614,7 +646,7 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
                           <span>Approve</span>
                         </button>
                       )}
-                      {q.verificationStatus !== 'rejected' && (
+                      {isFirestoreMutable && q.verificationStatus !== 'rejected' && (
                         <button
                           type="button"
                           disabled={isBusy}
@@ -625,15 +657,17 @@ export const AdminQuestionBankPanel: React.FC<AdminQuestionBankPanelProps> = ({
                           <span>Reject</span>
                         </button>
                       )}
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => void handleDelete(q)}
-                        aria-label={`Delete ${q.id}`}
-                        className="inline-flex items-center gap-1 rounded-md border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/30 px-2 py-1 text-[11px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
-                      >
-                        <Trash2 className="h-3 w-3" aria-hidden="true" />
-                      </button>
+                      {isFirestoreMutable && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void handleDelete(q)}
+                          aria-label={`Delete ${q.id}`}
+                          className="inline-flex items-center gap-1 rounded-md border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/30 px-2 py-1 text-[11px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
+                        >
+                          <Trash2 className="h-3 w-3" aria-hidden="true" />
+                        </button>
+                      )}
                     </div>
                   </div>
                   <p className="text-xs font-medium text-slate-900 dark:text-slate-100 leading-relaxed">

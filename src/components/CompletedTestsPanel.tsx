@@ -575,7 +575,7 @@ export const CompletedTestsPanel: React.FC<CompletedTestsPanelProps> = ({
               </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Only tests with &gt;80% questions attempted qualify as completed. Read solutions or build targeted revision drills below.
+              Only tests with &ge;60% correct answers qualify as Completed. Read solutions or build targeted revision drills below.
             </p>
           </div>
           {completedGroups.length > 0 && (
@@ -666,7 +666,7 @@ export const CompletedTestsPanel: React.FC<CompletedTestsPanelProps> = ({
           <BookOpen className="mx-auto h-6 w-6 text-slate-400 dark:text-slate-500" aria-hidden="true" />
           <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">No completed tests yet.</p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Attempt more than 80% of questions in any mock test or daily sprint to mark it completed here!
+            Score at least 60% correct answers in any mock test or daily sprint to mark it Completed here!
           </p>
         </div>
       ) : (

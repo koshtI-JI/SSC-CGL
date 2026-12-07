@@ -1,6 +1,7 @@
 import type {
   CohortAvatarProfile,
   CohortTaskDoc,
+  DailyStatsDoc,
   LeaderboardEntry,
   MockTestDoc,
   PaletteStatus,
@@ -38,43 +39,69 @@ export function getPaletteStatus(state: QuestionResponseState | undefined): Pale
   return 'not_answered';
 }
 
-export const MIN_COMPLETE_ATTEMPT_RATIO = 0.8;
+export const MIN_COMPLETE_CORRECT_RATIO = 0.6;
+export const MIN_COMPLETE_ATTEMPT_RATIO = 0.6;
+export const IST_OFFSET_MS = 19_800_000; // UTC+05:30
+export const RECENT_SUBMISSION_TTL_MS = 24 * 60 * 60 * 1000;
+
+export function getIstDateKey(input: Date | number = Date.now()): string {
+  const ms = input instanceof Date ? input.getTime() : input;
+  const safeMs = Number.isFinite(ms) ? ms : Date.now();
+  const ist = new Date(safeMs + IST_OFFSET_MS);
+  const y = ist.getUTCFullYear();
+  const m = String(ist.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(ist.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function getIstUnderscoreDateKey(input: Date | number = Date.now()): string {
+  return getIstDateKey(input).replace(/-/g, '_');
+}
+
+export function getIstDayEndMs(input: Date | number = Date.now()): number {
+  const key = getIstDateKey(input);
+  const [y, m, d] = key.split('-').map(Number);
+  // 23:59:59.999 IST == UTC(y, m-1, d, 23, 59, 59, 999) - IST_OFFSET_MS
+  return Date.UTC(y, (m || 1) - 1, d || 1, 23, 59, 59, 999) - IST_OFFSET_MS;
+}
 
 export function toLocalDateKey(input: Date | number = new Date()): string {
-  const d = input instanceof Date ? input : new Date(input);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+  return getIstDateKey(input);
 }
 
 export function getMinQuestionsForXp(totalQuestions: number): number {
   if (totalQuestions <= 0) return 0;
-  // Strictly > 80% of questions attempted (e.g., 9/10, 5/5, 21/25, 81/100)
-  return Math.floor((totalQuestions * 8) / 10) + 1;
+  // Minimum 60% correct answers required (e.g., 6/10, 15/25, 60/100)
+  return Math.ceil((totalQuestions * 6) / 10);
 }
 
 export function isAttemptComplete(
   attempt: Pick<TestAttemptDoc, 'correctCount' | 'wrongCount' | 'skippedCount'>
 ): boolean {
-  const attempted = Math.max(0, attempt.correctCount + attempt.wrongCount);
-  const total = attempted + Math.max(0, attempt.skippedCount);
-  return total > 0 && attempted * 10 > total * 8;
+  const correct = Math.max(0, attempt.correctCount || 0);
+  const wrong = Math.max(0, attempt.wrongCount || 0);
+  const skipped = Math.max(0, attempt.skippedCount || 0);
+  const total = correct + wrong + skipped;
+  return total > 0 && correct * 10 >= total * 6;
 }
 
 export function getAttemptCompletionPercent(
   attempt: Pick<TestAttemptDoc, 'correctCount' | 'wrongCount' | 'skippedCount'>
 ): number {
-  const attempted = Math.max(0, attempt.correctCount + attempt.wrongCount);
-  const total = attempted + Math.max(0, attempt.skippedCount);
-  return total > 0 ? Math.round((attempted / total) * 100) : 0;
+  const correct = Math.max(0, attempt.correctCount || 0);
+  const wrong = Math.max(0, attempt.wrongCount || 0);
+  const skipped = Math.max(0, attempt.skippedCount || 0);
+  const total = correct + wrong + skipped;
+  return total > 0 ? Math.round((correct / total) * 100) : 0;
 }
 
 export function getAttemptStatusLabel(
   attempt: Pick<TestAttemptDoc, 'correctCount' | 'wrongCount' | 'skippedCount'>
-): 'Pending (<=80%)' | 'Completed · Partial' | '100% Complete' {
-  if (!isAttemptComplete(attempt)) return 'Pending (<=80%)';
-  if (Math.max(0, attempt.skippedCount) > 0) return 'Completed · Partial';
+): 'Incomplete (<60%)' | 'Completed · Partial' | '100% Complete' {
+  if (!isAttemptComplete(attempt)) return 'Incomplete (<60%)';
+  if (Math.max(0, attempt.skippedCount) > 0 || Math.max(0, attempt.wrongCount) > 0) {
+    return 'Completed · Partial';
+  }
   return '100% Complete';
 }
 
@@ -89,7 +116,37 @@ export function formatWelcomeTitle(
 
 export function isTaskExpired(task: Pick<CohortTaskDoc, 'dueDate'>, now: Date = new Date()): boolean {
   if (!task.dueDate || !/^\d{4}-\d{2}-\d{2}$/.test(task.dueDate)) return false;
-  return toLocalDateKey(now) > task.dueDate;
+  return getIstDateKey(now) > task.dueDate;
+}
+
+export function isWithinLast24h(
+  attemptOrMs: Pick<TestAttemptDoc, 'createdAt'> | number,
+  nowMs: number = Date.now()
+): boolean {
+  const ms = typeof attemptOrMs === 'number' ? attemptOrMs : extractAttemptDateMs(attemptOrMs as TestAttemptDoc);
+  if (!ms || !Number.isFinite(ms)) return false;
+  return nowMs - ms <= RECENT_SUBMISSION_TTL_MS;
+}
+
+export function isMockExpired(
+  test: Pick<MockTestDoc, 'id' | 'expiresAtMs' | 'createdAt'>,
+  nowMs: number = Date.now()
+): boolean {
+  if (typeof test.expiresAtMs === 'number' && Number.isFinite(test.expiresAtMs) && test.expiresAtMs > 0) {
+    return nowMs > test.expiresAtMs;
+  }
+  const dateMatch = test.id.match(/(\d{4})_(\d{2})_(\d{2})/);
+  if (dateMatch && (test.id.startsWith('daily_mock_') || test.id.startsWith('daily_sec_'))) {
+    const testDateKey = `${dateMatch[1]}-${dateMatch[2]}-${dateMatch[3]}`;
+    return getIstDateKey(nowMs) > testDateKey;
+  }
+  if (test.id.startsWith('live_')) {
+    const createdMs = extractTimestampMs(test.createdAt);
+    if (createdMs && nowMs - createdMs > RECENT_SUBMISSION_TTL_MS) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export interface CalculatedTestOutcome {
@@ -237,16 +294,17 @@ export function calculateTestOutcome(
   const maxScore = Math.max(0, Math.min(1000, Math.round(questions.length * pos * 100) / 100));
   const attempted = correctCount + wrongCount;
   const totalQuestions = questions.length;
-  const completionPercent = totalQuestions > 0 ? Math.round((attempted / totalQuestions) * 100) : 0;
-  const isComplete = totalQuestions > 0 && attempted * 10 > totalQuestions * 8;
+  const completionPercent = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+  // Minimum 60% correct answers required to mark test Completed & award XP
+  const isComplete = totalQuestions > 0 && correctCount * 10 >= totalQuestions * 6;
   const accuracy = attempted > 0 ? Math.round((correctCount / attempted) * 1000) / 10 : 0;
   const overallCorrectnessPct = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 1000) / 10 : 0;
   const solvedRatePct = totalQuestions > 0 ? Math.round((attempted / totalQuestions) * 1000) / 10 : 0;
   const effectiveWrongCount = wrongCount + skippedCount;
   const marksLostUnanswered = Math.round(skippedCount * pos * 100) / 100;
 
-  // When a student completes a valid test (>80%), ALL unanswered questions are also filed into Revision Vault
-  // so missed concepts are practiced again; on <=80% early exits, keep visited-only guard.
+  // When a student completes a qualifying test (>=60% correct), unanswered questions also enter Revision Vault
+  // so missed concepts are practiced again; otherwise keep visited-only guard.
   const finalSkippedItems: CalculatedTestOutcome['skippedItems'] = isComplete
     ? questions
         .filter((q) => {
@@ -595,7 +653,7 @@ export function computeTaskProgress(
   const uniqueTestIds = new Set<string>();
 
   for (const a of attempts) {
-    // 1. Ignore incomplete / pending (<80% attempted) submissions
+    // 1. Ignore incomplete (<60% correct) submissions
     if (!isAttemptComplete(a)) continue;
     // 2. Ignore ephemeral practice / Revision Vault drills (must be published/daily cohort mocks)
     if (a.testId.startsWith('prac_')) continue;
@@ -1065,10 +1123,170 @@ export function computeStudentActivitySummary(
 export const DAILY_MOCK_PREFIX = 'daily_mock_';
 
 export function getLocalDateKey(now: Date = new Date()): string {
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}_${m}_${d}`;
+  return getIstUnderscoreDateKey(now);
+}
+
+export interface DailyDashboardStats {
+  todayDateKey: string;
+  todayQuestionsAttempted: number;
+  todayCorrectQuestions: number;
+  todayAccuracyPct: number;
+  todayStudyTimeSec: number;
+  todayRewardMultiplier: number;
+  todayRewardTierLabel: StudentActivitySummary['tierLabel'];
+  todayRewardRatePct: number;
+  todaySubjectStats: Record<SubjectKey, { attempted: number; correct: number; accuracy: number }>;
+  totalMocksCompleted: number;
+  totalQuestionsAttemptedAllTime: number;
+}
+
+export function computeDailyDashboardStats(params: {
+  uid: string;
+  attempts: TestAttemptDoc[];
+  sessionLogs: StudentSessionLogDoc[];
+  dailyStatsByDate?: Record<string, DailyStatsDoc>;
+  nowMs?: number;
+  liveOverride?: LiveSessionOverride;
+}): DailyDashboardStats {
+  const nowMs = params.nowMs ?? Date.now();
+  const todayDateKey = getIstDateKey(nowMs);
+  const myAttempts = params.attempts.filter((a) => a.uid === params.uid);
+  const mySessions = mergeSessionLogsWithLive(params.uid, params.sessionLogs, nowMs, params.liveOverride);
+
+  const todayAttempts = myAttempts.filter((a) => {
+    const ms = extractAttemptDateMs(a);
+    return ms ? getIstDateKey(ms) === todayDateKey : false;
+  });
+  const todaySessions = mySessions.filter((s) => {
+    const anchor = s.lastActiveAtMs || s.loginAtMs || 0;
+    return anchor > 0 && getIstDateKey(anchor) === todayDateKey;
+  });
+
+  const dailyDoc = params.dailyStatsByDate?.[todayDateKey];
+
+  let attemptQToday = 0;
+  let attemptCorrectToday = 0;
+  let attemptTimeTodaySec = 0;
+  const subjects: SubjectKey[] = ['quant', 'reasoning', 'english', 'ga'];
+  const subjMap: Record<SubjectKey, { attempted: number; correct: number; accuracy: number }> = {
+    quant: { attempted: 0, correct: 0, accuracy: 0 },
+    reasoning: { attempted: 0, correct: 0, accuracy: 0 },
+    english: { attempted: 0, correct: 0, accuracy: 0 },
+    ga: { attempted: 0, correct: 0, accuracy: 0 },
+  };
+  const coveredToday = new Set<SubjectKey>();
+
+  for (const a of todayAttempts) {
+    const attemptedInTest = Math.max(0, (a.correctCount || 0) + (a.wrongCount || 0));
+    attemptQToday += attemptedInTest;
+    attemptCorrectToday += Math.max(0, a.correctCount || 0);
+    attemptTimeTodaySec += Math.max(0, a.totalTimeSec || 0);
+
+    for (const sub of subjects) {
+      const st = a.sectionStats?.[sub];
+      if (!st) continue;
+      const att = Math.max(0, (st.correct || 0) + (st.wrong || 0));
+      const cor = Math.max(0, st.correct || 0);
+      subjMap[sub].attempted += att;
+      subjMap[sub].correct += cor;
+      if (att > 0 || (st.skipped || 0) > 0) coveredToday.add(sub);
+    }
+  }
+
+  for (const sub of subjects) {
+    const docSub = dailyDoc?.subjectStats?.[sub];
+    if (docSub) {
+      subjMap[sub].attempted = Math.max(subjMap[sub].attempted, Math.max(0, docSub.attempted || 0));
+      subjMap[sub].correct = Math.max(subjMap[sub].correct, Math.max(0, docSub.correct || 0));
+      if (subjMap[sub].attempted > 0) coveredToday.add(sub);
+    }
+    subjMap[sub].accuracy =
+      subjMap[sub].attempted > 0
+        ? Math.round((subjMap[sub].correct / subjMap[sub].attempted) * 1000) / 10
+        : 0;
+  }
+
+  for (const sess of todaySessions) {
+    for (const sub of sess.subjectsStudied ?? []) {
+      if (subjects.includes(sub)) coveredToday.add(sub);
+    }
+  }
+
+  const sessionTimeTodaySec = todaySessions.reduce(
+    (sum, s) => sum + Math.max(0, s.activeDurationSec || 0),
+    0
+  );
+  const todayQuestionsAttempted = Math.max(
+    attemptQToday,
+    Math.max(0, dailyDoc?.questionsAttempted || 0),
+    subjects.reduce((s, sub) => s + subjMap[sub].attempted, 0)
+  );
+  const todayCorrectQuestions = Math.max(
+    attemptCorrectToday,
+    Math.max(0, dailyDoc?.correctQuestions || 0),
+    subjects.reduce((s, sub) => s + subjMap[sub].correct, 0)
+  );
+  const todayAccuracyPct =
+    todayQuestionsAttempted > 0
+      ? Math.round((todayCorrectQuestions / todayQuestionsAttempted) * 1000) / 10
+      : 0;
+  const todayStudyTimeSec = Math.max(
+    sessionTimeTodaySec,
+    attemptTimeTodaySec,
+    Math.max(0, dailyDoc?.studyTimeSec || 0)
+  );
+  const todayStudyMinutes = todayStudyTimeSec / 60;
+  const subjectsToday = coveredToday.size;
+
+  // Daily-resetting Reward Rate
+  let todayRewardMultiplier = 1.0;
+  let todayRewardTierLabel: StudentActivitySummary['tierLabel'] = 'Regular';
+  if (todayStudyMinutes >= 90 && subjectsToday >= 4 && todayQuestionsAttempted >= 60) {
+    todayRewardMultiplier = 1.4;
+    todayRewardTierLabel = 'Top Hustler';
+  } else if (todayStudyMinutes >= 45 && subjectsToday >= 3 && todayQuestionsAttempted >= 30) {
+    todayRewardMultiplier = 1.25;
+    todayRewardTierLabel = 'Dedicated';
+  } else if (todayStudyMinutes >= 20 && (subjectsToday >= 2 || todayQuestionsAttempted >= 20)) {
+    todayRewardMultiplier = 1.15;
+    todayRewardTierLabel = 'Active Learner';
+  } else if (todayStudyMinutes < 10 && todayQuestionsAttempted < 15 && subjectsToday <= 1) {
+    todayRewardMultiplier = todayQuestionsAttempted === 0 && todayStudyMinutes < 1 ? 0 : 0.85;
+    todayRewardTierLabel = 'Low Activity';
+  }
+  const todayRewardRatePct = Math.round(todayRewardMultiplier * 100);
+
+  const totalMocksCompleted = myAttempts.filter(isAttemptComplete).length;
+  const allTimeAttemptQuestions = myAttempts.reduce(
+    (s, a) => s + Math.max(0, (a.correctCount || 0) + (a.wrongCount || 0)),
+    0
+  );
+  const extraDailyOnlyQuestions = params.dailyStatsByDate
+    ? Object.entries(params.dailyStatsByDate).reduce((sum, [dateK, d]) => {
+        if (!d) return sum;
+        const fromAttOnDate = myAttempts
+          .filter((a) => {
+            const ms = extractAttemptDateMs(a);
+            return ms ? getIstDateKey(ms) === dateK : false;
+          })
+          .reduce((s, a) => s + Math.max(0, (a.correctCount || 0) + (a.wrongCount || 0)), 0);
+        return sum + Math.max(0, (d.questionsAttempted || 0) - fromAttOnDate);
+      }, 0)
+    : 0;
+
+  return {
+    todayDateKey,
+    todayQuestionsAttempted,
+    todayCorrectQuestions,
+    todayAccuracyPct,
+    todayStudyTimeSec,
+    todayRewardMultiplier,
+    todayRewardTierLabel,
+    todayRewardRatePct,
+    todaySubjectStats: subjMap,
+    totalMocksCompleted,
+    totalQuestionsAttemptedAllTime: allTimeAttemptQuestions + extraDailyOnlyQuestions,
+  };
 }
 
 export function isDailyMockTest(testId: string | undefined | null): boolean {

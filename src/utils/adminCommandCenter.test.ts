@@ -236,3 +236,47 @@ test('buildAdminUserManagementRows merges canonical UID rows with timestamp prec
     affectedUids: ['damini_01'],
   });
 });
+
+test('buildQuestionBankExportJson formats portable JSON and computeCohortCommandCenterStats isolates a single student', async () => {
+  const { buildQuestionBankExportJson } = await import('../lib/questionService');
+  const q1 = q('q_exp_1', 'quant', 'Percentage');
+  const json = buildQuestionBankExportJson([q1], {
+    exportedBy: 'admin@pathtocgl.local',
+    scopeLabel: 'quant',
+  });
+  const parsed = JSON.parse(json) as {
+    app: string;
+    scope: string;
+    totalQuestions: number;
+    questions: Array<{ id: string; examTier: string }>;
+  };
+  assert.equal(parsed.app, 'Path to CGL');
+  assert.equal(parsed.scope, 'quant');
+  assert.equal(parsed.totalQuestions, 1);
+  assert.equal(parsed.questions[0].id, 'q_exp_1');
+  assert.equal(parsed.questions[0].examTier, 'tier1');
+
+  const isolated = computeCohortCommandCenterStats({
+    students: [
+      { uid: 'u1', loginId: 's1', displayName: 'Damini', targetPost: 'ASO in MEA', slotNumber: 1, cohortId: 'ssc_cgl_vip' },
+    ],
+    leaderboard: [
+      { uid: 'u1', displayName: 'Damini', targetPost: 'ASO in MEA', cohortId: 'ssc_cgl_vip', totalXp: 500, testsAttempted: 2, bestScore: 165, avgAccuracy: 88, totalTimeSec: 3600 },
+    ],
+    attempts: [
+      {
+        id: 'a1', uid: 'u1', studentName: 'Damini', testId: 't1', testTitle: 'Mock 1', subjectScope: 'full',
+        score: 160, maxScore: 200, accuracy: 88, correctCount: 80, wrongCount: 6, skippedCount: 14, totalTimeSec: 3200, xpEarned: 150, sectionStats: {},
+      },
+    ],
+    questions: [q1],
+    sessionLogs: [],
+    revisionVaultByUid: {
+      u1: { q_exp_1: { id: 'q_exp_1', uid: 'u1', questionId: 'q_exp_1', testId: 't1', testTitle: 'Mock 1', subject: 'quant', lastSelectedIndex: 1, mastered: false } },
+    },
+  });
+  assert.equal(isolated.studentMatrix.length, 1);
+  assert.equal(isolated.studentMatrix[0].uid, 'u1');
+  assert.equal(isolated.qualifyingAttemptsCount, 1);
+});
+

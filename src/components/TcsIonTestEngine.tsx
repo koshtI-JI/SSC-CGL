@@ -1328,8 +1328,8 @@ export const TcsIonTestEngine: React.FC<TcsIonTestEngineProps> = ({
                       )
                     : 0,
                 isComplete:
-                  (serverRes.correctCount + serverRes.wrongCount) * 10 >
-                  effectiveQuestions.length * 8,
+                  effectiveQuestions.length > 0 &&
+                  serverRes.correctCount * 10 >= effectiveQuestions.length * 6,
                 sectionStats: serverRes.sectionStats ?? computedOutcome.sectionStats,
               }
             : computedOutcome;
@@ -1538,12 +1538,12 @@ export const TcsIonTestEngine: React.FC<TcsIonTestEngineProps> = ({
                 <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                   Candidate: {studentName} ·{' '}
                   {!completedOutcome.isComplete
-                    ? 'Pending (<=80% solved · 0 XP · Excluded from Leaderboard)'
+                    ? 'Incomplete (<60% correct · 0 XP · Excluded from Leaderboard)'
                     : completedOutcome.isRepeatAttempt
                       ? 'Practice Replay (Repeat test · 0 XP)'
                       : completedOutcome.skippedCount > 0
-                        ? `Scored (${completedOutcome.completionPercent}% solved) · ${completedOutcome.skippedCount} skipped saved to Vault`
-                        : '100% Completed · Wrong answers filed to Revision Vault'}
+                        ? `Completed (>=60% correct · ${completedOutcome.skippedCount} skipped saved to Vault)`
+                        : 'Completed · Wrong answers filed to Revision Vault'}
                 </p>
               </div>
             </div>
@@ -1604,8 +1604,8 @@ export const TcsIonTestEngine: React.FC<TcsIonTestEngineProps> = ({
             <div className="flex items-start gap-3 rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/30 px-5 py-3.5 text-sm text-amber-950 dark:text-amber-200">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
               <div>
-                <strong>Moved to Pending Folder ({completedOutcome.completionPercent}% solved · 0 XP):</strong>{' '}
-                More than 80% (&gt;80%) of questions must be attempted to earn XP, update Leaderboard stats, or count toward Cohort Missions. This test remains in your Pending folder and skipped questions are saved to Revision Vault.
+                <strong>Not Marked Completed ({completedOutcome.correctCount}/{completedOutcome.totalQuestions} correct · 0 XP):</strong>{' '}
+                At least <strong>60% correct answers</strong> are required to mark this test Completed, earn XP, or update Leaderboard rank. Full correct answers and detailed explanations remain unlocked below, and this submission expires after 24 hours.
               </div>
             </div>
           )}
@@ -1661,7 +1661,7 @@ export const TcsIonTestEngine: React.FC<TcsIonTestEngineProps> = ({
               </div>
               <div className="mt-0.5 font-mono text-[11px] text-blue-800 dark:text-blue-300 tabular-nums">
                 {!completedOutcome.isComplete
-                  ? 'Pending (<=80% solved)'
+                  ? 'Incomplete (<60% correct)'
                   : completedOutcome.isRepeatAttempt
                     ? 'Practice Replay (0 XP)'
                     : `Base ${completedOutcome.baseXp} × ${completedOutcome.activityMultiplier.toFixed(2)}x`}
@@ -1806,9 +1806,9 @@ export const TcsIonTestEngine: React.FC<TcsIonTestEngineProps> = ({
                     completedOutcome.maxScore > 0
                       ? Math.max(0, Math.round((completedOutcome.score / completedOutcome.maxScore) * 1000) / 10)
                       : 0;
-                  return rawPct > 80 ? (
+                  return rawPct >= 60 ? (
                     <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/30 px-3.5 py-2 text-xs font-semibold text-emerald-900 dark:text-emerald-200">
-                      Micro-Syllabus Milestone Unlocked: &ldquo;{test.topicTag}&rdquo; scored {rawPct}% (&gt;80%) — marked Green on your Micro-Syllabus Map!
+                      Micro-Syllabus Milestone Unlocked: &ldquo;{test.topicTag}&rdquo; scored {rawPct}% (&ge;60%) — marked Green on your Micro-Syllabus Map!
                     </div>
                   ) : null;
                 })()}
@@ -3401,10 +3401,9 @@ export const TcsIonTestEngine: React.FC<TcsIonTestEngineProps> = ({
 
             {answeredCountNow < minRequiredForXp && (
               <div className="rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs leading-relaxed text-amber-950 dark:text-amber-200">
-                <strong>Not Over 80% Attempted ({answeredCountNow}/{questions.length}):</strong>{' '}
-                More than 80% (at least <strong>{minRequiredForXp} questions</strong>) must be answered to earn XP.
-                Submitting now yields <strong>0 XP</strong> and places this test in your{' '}
-                <strong>Pending Folder</strong> (skipped questions save to Revision Vault).
+                <strong>Minimum 60% Correct Needed ({minRequiredForXp}/{questions.length} Qs):</strong>{' '}
+                With only <strong>{answeredCountNow}</strong> answered, you cannot reach 60% correct answers yet.
+                At least <strong>{minRequiredForXp} correct answers</strong> are needed to mark this test Completed and earn XP.
               </div>
             )}
 

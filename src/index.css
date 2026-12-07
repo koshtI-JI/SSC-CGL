@@ -6,14 +6,14 @@
     --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
     --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, monospace;
-    --surface-canvas: #f6f7f9;
+    --surface-canvas: #f5f7fb;
     --surface-elevated: #ffffff;
-    --surface-subtle: #eff2f6;
+    --surface-subtle: #eef2f8;
     --border-subtle: rgba(15, 23, 42, 0.085);
     --border-strong: rgba(15, 23, 42, 0.16);
     --ink-primary: #0b1120;
     --ink-secondary: #475569;
-    --accent-primary: #2563eb;
+    --accent-primary: #1d4ed8;
     --accent-success: #059669;
     --accent-warning: #d97706;
     --accent-danger: #e11d48;
@@ -22,14 +22,14 @@
   }
 
   .dark {
-    --surface-canvas: #080b12;
-    --surface-elevated: #0f1522;
-    --surface-subtle: #141c2c;
-    --border-subtle: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.15);
+    --surface-canvas: #070b14;
+    --surface-elevated: #0f1625;
+    --surface-subtle: #151e31;
+    --border-subtle: rgba(255, 255, 255, 0.085);
+    --border-strong: rgba(255, 255, 255, 0.16);
     --ink-primary: #f8fafc;
     --ink-secondary: #94a3b8;
-    --accent-primary: #3b82f6;
+    --accent-primary: #4f7cff;
     --accent-success: #10b981;
     --accent-warning: #f59e0b;
     --accent-danger: #f43f5e;

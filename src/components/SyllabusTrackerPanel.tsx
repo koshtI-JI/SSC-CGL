@@ -11,7 +11,19 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
-import type { MockTestDoc, QuestionDoc, RevisionItemDoc, ScoringConfig, StudentProfile } from '../types/exam';
+import type {
+  CorrectedQuestionOverrideDoc,
+  MockTestDoc,
+  QuestionDoc,
+  RevisionItemDoc,
+  ScoringConfig,
+  StudentProfile,
+  SubjectKey,
+} from '../types/exam';
+import { getHybridQuestions, loadStaticQuestionsForTier } from '../lib/questionService';
+import { createSmartPracticeTest, saveDynamicQuestionsBatch } from '../lib/firestoreService';
+import { applyCorrectedQuestionOverrides } from '../utils/sessionAndOverrides';
+import { isCoreExamPoolQuestion } from '../utils/sscExamIntelligence';
 import {
   computeMicroTopicBadge,
   computeSyllabusProgressSummary,
@@ -58,6 +70,8 @@ type TrackerFilterKey =
 interface SyllabusTrackerPanelProps {
   student: StudentProfile;
   questions: QuestionDoc[];
+  dynamicQuestions?: QuestionDoc[];
+  correctedOverrides?: Record<string, CorrectedQuestionOverrideDoc>;
   scoringConfig: ScoringConfig;
   revisionItems?: RevisionItemDoc[];
   initialTopicId?: string | null;
@@ -77,6 +91,8 @@ const BADGE_LABEL: Record<TopicProgressBadge, { text: string; cls: string }> = {
 export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
   student,
   questions,
+  dynamicQuestions = [],
+  correctedOverrides,
   scoringConfig,
   revisionItems = [],
   initialTopicId,
@@ -84,6 +100,8 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
   onStartTopicTest,
   onQuestionsUpdated,
 }) => {
+  const activeTier = student.selectedTier === 'tier2' ? 'tier2' : 'tier1';
+  const [staticTierQuestions, setStaticTierQuestions] = useState<QuestionDoc[]>([]);
   const [catalog, setCatalog] = useState<SyllabusCatalog>(DEFAULT_SYLLABUS_CATALOG);
   const [notes, setNotes] = useState<SyllabusNoteDoc[]>([]);
   const [progressByTopic, setProgressByTopic] = useState<Record<string, MicroTopicProgressRecord>>({});
@@ -109,6 +127,34 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
   } | null>(null);
   const [loading, setLoading] = useState(true);
   const [showPatternGuide, setShowPatternGuide] = useState(false);
+  const [instantTestBusy, setInstantTestBusy] = useState(false);
+  const [instantTestMsg, setInstantTestMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void loadStaticQuestionsForTier(activeTier, 'all', correctedOverrides)
+      .then((qs) => {
+        if (alive) setStaticTierQuestions(qs);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [activeTier, correctedOverrides]);
+
+  const mergedQuestions = useMemo(() => {
+    const byId = new Map<string, QuestionDoc>();
+    for (const q of staticTierQuestions) byId.set(q.id, q);
+    for (const q of questions) byId.set(q.id, q);
+    for (const q of dynamicQuestions) byId.set(q.id, q);
+    const list = correctedOverrides
+      ? applyCorrectedQuestionOverrides(Array.from(byId.values()), correctedOverrides)
+      : Array.from(byId.values());
+    if (activeTier === 'tier1') {
+      return list.filter((q) => q.examTier !== 'tier2' && isCoreExamPoolQuestion(q, 'tier1'));
+    }
+    return list;
+  }, [staticTierQuestions, questions, dynamicQuestions, correctedOverrides, activeTier]);
 
   const openTopicModal = (
     topic: FlattenedMicroTopic,
@@ -118,8 +164,58 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
     setModalLaunch({ topic, subTopic, initialMode });
   };
 
+  const handleLaunchMissingTopicTest = async (rawTopic: string, subjectHint?: SubjectKey) => {
+    const cleanTopic = rawTopic.trim();
+    if (!cleanTopic || instantTestBusy) return;
+    setInstantTestBusy(true);
+    setInstantTestMsg(null);
+    try {
+      const targetSubject: SubjectKey = subjectHint ?? 'ga';
+      const res = await getHybridQuestions({
+        tier: activeTier,
+        subject: targetSubject,
+        topic: cleanTopic,
+        count: 10,
+        allowAi: true,
+        firestoreQuestions: questions,
+        dynamicQuestions,
+        overrides: correctedOverrides,
+        onSaveDynamicQuestions: (inputs) => saveDynamicQuestionsBatch(inputs, student.uid),
+      });
+      if (res.questions.length === 0) {
+        setInstantTestMsg(
+          res.fallbackMessage ||
+            `Is topic ke questions abhi generate nahi ho sakte, abhi sirf 0 questions available hain.`
+        );
+        return;
+      }
+      if (res.generatedCount > 0) {
+        onQuestionsUpdated?.();
+      }
+      const createdTest = await createSmartPracticeTest({
+        uid: student.uid,
+        title: `Topic Drill: ${cleanTopic} (${res.questions.length} Qs)`.slice(0, 120),
+        subjectScope: targetSubject,
+        questionIds: res.questions.map((q) => q.id),
+        durationMinutes: Math.max(5, res.questions.length),
+        scoringConfig,
+        published: false,
+        assessmentType: 'smart_topic',
+        topicTag: cleanTopic.slice(0, 80),
+        examTier: activeTier,
+      });
+      onStartTopicTest(createdTest, res.questions);
+    } catch (err) {
+      setInstantTestMsg(
+        err instanceof Error ? err.message : 'Could not build instant topic test right now.'
+      );
+    } finally {
+      setInstantTestBusy(false);
+    }
+  };
+
   const patternConfig2026 = useMemo(() => getExamPatternConfig('2026'), []);
-  const activePyqReport = useMemo(() => analyzePyqDataset(questions), [questions]);
+  const activePyqReport = useMemo(() => analyzePyqDataset(mergedQuestions), [mergedQuestions]);
 
   useEffect(() => {
     const unsub = repositorySyncService.subscribe(setSyncSnap);
@@ -194,13 +290,13 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
 
   const exactQuestionCountByTopic = useMemo(() => {
     const map: Record<string, number> = {};
-    for (const q of questions) {
+    for (const q of mergedQuestions) {
       if (!q.subjectId || !q.subSectionId || !q.microTopicId) continue;
       if (q.verificationStatus === 'rejected') continue;
       map[q.microTopicId] = (map[q.microTopicId] ?? 0) + 1;
     }
     return map;
-  }, [questions]);
+  }, [mergedQuestions]);
 
   const noteCountByTopic = useMemo(() => {
     const map: Record<string, number> = {};
@@ -403,7 +499,7 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
           </div>
 
           <div>
-            <div className="text-xs text-slate-500 dark:text-slate-400">Mastered (&ge;80%)</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400">Mastered (&ge;60%)</div>
             <div className="mt-1 font-mono text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
               {progressSummary.overall.masteredCount}
             </div>
@@ -539,14 +635,34 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
             <span className="font-semibold text-blue-950 dark:text-blue-200">
               {semanticResolution.sscRelevanceSummary}
             </span>
-            <button
-              type="button"
-              onClick={() => openTopicModal(buildCustomStudyMicroTopic(searchQuery, semanticResolution), null, 'reader')}
-              className="rounded-lg bg-blue-700 hover:bg-blue-800 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer shrink-0"
-            >
-              Study &ldquo;{semanticResolution.rawQuery}&rdquo; Now
-            </button>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => openTopicModal(buildCustomStudyMicroTopic(searchQuery, semanticResolution), null, 'reader')}
+                className="rounded-lg bg-blue-700 hover:bg-blue-800 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
+              >
+                Study &ldquo;{semanticResolution.rawQuery}&rdquo; Now
+              </button>
+              <button
+                type="button"
+                disabled={instantTestBusy}
+                onClick={() =>
+                  void handleLaunchMissingTopicTest(
+                    semanticResolution.rawQuery,
+                    semanticResolution.suggestions[0]?.topic.examSubjectKey
+                  )
+                }
+                className="rounded-lg bg-emerald-700 hover:bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
+              >
+                {instantTestBusy ? 'Generating Test...' : `Generate & Test "${semanticResolution.rawQuery}"`}
+              </button>
+            </div>
           </div>
+          {instantTestMsg && (
+            <p className="rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-950 dark:text-amber-200">
+              {instantTestMsg}
+            </p>
+          )}
           {semanticResolution.suggestions.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 mr-1">
@@ -579,19 +695,34 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2">
               {searchQuery.trim().length >= 2 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    openTopicModal(
-                      buildCustomStudyMicroTopic(searchQuery, semanticResolution ?? undefined),
-                      null,
-                      'reader'
-                    )
-                  }
-                  className="rounded-lg bg-blue-700 hover:bg-blue-800 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
-                >
-                  Open Study Sheet for &ldquo;{searchQuery.trim()}&rdquo;
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openTopicModal(
+                        buildCustomStudyMicroTopic(searchQuery, semanticResolution ?? undefined),
+                        null,
+                        'reader'
+                      )
+                    }
+                    className="rounded-lg bg-blue-700 hover:bg-blue-800 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    Open Study Sheet for &ldquo;{searchQuery.trim()}&rdquo;
+                  </button>
+                  <button
+                    type="button"
+                    disabled={instantTestBusy}
+                    onClick={() =>
+                      void handleLaunchMissingTopicTest(
+                        searchQuery.trim(),
+                        semanticResolution?.suggestions[0]?.topic.examSubjectKey
+                      )
+                    }
+                    className="rounded-lg bg-emerald-700 hover:bg-emerald-800 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 cursor-pointer"
+                  >
+                    {instantTestBusy ? 'Generating Test...' : `Generate Test for "${searchQuery.trim()}"`}
+                  </button>
+                </>
               )}
               <button
                 type="button"
@@ -609,7 +740,8 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
         ) : (
           filteredSubjects.map((subj) => {
             const subjStats = progressSummary.bySubject[subj.subjectId];
-            const isSubjOpen = Boolean(searchQuery.trim()) || Boolean(expandedSubjects[subj.subjectId]);
+            const hasActiveFilter = activeFilter !== 'all' || subjectFilter !== 'all' || Boolean(searchQuery.trim());
+            const isSubjOpen = hasActiveFilter || Boolean(expandedSubjects[subj.subjectId]);
 
             return (
               <div
@@ -667,7 +799,7 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
                     {subj.subSections.map((sub) => {
                       const subStats = progressSummary.bySubSection[sub.subSectionId];
                       const isSubOpen =
-                        Boolean(searchQuery.trim()) ||
+                        hasActiveFilter ||
                         Boolean(expandedSubSections[sub.subSectionId]);
 
                       return (
@@ -713,7 +845,7 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
                                   subSectionId: topic.subSectionId,
                                   microTopicId: topic.microTopicId,
                                 };
-                                const topicQuestions = questions.filter((q) =>
+                                const topicQuestions = mergedQuestions.filter((q) =>
                                   matchesExactMicroTopic(q, parentKey)
                                 );
                                 const qCount = topicQuestions.length;
@@ -967,7 +1099,7 @@ export const SyllabusTrackerPanel: React.FC<SyllabusTrackerPanelProps> = ({
           student={student}
           progress={progressByTopic[modalLaunch.topic.microTopicId]}
           notes={notes}
-          allQuestions={questions}
+          allQuestions={mergedQuestions}
           scoringConfig={scoringConfig}
           revisionItems={revisionItems}
           onToggleRead={handleToggleRead}

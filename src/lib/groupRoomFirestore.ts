@@ -16,22 +16,58 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   onSnapshot,
+  query,
   serverTimestamp,
   setDoc,
+  updateDoc,
+  where,
   writeBatch,
   type Timestamp,
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
 import { isFirestoreQuotaExceeded, isQuotaExceededError, markFirestoreQuotaExceeded } from '../utils/firestoreQuota';
+import { readLocalDb } from '../utils/localFallbackStore';
 import { shouldHardDeleteGroupRoom } from '../utils/dataReplacementPolicy';
+import type { QuestionDoc, QuestionResponseState, ScoringConfig } from '../types/exam';
+import { loadStaticQuestionsForTier } from './questionService';
+import { getAllStaticGkQuestionDocs } from '../utils/staticGkBank';
+import { normalizeQuestionDoc } from '../utils/questionSchema';
 import {
+  canJoinGroupRoom,
+  canStartGroupRoom,
+  evaluateGroupParticipantSubmission,
+  generateSecureRoomCode,
+  normalizeRoomCode,
   rankGroupResults,
   type GroupParticipantResult,
+  type GroupRoomConfig,
   type GroupRoomDoc,
   type GroupRoomParticipant,
 } from '../utils/groupTestEngine';
+import {
+  GROUP_PAPER_SENTINEL_ID,
+  isValidFirestoreRuleId,
+  sanitizeFirestoreActorId,
+  deriveDeterministicGroupRoomId,
+  buildGroupPaperQuestionIds,
+  buildGroupPaperPayload as buildRawGroupPaperPayload,
+  buildGroupRoomPayload as buildRawGroupRoomPayload,
+  buildGroupRoomMutableUpdatePayload as buildRawGroupRoomMutableUpdatePayload,
+  buildParticipantPayload as buildRawParticipantPayload,
+  buildParticipantMutableUpdatePayload as buildRawParticipantMutableUpdatePayload,
+  buildSubmissionPayload as buildRawSubmissionPayload,
+} from '../utils/groupFirestorePayload';
+
+export {
+  GROUP_PAPER_SENTINEL_ID,
+  isValidFirestoreRuleId,
+  sanitizeFirestoreActorId,
+  deriveDeterministicGroupRoomId,
+  buildGroupPaperQuestionIds,
+};
 
 export interface FirestoreGroupRoomSummary {
   roomId: string;
@@ -95,89 +131,95 @@ export async function trySignInEphemeralGuestFirebase(): Promise<boolean> {
   return Boolean(auth.currentUser);
 }
 
+const GROUP_ROOM_LOCAL_INDEX_PREFIX = 'getcgl_fs_group_rooms_v1_';
+
+export function buildGroupPaperPayload(params: {
+  title: string;
+  subjectScope?: 'full' | 'quant' | 'reasoning' | 'english' | 'ga';
+  durationMinutes: number;
+  positiveMarks: number;
+  negativeMarks: number;
+  questionIds: string[];
+  topicTag?: string;
+  createdBy: string;
+}): Record<string, unknown> {
+  return buildRawGroupPaperPayload(params, serverTimestamp());
+}
+
+function rememberFirestoreGroupRoomId(uid: string, roomId: string): void {
+  if (!uid || !roomId || typeof localStorage === 'undefined') return;
+  try {
+    const key = `${GROUP_ROOM_LOCAL_INDEX_PREFIX}${uid}`;
+    const raw = localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : [];
+    const existing = Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+    const next = [roomId, ...existing.filter((id) => id !== roomId)].slice(0, 25);
+    localStorage.setItem(key, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function forgetFirestoreGroupRoomId(uid: string, roomId: string): void {
+  if (!uid || !roomId || typeof localStorage === 'undefined') return;
+  try {
+    const key = `${GROUP_ROOM_LOCAL_INDEX_PREFIX}${uid}`;
+    const raw = localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return;
+    const next = parsed.filter((id): id is string => typeof id === 'string' && id !== roomId);
+    localStorage.setItem(key, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function getRememberedFirestoreGroupRoomIds(uid: string): string[] {
+  if (!uid || typeof localStorage === 'undefined') return [];
+  try {
+    const key = `${GROUP_ROOM_LOCAL_INDEX_PREFIX}${uid}`;
+    const raw = localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === 'string' && isValidFirestoreRuleId(id))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function isDocNotFoundError(err: unknown): boolean {
+  const code = (err as { code?: string })?.code ?? '';
+  const msg = err instanceof Error ? err.message : String(err);
+  return code === 'not-found' || msg.includes('No document to update');
+}
+
 function buildGroupRoomPayload(room: GroupRoomDoc, isCreate: boolean): Record<string, unknown> {
-  const payload: Record<string, unknown> = {
-    roomId: room.roomId,
-    roomCode: room.roomCode,
-    hostUid: room.hostUid,
-    hostName: room.hostName,
-    title: room.config.title.slice(0, 120),
-    mode: room.config.mode,
-    status: room.status,
-    durationMinutes: Math.max(1, Math.round(room.config.durationMinutes)),
-    questionCount: Math.max(1, Math.round(room.config.questionCount || room.lockedQuestions.length)),
-    positiveMarks: Number(room.config.positiveMarks),
-    negativeMarks: Number(room.config.negativeMarks),
-    maxParticipants: Math.max(2, Math.min(20, Math.round(room.config.maxParticipants || 5))),
-    createdAtMs: Math.round(room.createdAtMs),
-    expiresAtMs: Math.round(room.expiresAtMs),
-    updatedAtMs: Math.round(room.updatedAtMs || Date.now()),
-    updatedAt: serverTimestamp(),
-  };
-  if (isCreate) {
-    payload.createdAt = serverTimestamp();
-  }
-  if (typeof room.startedAtMs === 'number') {
-    payload.startedAtMs = Math.round(room.startedAtMs);
-    if (room.status === 'running') {
-      payload.startedAt = serverTimestamp();
-    }
-  }
-  if (typeof room.endsAtMs === 'number') {
-    payload.endsAtMs = Math.round(room.endsAtMs);
-  }
-  if (typeof room.completedAtMs === 'number') {
-    payload.completedAtMs = Math.round(room.completedAtMs);
-  }
-  return payload;
+  return buildRawGroupRoomPayload(room, isCreate, serverTimestamp());
+}
+
+function buildGroupRoomMutableUpdatePayload(room: GroupRoomDoc): Record<string, unknown> {
+  return buildRawGroupRoomMutableUpdatePayload(room, serverTimestamp());
 }
 
 function buildParticipantPayload(
   roomId: string,
   participant: GroupRoomParticipant
 ): Record<string, unknown> {
-  const payload: Record<string, unknown> = {
-    roomId,
-    uid: participant.uid,
-    displayName: participant.displayName.slice(0, 80),
-    isHost: Boolean(participant.isHost),
-    isGuest: Boolean(participant.isGuest || participant.uid.startsWith('guest_')),
-    ready: Boolean(participant.ready),
-    connected: Boolean(participant.connected),
-    submissionStatus: participant.submissionStatus,
-    joinedAtMs: Math.round(participant.joinedAtMs),
-    lastSeenAtMs: Math.round(participant.lastSeenAtMs || Date.now()),
-    updatedAt: serverTimestamp(),
-  };
-  if (typeof participant.submittedAtMs === 'number') {
-    payload.submittedAtMs = Math.round(participant.submittedAtMs);
-  }
-  return payload;
+  return buildRawParticipantPayload(roomId, participant, serverTimestamp());
+}
+
+function buildParticipantMutableUpdatePayload(
+  participant: GroupRoomParticipant
+): Record<string, unknown> {
+  return buildRawParticipantMutableUpdatePayload(participant, serverTimestamp());
 }
 
 function buildSubmissionPayload(
   room: GroupRoomDoc,
   result: GroupParticipantResult
 ): Record<string, unknown> {
-  const participant = room.participants.find((p) => p.uid === result.uid);
-  return {
-    roomId: room.roomId,
-    uid: result.uid,
-    displayName: (participant?.displayName || result.displayName).slice(0, 80),
-    isHost: Boolean(participant ? participant.isHost : result.uid === room.hostUid),
-    isGuest: Boolean(participant?.isGuest ?? result.isGuest ?? result.uid.startsWith('guest_')),
-    score: Number(result.score),
-    maxScore: Number(result.maxScore),
-    accuracy: Number(result.accuracy),
-    correctCount: Math.max(0, Math.round(result.correctCount)),
-    wrongCount: Math.max(0, Math.round(result.wrongCount)),
-    skippedCount: Math.max(0, Math.round(result.skippedCount)),
-    totalTimeSec: Math.max(0, Math.round(result.totalTimeSec)),
-    completionStatus: result.completionStatus === 'auto_submitted' ? 'auto_submitted' : 'submitted',
-    submittedAtMs: Math.round(result.submittedAtMs || Date.now()),
-    submittedAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  };
+  return buildRawSubmissionPayload(room, result, serverTimestamp());
 }
 
 /**
@@ -190,12 +232,43 @@ export async function syncGroupRoomToFirestore(
 ): Promise<boolean> {
   if (isFirestoreQuotaExceeded()) return false;
   const path = `groupRooms/${room.roomId}`;
+  const roomRef = doc(db, 'groupRooms', room.roomId);
   try {
-    await setDoc(
-      doc(db, 'groupRooms', room.roomId),
-      buildGroupRoomPayload(room, Boolean(options?.isCreate)),
-      { merge: true }
-    );
+    if (options?.isCreate) {
+      const existingSnap = await getDoc(roomRef).catch(() => null);
+      if (existingSnap?.exists()) {
+        await updateDoc(roomRef, buildGroupRoomMutableUpdatePayload(room));
+      } else {
+        await setDoc(roomRef, buildGroupRoomPayload(room, true));
+        if (room.lockedQuestions?.length) {
+          const paperPayload = buildGroupPaperPayload({
+            title: room.config.title,
+            subjectScope: room.config.subjectScope,
+            durationMinutes: room.config.durationMinutes,
+            positiveMarks: room.config.positiveMarks,
+            negativeMarks: room.config.negativeMarks,
+            questionIds: room.lockedQuestions.map((q) => q.id),
+            topicTag: room.config.microTopicId || room.config.microTopicTitle,
+            createdBy: room.hostUid,
+          });
+          await setDoc(doc(db, 'tests', `group_${room.roomId}`), paperPayload).catch(() => {});
+        }
+      }
+    } else {
+      try {
+        await updateDoc(roomRef, buildGroupRoomMutableUpdatePayload(room));
+      } catch (updateErr) {
+        if (isDocNotFoundError(updateErr)) {
+          await setDoc(roomRef, buildGroupRoomPayload(room, true));
+        } else {
+          throw updateErr;
+        }
+      }
+    }
+    rememberFirestoreGroupRoomId(room.hostUid, room.roomId);
+    if (options?.actorUid) {
+      rememberFirestoreGroupRoomId(options.actorUid, room.roomId);
+    }
     const actorParticipant = options?.actorUid
       ? room.participants.find((p) => p.uid === options.actorUid)
       : room.participants.find((p) => p.uid === room.hostUid);
@@ -222,13 +295,20 @@ export async function syncParticipantToFirestore(
   participant: GroupRoomParticipant
 ): Promise<boolean> {
   if (isFirestoreQuotaExceeded()) return false;
-  const path = `groupRooms/${roomId}/participants/${participant.uid}`;
+  const safeUid = sanitizeFirestoreActorId(participant.uid, 'participant');
+  const path = `groupRooms/${roomId}/participants/${safeUid}`;
+  const partRef = doc(db, 'groupRooms', roomId, 'participants', safeUid);
   try {
-    await setDoc(
-      doc(db, 'groupRooms', roomId, 'participants', participant.uid),
-      buildParticipantPayload(roomId, participant),
-      { merge: true }
-    );
+    try {
+      await updateDoc(partRef, buildParticipantMutableUpdatePayload(participant));
+    } catch (updateErr) {
+      if (isDocNotFoundError(updateErr)) {
+        await setDoc(partRef, buildParticipantPayload(roomId, { ...participant, uid: safeUid }));
+      } else {
+        throw updateErr;
+      }
+    }
+    rememberFirestoreGroupRoomId(safeUid, roomId);
     return true;
   } catch (err) {
     if (isQuotaExceededError(err)) {
@@ -249,13 +329,18 @@ export async function syncGroupSubmissionToFirestore(
   result: GroupParticipantResult
 ): Promise<boolean> {
   if (isFirestoreQuotaExceeded()) return false;
-  const subPath = `groupRooms/${room.roomId}/submissions/${result.uid}`;
+  const safeUid = sanitizeFirestoreActorId(result.uid, 'participant');
+  const subPath = `groupRooms/${room.roomId}/submissions/${safeUid}`;
+  const subRef = doc(db, 'groupRooms', room.roomId, 'submissions', safeUid);
   try {
-    await setDoc(
-      doc(db, 'groupRooms', room.roomId, 'submissions', result.uid),
-      buildSubmissionPayload(room, result),
-      { merge: true }
-    );
+    const existingSub = await getDoc(subRef).catch(() => null);
+    const fullPayload = buildSubmissionPayload(room, { ...result, uid: safeUid });
+    if (existingSub?.exists()) {
+      const { submittedAt: _immutableSubmittedAt, roomId: _r, uid: _u, ...mutableFields } = fullPayload;
+      await updateDoc(subRef, mutableFields);
+    } else {
+      await setDoc(subRef, fullPayload);
+    }
     const participant = room.participants.find((p) => p.uid === result.uid);
     if (participant) {
       await syncParticipantToFirestore(room.roomId, {
@@ -557,3 +642,722 @@ export async function purgeExpiredGroupRoomsFromFirestore(
     };
   }
 }
+
+/**
+ * Loads all mirrored Group Exam rooms from Firestore `/groupRooms` (including participants
+ * and submissions subcollections) so Admin Group Exam History remains complete even when the
+ * gateway restarts or runs without persistent disk.
+ */
+export async function listAllGroupRoomsFromFirestore(): Promise<GroupRoomDoc[]> {
+  if (isFirestoreQuotaExceeded()) return [];
+  try {
+    const roomsSnap = await getDocs(collection(db, 'groupRooms'));
+    const rooms = await Promise.all(
+      roomsSnap.docs.map(async (roomDoc) => {
+        const summary = roomDoc.data() as FirestoreGroupRoomSummary;
+        const [partsSnap, subsSnap] = await Promise.all([
+          getDocs(collection(db, 'groupRooms', roomDoc.id, 'participants')).catch(() => null),
+          getDocs(collection(db, 'groupRooms', roomDoc.id, 'submissions')).catch(() => null),
+        ]);
+        const participants: GroupRoomParticipant[] = (partsSnap?.docs ?? [])
+          .map((d) => {
+            const p = d.data() as FirestoreGroupParticipantRecord;
+            return {
+              uid: p.uid || d.id,
+              displayName: p.displayName || 'Participant',
+              isHost: Boolean(p.isHost),
+              isGuest: Boolean(p.isGuest),
+              ready: Boolean(p.ready),
+              connected: Boolean(p.connected),
+              joinedAtMs: Number(p.joinedAtMs || summary.createdAtMs || 0),
+              lastSeenAtMs: Number(p.lastSeenAtMs || summary.updatedAtMs || 0),
+              submittedAtMs: typeof p.submittedAtMs === 'number' ? p.submittedAtMs : undefined,
+              submissionStatus: p.submissionStatus || 'pending',
+            };
+          })
+          .sort((a, b) => a.joinedAtMs - b.joinedAtMs);
+
+        const rawResults: Record<string, GroupParticipantResult> = {};
+        for (const sDoc of subsSnap?.docs ?? []) {
+          const s = sDoc.data() as FirestoreGroupSubmissionRecord;
+          const uid = s.uid || sDoc.id;
+          rawResults[uid] = {
+            uid,
+            displayName: s.displayName || 'Participant',
+            isGuest: Boolean(s.isGuest),
+            rank: 1,
+            tied: false,
+            score: Number(s.score || 0),
+            maxScore: Number(s.maxScore || 0),
+            accuracy: Number(s.accuracy || 0),
+            correctCount: Number(s.correctCount || 0),
+            wrongCount: Number(s.wrongCount || 0),
+            skippedCount: Number(s.skippedCount || 0),
+            totalTimeSec: Number(s.totalTimeSec || 0),
+            completionStatus: s.completionStatus === 'auto_submitted' ? 'auto_submitted' : 'submitted',
+            sectionStats: {
+              quant: { correct: 0, wrong: 0, skipped: 0, timeSec: 0 },
+              reasoning: { correct: 0, wrong: 0, skipped: 0, timeSec: 0 },
+              english: { correct: 0, wrong: 0, skipped: 0, timeSec: 0 },
+              ga: { correct: 0, wrong: 0, skipped: 0, timeSec: 0 },
+            },
+            topicBreakdown: {},
+            submittedAtMs: Number(s.submittedAtMs || summary.updatedAtMs || 0),
+          };
+        }
+        const rankedResults = Object.fromEntries(rankGroupResults(rawResults).map((r) => [r.uid, r]));
+
+        const room: GroupRoomDoc = {
+          schemaVersion: 1,
+          roomId: summary.roomId || roomDoc.id,
+          roomCode: summary.roomCode || roomDoc.id.slice(-8).toUpperCase(),
+          hostUid: summary.hostUid || '',
+          hostName: summary.hostName || 'Host',
+          status: summary.status || 'waiting',
+          config: {
+            title: summary.title || 'Group Mock Room',
+            mode: summary.mode === 'challenge' ? 'challenge' : 'live',
+            scope: 'full',
+            subjectScope: 'full',
+            questionIds: [],
+            questionCount: Number(summary.questionCount || 0),
+            durationMinutes: Number(summary.durationMinutes || 15),
+            positiveMarks: Number(summary.positiveMarks || 2),
+            negativeMarks: Number(summary.negativeMarks || 0.5),
+            maxParticipants: Number(summary.maxParticipants || 5),
+            revealExplanationsAfterCompletion: true,
+          },
+          lockedQuestions: [],
+          participants,
+          createdAtMs: Number(summary.createdAtMs || 0),
+          expiresAtMs: Number(summary.expiresAtMs || 0),
+          startedAtMs: typeof summary.startedAtMs === 'number' ? summary.startedAtMs : undefined,
+          endsAtMs: typeof summary.endsAtMs === 'number' ? summary.endsAtMs : undefined,
+          completedAtMs: typeof summary.completedAtMs === 'number' ? summary.completedAtMs : undefined,
+          results: rankedResults,
+          updatedAtMs: Number(summary.updatedAtMs || summary.createdAtMs || 0),
+        };
+        return room;
+      })
+    );
+    return rooms.sort((a, b) => b.createdAtMs - a.createdAtMs);
+  } catch (err) {
+    if (isQuotaExceededError(err)) {
+      markFirestoreQuotaExceeded(err);
+    }
+    return [];
+  }
+}
+
+interface StoredGroupPaperDoc {
+  title?: string;
+  subjectScope?: 'full' | 'quant' | 'reasoning' | 'english' | 'ga';
+  durationMinutes?: number;
+  positiveMarks?: number;
+  negativeMarks?: number;
+  questionIds?: string[];
+  topicTag?: string;
+}
+
+async function resolveLockedQuestionsByIds(
+  questionIds: string[],
+  localPool: QuestionDoc[] = []
+): Promise<QuestionDoc[]> {
+  const realIds = questionIds.filter((id) => id && id !== GROUP_PAPER_SENTINEL_ID);
+  if (!realIds.length) return [];
+  const byId = new Map<string, QuestionDoc>();
+  for (const q of localPool) byId.set(q.id, q);
+
+  try {
+    const localDb = readLocalDb();
+    for (const q of Object.values(localDb.questions || {})) {
+      if (!byId.has(q.id)) byId.set(q.id, q);
+    }
+    for (const q of Object.values(localDb.dynamicQuestions || {})) {
+      if (!byId.has(q.id)) byId.set(q.id, q);
+    }
+  } catch {
+    // ignore localDb read errors
+  }
+
+  const missingAfterLocal = realIds.filter((id) => !byId.has(id));
+  if (missingAfterLocal.length > 0) {
+    const [t1, t2] = await Promise.all([
+      loadStaticQuestionsForTier('tier1', 'all').catch(() => [] as QuestionDoc[]),
+      loadStaticQuestionsForTier('tier2', 'all').catch(() => [] as QuestionDoc[]),
+    ]);
+    for (const q of [...t1, ...t2, ...getAllStaticGkQuestionDocs()]) {
+      if (!byId.has(q.id)) byId.set(q.id, q);
+    }
+  }
+
+  const stillMissing = realIds.filter((id) => !byId.has(id));
+  if (stillMissing.length > 0 && !isFirestoreQuotaExceeded()) {
+    await Promise.all(
+      stillMissing.map(async (qId) => {
+        try {
+          const qSnap = await getDoc(doc(db, 'questions', qId));
+          if (qSnap.exists()) {
+            const norm = normalizeQuestionDoc(qSnap.data() as Record<string, unknown>, qSnap.id);
+            if (norm) {
+              byId.set(qId, norm);
+              return;
+            }
+          }
+          const dSnap = await getDoc(doc(db, 'dynamicQuestions', qId));
+          if (dSnap.exists()) {
+            const norm = normalizeQuestionDoc(dSnap.data() as Record<string, unknown>, dSnap.id);
+            if (norm) byId.set(qId, norm);
+          }
+        } catch {
+          // ignore individual lookup errors
+        }
+      })
+    );
+  }
+
+  return realIds
+    .map((id) => byId.get(id))
+    .filter((q): q is QuestionDoc => Boolean(q));
+}
+
+async function hydrateFirestoreGroupRoomDoc(
+  roomId: string,
+  summary: FirestoreGroupRoomSummary,
+  localPool: QuestionDoc[] = []
+): Promise<GroupRoomDoc> {
+  const [partsSnap, subsSnap, paperSnap] = await Promise.all([
+    getDocs(collection(db, 'groupRooms', roomId, 'participants')).catch(() => null),
+    getDocs(collection(db, 'groupRooms', roomId, 'submissions')).catch(() => null),
+    getDoc(doc(db, 'tests', `group_${roomId}`)).catch(() => null),
+  ]);
+
+  const participants: GroupRoomParticipant[] = (partsSnap?.docs ?? [])
+    .map((d) => {
+      const p = d.data() as FirestoreGroupParticipantRecord;
+      return {
+        uid: p.uid || d.id,
+        displayName: p.displayName || 'Participant',
+        isHost: Boolean(p.isHost),
+        isGuest: Boolean(p.isGuest),
+        ready: Boolean(p.ready),
+        connected: Boolean(p.connected),
+        joinedAtMs: Number(p.joinedAtMs || summary.createdAtMs || 0),
+        lastSeenAtMs: Number(p.lastSeenAtMs || summary.updatedAtMs || 0),
+        submittedAtMs: typeof p.submittedAtMs === 'number' ? p.submittedAtMs : undefined,
+        submissionStatus: p.submissionStatus || 'joined',
+      };
+    })
+    .sort((a, b) => a.joinedAtMs - b.joinedAtMs);
+
+  const rawResults: Record<string, GroupParticipantResult> = {};
+  for (const sDoc of subsSnap?.docs ?? []) {
+    const s = sDoc.data() as FirestoreGroupSubmissionRecord;
+    const uid = s.uid || sDoc.id;
+    rawResults[uid] = {
+      uid,
+      displayName: s.displayName || 'Participant',
+      isGuest: Boolean(s.isGuest),
+      rank: 1,
+      tied: false,
+      score: Number(s.score || 0),
+      maxScore: Number(s.maxScore || 0),
+      accuracy: Number(s.accuracy || 0),
+      correctCount: Number(s.correctCount || 0),
+      wrongCount: Number(s.wrongCount || 0),
+      skippedCount: Number(s.skippedCount || 0),
+      totalTimeSec: Number(s.totalTimeSec || 0),
+      completionStatus: s.completionStatus === 'auto_submitted' ? 'auto_submitted' : 'submitted',
+      sectionStats: {
+        quant: { correct: 0, wrong: 0, skipped: 0, timeSec: 0 },
+        reasoning: { correct: 0, wrong: 0, skipped: 0, timeSec: 0 },
+        english: { correct: 0, wrong: 0, skipped: 0, timeSec: 0 },
+        ga: { correct: 0, wrong: 0, skipped: 0, timeSec: 0 },
+      },
+      topicBreakdown: {},
+      submittedAtMs: Number(s.submittedAtMs || summary.updatedAtMs || 0),
+    };
+  }
+  const rankedResults = Object.fromEntries(rankGroupResults(rawResults).map((r) => [r.uid, r]));
+
+  const paper = paperSnap?.exists() ? (paperSnap.data() as StoredGroupPaperDoc) : null;
+  const questionIds = Array.isArray(paper?.questionIds) ? paper.questionIds : [];
+  const lockedQuestions = await resolveLockedQuestionsByIds(questionIds, localPool);
+
+  return {
+    schemaVersion: 1,
+    roomId: summary.roomId || roomId,
+    roomCode: summary.roomCode || roomId.slice(-8).toUpperCase(),
+    hostUid: summary.hostUid || '',
+    hostName: summary.hostName || 'Host',
+    status: summary.status || 'waiting',
+    config: {
+      title: summary.title || paper?.title || 'Group Mock Room',
+      mode: summary.mode === 'challenge' ? 'challenge' : 'live',
+      scope: paper?.topicTag ? 'micro_topic' : paper?.subjectScope && paper.subjectScope !== 'full' ? 'sectional' : 'full',
+      subjectScope: paper?.subjectScope ?? 'full',
+      microTopicId: paper?.topicTag,
+      questionIds,
+      questionCount: Number(summary.questionCount || lockedQuestions.length || questionIds.length),
+      durationMinutes: Number(summary.durationMinutes || paper?.durationMinutes || 15),
+      positiveMarks: Number(summary.positiveMarks ?? paper?.positiveMarks ?? 2),
+      negativeMarks: Number(summary.negativeMarks ?? paper?.negativeMarks ?? 0.5),
+      maxParticipants: Number(summary.maxParticipants || 5),
+      revealExplanationsAfterCompletion: true,
+    },
+    lockedQuestions,
+    participants,
+    createdAtMs: Number(summary.createdAtMs || 0),
+    expiresAtMs: Number(summary.expiresAtMs || 0),
+    startedAtMs: typeof summary.startedAtMs === 'number' ? summary.startedAtMs : undefined,
+    endsAtMs: typeof summary.endsAtMs === 'number' ? summary.endsAtMs : undefined,
+    completedAtMs: typeof summary.completedAtMs === 'number' ? summary.completedAtMs : undefined,
+    results: rankedResults,
+    updatedAtMs: Number(summary.updatedAtMs || summary.createdAtMs || 0),
+  };
+}
+
+/**
+ * Firestore Fallback: Creates a private Group Room directly in Firestore (`/groupRooms/{roomId}` +
+ * `/tests/group_{roomId}`) using schemas permitted by existing Firestore Security Rules when the
+ * Express `/api/groups` gateway is unavailable or blocked behind a static/proxy host.
+ */
+export async function createGroupRoomInFirestore(params: {
+  hostUid: string;
+  hostName: string;
+  config: GroupRoomConfig;
+  lockedQuestions: QuestionDoc[];
+  expiryMinutes?: number;
+}): Promise<{ ok: boolean; room?: GroupRoomDoc; error?: string }> {
+  if (isFirestoreQuotaExceeded()) {
+    return { ok: false, error: 'Firestore quota exceeded. Please try again shortly.' };
+  }
+  if (!params.lockedQuestions || params.lockedQuestions.length === 0) {
+    return { ok: false, error: 'Cannot create a group test with zero questions.' };
+  }
+
+  const now = Date.now();
+  const safeHostUid = sanitizeFirestoreActorId(params.hostUid, 'group_host');
+  let roomCode = generateSecureRoomCode(8);
+  let roomId = `grp_${normalizeRoomCode(roomCode).replace(/-/g, '')}`;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const existing = await getDoc(doc(db, 'groupRooms', roomId)).catch(() => null);
+    if (!existing?.exists()) break;
+    roomCode = generateSecureRoomCode(8);
+    roomId = `grp_${normalizeRoomCode(roomCode).replace(/-/g, '')}`;
+  }
+
+  const expiryMs = Math.max(15, Math.min(7 * 24 * 60, params.expiryMinutes ?? 180)) * 60 * 1000;
+  const expiresAtMs =
+    params.config.mode === 'challenge' && params.config.challengeDeadlineAtMs
+      ? params.config.challengeDeadlineAtMs
+      : now + expiryMs;
+
+  const trimmedQuestions = params.lockedQuestions.slice(0, 150);
+  const questionIds = trimmedQuestions.map((q) => q.id);
+  const safeTitle = (params.config.title || 'Friends Group Mock').trim();
+  const normalizedTitle = (safeTitle.length >= 2 ? safeTitle : `${safeTitle} Mock`).slice(0, 120);
+
+  const room: GroupRoomDoc = {
+    schemaVersion: 1,
+    roomId,
+    roomCode,
+    hostUid: safeHostUid,
+    hostName: (params.hostName || 'Host').trim().slice(0, 80) || 'Host',
+    status: 'waiting',
+    config: {
+      ...params.config,
+      title: normalizedTitle,
+      questionIds,
+      questionCount: questionIds.length,
+      durationMinutes: Math.max(1, Math.min(240, Math.round(Number(params.config.durationMinutes) || 10))),
+      maxParticipants: Math.max(2, Math.min(20, Math.round(Number(params.config.maxParticipants) || 5))),
+    },
+    lockedQuestions: trimmedQuestions,
+    participants: [
+      {
+        uid: safeHostUid,
+        displayName: (params.hostName || 'Host').trim().slice(0, 80) || 'Host',
+        isHost: true,
+        isGuest: false,
+        ready: false,
+        connected: true,
+        joinedAtMs: now,
+        lastSeenAtMs: now,
+        submissionStatus: 'joined',
+      },
+    ],
+    createdAtMs: now,
+    expiresAtMs,
+    results: {},
+    updatedAtMs: now,
+  };
+
+  let writeStep = `groupRooms/${roomId}`;
+  try {
+    await setDoc(doc(db, 'groupRooms', roomId), buildGroupRoomPayload(room, true));
+    writeStep = `groupRooms/${roomId}/participants/${safeHostUid}`;
+    await setDoc(
+      doc(db, 'groupRooms', roomId, 'participants', safeHostUid),
+      buildParticipantPayload(roomId, room.participants[0])
+    );
+
+    const paperPayload = buildGroupPaperPayload({
+      title: normalizedTitle,
+      subjectScope: room.config.subjectScope,
+      durationMinutes: room.config.durationMinutes,
+      positiveMarks: room.config.positiveMarks,
+      negativeMarks: room.config.negativeMarks,
+      questionIds,
+      topicTag: room.config.microTopicId || room.config.microTopicTitle,
+      createdBy: safeHostUid,
+    });
+    try {
+      await setDoc(doc(db, 'tests', `group_${roomId}`), paperPayload);
+    } catch (paperErr) {
+      if (isQuotaExceededError(paperErr)) {
+        markFirestoreQuotaExceeded(paperErr);
+      } else {
+        try {
+          handleFirestoreError(paperErr, OperationType.CREATE, `tests/group_${roomId}`);
+        } catch {
+          // Non-fatal if tests/group_{roomId} is blocked; room & participants are already persisted
+        }
+      }
+    }
+
+    rememberFirestoreGroupRoomId(safeHostUid, roomId);
+    return { ok: true, room };
+  } catch (err) {
+    if (isQuotaExceededError(err)) {
+      markFirestoreQuotaExceeded(err);
+    } else {
+      try {
+        handleFirestoreError(err, OperationType.CREATE, writeStep);
+      } catch {
+        // Logged structured FirestoreErrorInfo above
+      }
+    }
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Unable to create group room in Firestore.',
+    };
+  }
+}
+
+export async function fetchGroupRoomFromFirestore(
+  roomId: string,
+  localPool: QuestionDoc[] = []
+): Promise<{ ok: boolean; room?: GroupRoomDoc; error?: string }> {
+  if (!roomId || isFirestoreQuotaExceeded()) {
+    return { ok: false, error: 'Room unavailable.' };
+  }
+  try {
+    const snap = await getDoc(doc(db, 'groupRooms', roomId));
+    if (!snap.exists()) {
+      return { ok: false, error: 'Group room not found.' };
+    }
+    const room = await hydrateFirestoreGroupRoomDoc(
+      roomId,
+      snap.data() as FirestoreGroupRoomSummary,
+      localPool
+    );
+    return { ok: true, room };
+  } catch (err) {
+    if (isQuotaExceededError(err)) markFirestoreQuotaExceeded(err);
+    return { ok: false, error: err instanceof Error ? err.message : 'Failed to load room.' };
+  }
+}
+
+export async function listMyGroupRoomsFromFirestore(
+  uid: string,
+  localPool: QuestionDoc[] = []
+): Promise<GroupRoomDoc[]> {
+  if (!uid || isFirestoreQuotaExceeded()) return [];
+  const safeUid = sanitizeFirestoreActorId(uid, uid);
+  const byRoomId = new Map<string, FirestoreGroupRoomSummary>();
+
+  const [listSnap, rememberedSnaps] = await Promise.all([
+    getDocs(
+      query(
+        collection(db, 'groupRooms'),
+        where('status', 'in', ['waiting', 'ready', 'running', 'started', 'completed'])
+      )
+    ).catch((err) => {
+      if (isQuotaExceededError(err)) markFirestoreQuotaExceeded(err);
+      return null;
+    }),
+    Promise.all(
+      getRememberedFirestoreGroupRoomIds(safeUid).map(async (rId) => {
+        try {
+          const snap = await getDoc(doc(db, 'groupRooms', rId));
+          if (!snap.exists()) {
+            forgetFirestoreGroupRoomId(safeUid, rId);
+            return null;
+          }
+          return { id: snap.id, data: snap.data() as FirestoreGroupRoomSummary };
+        } catch {
+          return null;
+        }
+      })
+    ),
+  ]);
+
+  for (const d of listSnap?.docs ?? []) {
+    byRoomId.set(d.id, d.data() as FirestoreGroupRoomSummary);
+  }
+  for (const item of rememberedSnaps) {
+    if (item && !byRoomId.has(item.id)) {
+      byRoomId.set(item.id, item.data);
+    }
+  }
+
+  const hydrated = await Promise.all(
+    Array.from(byRoomId.entries()).map(([rId, summary]) =>
+      hydrateFirestoreGroupRoomDoc(rId, summary, localPool)
+    )
+  );
+  return hydrated
+    .filter((r) => r.hostUid === safeUid || r.hostUid === uid || r.participants.some((p) => p.uid === safeUid || p.uid === uid))
+    .sort((a, b) => b.createdAtMs - a.createdAtMs);
+}
+
+export async function joinGroupRoomByCodeInFirestore(params: {
+  roomCode: string;
+  actorUid: string;
+  displayName: string;
+  isGuest?: boolean;
+  localPool?: QuestionDoc[];
+}): Promise<{ ok: boolean; room?: GroupRoomDoc; error?: string }> {
+  if (isFirestoreQuotaExceeded()) {
+    return { ok: false, error: 'Firestore quota exceeded.' };
+  }
+  const cleanCode = normalizeRoomCode(params.roomCode);
+  if (!cleanCode) {
+    return { ok: false, error: 'Enter a valid room code.' };
+  }
+  const safeActorUid = sanitizeFirestoreActorId(
+    params.actorUid,
+    params.isGuest ? `guest_${Date.now().toString(36)}` : 'participant'
+  );
+  try {
+    let matchedId: string | null = null;
+    let matchedSummary: FirestoreGroupRoomSummary | null = null;
+
+    // Primary path: direct `allow get` lookup by deterministic `grp_<CODE>` roomId
+    const directRoomId = `grp_${cleanCode.replace(/-/g, '')}`;
+    if (isValidFirestoreRuleId(directRoomId)) {
+      const directSnap = await getDoc(doc(db, 'groupRooms', directRoomId)).catch(() => null);
+      if (directSnap?.exists()) {
+        matchedId = directSnap.id;
+        matchedSummary = directSnap.data() as FirestoreGroupRoomSummary;
+      }
+    }
+
+    // Secondary path: list query fallback if rules allow `list` on groupRooms
+    if (!matchedSummary) {
+      const snap = await getDocs(
+        query(
+          collection(db, 'groupRooms'),
+          where('status', 'in', ['waiting', 'ready', 'running', 'started'])
+        )
+      ).catch((err) => {
+        if (isQuotaExceededError(err)) markFirestoreQuotaExceeded(err);
+        return null;
+      });
+      const matchedDoc = snap?.docs.find(
+        (d) => normalizeRoomCode(String((d.data() as FirestoreGroupRoomSummary).roomCode || '')) === cleanCode
+      );
+      if (matchedDoc) {
+        matchedId = matchedDoc.id;
+        matchedSummary = matchedDoc.data() as FirestoreGroupRoomSummary;
+      }
+    }
+
+    if (!matchedId || !matchedSummary) {
+      return { ok: false, error: 'Invalid or expired Group Room Code.' };
+    }
+
+    const room = await hydrateFirestoreGroupRoomDoc(
+      matchedId,
+      matchedSummary,
+      params.localPool
+    );
+    const gate = canJoinGroupRoom(room, safeActorUid, Date.now());
+    if (!gate.allowed) {
+      return { ok: false, error: gate.reason || 'Unable to join room.' };
+    }
+    const now = Date.now();
+    const existing = room.participants.find((p) => p.uid === safeActorUid);
+    const participant: GroupRoomParticipant = existing
+      ? { ...existing, connected: true, lastSeenAtMs: now }
+      : {
+          uid: safeActorUid,
+          displayName: (params.displayName || 'Participant').trim().slice(0, 80) || 'Participant',
+          isHost: room.hostUid === safeActorUid,
+          isGuest: Boolean(params.isGuest),
+          ready: false,
+          connected: true,
+          joinedAtMs: now,
+          lastSeenAtMs: now,
+          submissionStatus: 'joined',
+        };
+    const synced = await syncParticipantToFirestore(room.roomId, participant);
+    if (!synced) {
+      return { ok: false, error: 'Unable to register participant in this group room.' };
+    }
+    rememberFirestoreGroupRoomId(safeActorUid, room.roomId);
+    const updatedParticipants = existing
+      ? room.participants.map((p) => (p.uid === safeActorUid ? participant : p))
+      : [...room.participants, participant];
+    return {
+      ok: true,
+      room: {
+        ...room,
+        participants: updatedParticipants,
+        updatedAtMs: now,
+      },
+    };
+  } catch (err) {
+    if (isQuotaExceededError(err)) markFirestoreQuotaExceeded(err);
+    return { ok: false, error: err instanceof Error ? err.message : 'Unable to join room.' };
+  }
+}
+
+export async function setGroupReadyInFirestore(params: {
+  room: GroupRoomDoc;
+  uid: string;
+  ready: boolean;
+}): Promise<{ ok: boolean; room?: GroupRoomDoc; error?: string }> {
+  const me = params.room.participants.find((p) => p.uid === params.uid);
+  if (!me) {
+    return { ok: false, error: 'You are not a participant in this room.' };
+  }
+  const now = Date.now();
+  const updatedMe: GroupRoomParticipant = {
+    ...me,
+    ready: params.ready,
+    connected: true,
+    lastSeenAtMs: now,
+    submissionStatus: 'joined',
+  };
+  const ok = await syncParticipantToFirestore(params.room.roomId, updatedMe);
+  if (!ok) {
+    return { ok: false, error: 'Failed to update ready state.' };
+  }
+  return {
+    ok: true,
+    room: {
+      ...params.room,
+      participants: params.room.participants.map((p) => (p.uid === params.uid ? updatedMe : p)),
+      updatedAtMs: now,
+    },
+  };
+}
+
+export async function startGroupRoomInFirestore(params: {
+  room: GroupRoomDoc;
+  actorUid: string;
+}): Promise<{ ok: boolean; room?: GroupRoomDoc; error?: string }> {
+  if (params.room.hostUid !== params.actorUid) {
+    return { ok: false, error: 'Only the room host can start the live group test.' };
+  }
+  const gate = canStartGroupRoom(params.room);
+  if (!gate.canStart) {
+    return { ok: false, error: gate.reason || 'Waiting for all participants to mark Ready.' };
+  }
+  const now = Date.now();
+  const endsAtMs = now + Math.max(1, params.room.config.durationMinutes) * 60 * 1000;
+  const startedRoom: GroupRoomDoc = {
+    ...params.room,
+    status: 'running',
+    startedAtMs: now,
+    endsAtMs,
+    updatedAtMs: now,
+  };
+  const ok = await syncGroupRoomToFirestore(startedRoom, { isCreate: false, actorUid: params.actorUid });
+  if (!ok) {
+    return { ok: false, error: 'Failed to start group room.' };
+  }
+  return { ok: true, room: startedRoom };
+}
+
+export async function submitGroupAttemptInFirestore(params: {
+  room: GroupRoomDoc;
+  uid: string;
+  displayName: string;
+  isGuest?: boolean;
+  responses: Record<string, QuestionResponseState>;
+  totalTimeSec: number;
+  scoringConfig: ScoringConfig;
+  autoSubmitted?: boolean;
+}): Promise<{ ok: boolean; room?: GroupRoomDoc; error?: string }> {
+  const now = Date.now();
+  const { result } = evaluateGroupParticipantSubmission({
+    room: params.room,
+    uid: params.uid,
+    displayName: params.displayName,
+    isGuest: params.isGuest,
+    responses: params.responses,
+    totalTimeSec: params.totalTimeSec,
+    scoringConfig: params.scoringConfig,
+    autoSubmitted: params.autoSubmitted,
+    nowMs: now,
+  });
+
+  const nextResultsMap: Record<string, GroupParticipantResult> = {
+    ...params.room.results,
+    [params.uid]: result,
+  };
+  const ranked = Object.fromEntries(rankGroupResults(nextResultsMap).map((r) => [r.uid, r]));
+  const nextParticipants = params.room.participants.map((p) =>
+    p.uid === params.uid
+      ? { ...p, submissionStatus: 'submitted' as const, submittedAtMs: now, lastSeenAtMs: now }
+      : p
+  );
+  const allSubmitted = nextParticipants.every((p) => Boolean(ranked[p.uid]));
+  const updatedRoom: GroupRoomDoc = {
+    ...params.room,
+    status: allSubmitted ? 'completed' : params.room.status,
+    completedAtMs: allSubmitted ? now : params.room.completedAtMs,
+    participants: nextParticipants,
+    results: ranked,
+    updatedAtMs: now,
+  };
+
+  const ok = await syncGroupSubmissionToFirestore(updatedRoom, ranked[params.uid] || result);
+  if (!ok) {
+    return { ok: false, error: 'Failed to save your group exam submission.' };
+  }
+  return { ok: true, room: updatedRoom };
+}
+
+export async function cancelGroupRoomInFirestore(
+  room: GroupRoomDoc,
+  actorUid: string
+): Promise<{ ok: boolean; room?: GroupRoomDoc; hardDeleted?: boolean; error?: string }> {
+  if (room.hostUid !== actorUid) {
+    return { ok: false, error: 'Only the room host may cancel the room.' };
+  }
+  const hasResults = Object.keys(room.results || {}).length > 0;
+  if (!hasResults) {
+    const del = await hardDeleteGroupRoomFromFirestore(room.roomId);
+    await deleteDoc(doc(db, 'tests', `group_${room.roomId}`)).catch(() => {});
+    if (del.deleted) {
+      forgetFirestoreGroupRoomId(actorUid, room.roomId);
+      return {
+        ok: true,
+        hardDeleted: true,
+        room: { ...room, status: 'cancelled', updatedAtMs: Date.now() },
+      };
+    }
+  }
+  const cancelled: GroupRoomDoc = {
+    ...room,
+    status: 'cancelled',
+    updatedAtMs: Date.now(),
+  };
+  await syncGroupRoomToFirestore(cancelled, { isCreate: false, actorUid });
+  return { ok: true, hardDeleted: false, room: cancelled };
+}
+

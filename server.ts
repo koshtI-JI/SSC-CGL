@@ -29,6 +29,7 @@ export function createPathToCglServer(options?: {
   enforceProductionAuth?: boolean;
 }) {
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '6mb' }));
   const allowedCorsOrigins = new Set(
     (process.env.CORS_ALLOWED_ORIGINS || '')
@@ -36,11 +37,34 @@ export function createPathToCglServer(options?: {
       .map((s) => s.trim())
       .filter(Boolean)
   );
-  const isAllowedOrigin = (originHeader: string | undefined, hostHeader: string | undefined): boolean => {
+  const isAllowedOrigin = (
+    originHeader: string | undefined,
+    hostHeader: string | undefined,
+    forwardedHostHeader?: string | string[],
+    secFetchSiteHeader?: string | string[]
+  ): boolean => {
     if (!originHeader) return true;
     try {
       const originUrl = new URL(originHeader);
-      if (hostHeader && originUrl.host.toLowerCase() === hostHeader.toLowerCase()) return true;
+      const originHost = originUrl.host.toLowerCase();
+      const candidateHosts: string[] = [];
+      if (hostHeader) {
+        candidateHosts.push(hostHeader.trim().toLowerCase());
+      }
+      const rawForwarded = Array.isArray(forwardedHostHeader)
+        ? forwardedHostHeader.join(',')
+        : forwardedHostHeader || '';
+      for (const part of rawForwarded.split(',')) {
+        const clean = part.trim().toLowerCase();
+        if (clean) candidateHosts.push(clean);
+      }
+      if (candidateHosts.includes(originHost)) return true;
+      if (
+        typeof secFetchSiteHeader === 'string' &&
+        secFetchSiteHeader.trim().toLowerCase() === 'same-origin'
+      ) {
+        return true;
+      }
       if (allowedCorsOrigins.has(originUrl.origin)) return true;
       if (!IS_PROD && (originUrl.hostname === 'localhost' || originUrl.hostname === '127.0.0.1')) {
         return true;
@@ -82,7 +106,14 @@ export function createPathToCglServer(options?: {
 
     const origin = req.headers.origin;
     if (origin) {
-      if (!isAllowedOrigin(origin, req.headers.host)) {
+      if (
+        !isAllowedOrigin(
+          origin,
+          req.headers.host,
+          req.headers['x-forwarded-host'],
+          req.headers['sec-fetch-site']
+        )
+      ) {
         if (req.path.startsWith('/api/')) {
           res.status(403).json({ error: 'Cross-origin request blocked by gateway CORS policy.' });
           return;
@@ -376,7 +407,12 @@ export function createPathToCglServer(options?: {
       endpointTemplate: 'vertex_express' | 'ai_studio',
       candidateModel: string,
       withJsonMime: boolean
-    ): Promise<{ ok: boolean; status: number; content?: string }> => {
+    ): Promise<{
+      ok: boolean;
+      status: number;
+      content?: string;
+      usage?: { promptTokens: number; completionTokens: number; totalTokens: number };
+    }> => {
       const systemMsgs = messages.filter((m) => m.role === 'system').map((m) => m.content);
       const chatContents = messages
         .filter((m) => m.role !== 'system')
@@ -420,6 +456,11 @@ export function createPathToCglServer(options?: {
       }
       const json = (await resp.json()) as {
         candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
+        usageMetadata?: {
+          promptTokenCount?: number;
+          candidatesTokenCount?: number;
+          totalTokenCount?: number;
+        };
       };
       const text =
         json?.candidates?.[0]?.content?.parts
@@ -427,7 +468,17 @@ export function createPathToCglServer(options?: {
           .map((p) => p.text as string)
           .join('')
           .trim() || '';
-      return text ? { ok: true, status: 200, content: text } : { ok: false, status: 502 };
+      const promptTokens = Number(json?.usageMetadata?.promptTokenCount) || 0;
+      const completionTokens = Number(json?.usageMetadata?.candidatesTokenCount) || 0;
+      const totalTokens = Number(json?.usageMetadata?.totalTokenCount) || promptTokens + completionTokens;
+      return text
+        ? {
+            ok: true,
+            status: 200,
+            content: text,
+            usage: { promptTokens, completionTokens, totalTokens },
+          }
+        : { ok: false, status: 502 };
     };
 
     try {
@@ -441,7 +492,12 @@ export function createPathToCglServer(options?: {
               nativeRes = await tryGoogleNativeEndpoint(target, candidateModel, false);
             }
             if (nativeRes.ok && nativeRes.content) {
-              res.json({ ok: true, content: nativeRes.content, model: candidateModel });
+              res.json({
+                ok: true,
+                content: nativeRes.content,
+                model: candidateModel,
+                ...(nativeRes.usage ? { usage: nativeRes.usage } : {}),
+              });
               return;
             }
             lastStatus = nativeRes.status;
@@ -480,10 +536,19 @@ export function createPathToCglServer(options?: {
         }
         const data = (await upstream.json()) as {
           choices?: Array<{ message?: { content?: string } }>;
+          usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
         };
         const content = data?.choices?.[0]?.message?.content?.trim() || '';
         if (!content) continue;
-        res.json({ ok: true, content, model: candidateModel });
+        const promptTokens = Number(data?.usage?.prompt_tokens) || 0;
+        const completionTokens = Number(data?.usage?.completion_tokens) || 0;
+        const totalTokens = Number(data?.usage?.total_tokens) || promptTokens + completionTokens;
+        res.json({
+          ok: true,
+          content,
+          model: candidateModel,
+          usage: { promptTokens, completionTokens, totalTokens },
+        });
         return;
       }
       res.status(502).json({ error: `Upstream AI provider error (${lastStatus}).` });
@@ -868,7 +933,14 @@ export function createPathToCglServer(options?: {
         socket.destroy();
         return;
       }
-      if (!isAllowedOrigin(request.headers.origin, request.headers.host)) {
+      if (
+        !isAllowedOrigin(
+          request.headers.origin,
+          request.headers.host,
+          request.headers['x-forwarded-host'],
+          request.headers['sec-fetch-site']
+        )
+      ) {
         socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
         socket.destroy();
         return;

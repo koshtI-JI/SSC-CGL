@@ -1,10 +1,11 @@
 import {
   SUBJECT_LABELS,
+  type DailyStatsDoc,
   type StudentSessionLogDoc,
   type SubjectKey,
   type TestAttemptDoc,
 } from '../types/exam';
-import { isAttemptComplete, toLocalDateKey } from './examEngine';
+import { getIstDateKey, isAttemptComplete, toLocalDateKey } from './examEngine';
 
 export type MistakeTagId = 'concept' | 'calculation' | 'silly' | 'time' | 'vocab';
 
@@ -145,19 +146,26 @@ export function computeStudyStreak(
 
 export function computeDailyQuestionGoal(
   attempts: TestAttemptDoc[],
-  dailyGoal: number = 50,
-  now: Date = new Date()
+  dailyGoal: number = 100,
+  now: Date = new Date(),
+  todayDailyStats?: DailyStatsDoc | null
 ): DailyGoalSummary {
-  const safeGoal = Math.max(10, Math.min(300, Math.round(dailyGoal || 50)));
-  const todayKey = toLocalDateKey(now);
-  let solvedToday = 0;
+  const safeGoal = Math.max(100, Math.min(1000, Math.round(dailyGoal || 100)));
+  const todayKey = getIstDateKey(now);
+  let solvedFromAttempts = 0;
 
   for (const att of attempts) {
     const ms = getAttemptTimestampMs(att);
-    if (ms && toLocalDateKey(ms) === todayKey) {
-      solvedToday += Math.max(0, (att.correctCount || 0) + (att.wrongCount || 0));
+    if (ms && getIstDateKey(ms) === todayKey) {
+      solvedFromAttempts += Math.max(0, (att.correctCount || 0) + (att.wrongCount || 0));
     }
   }
+
+  const fromDailyDoc =
+    todayDailyStats && todayDailyStats.dateKey === todayKey
+      ? Math.max(0, todayDailyStats.questionsAttempted || 0)
+      : 0;
+  const solvedToday = Math.max(solvedFromAttempts, fromDailyDoc);
 
   const percent = Math.min(100, Math.round((solvedToday / safeGoal) * 100));
   return {
@@ -175,6 +183,7 @@ export function computeAspirantCoachSummary(params: {
   sessionLogs: StudentSessionLogDoc[];
   pendingVaultCount: number;
   dailyGoal?: number;
+  todayDailyStats?: DailyStatsDoc | null;
   now?: Date;
 }): AspirantCoachSummary {
   const {
@@ -183,13 +192,16 @@ export function computeAspirantCoachSummary(params: {
     attempts,
     sessionLogs,
     pendingVaultCount,
-    dailyGoal = 50,
+    dailyGoal = 100,
+    todayDailyStats,
     now = new Date(),
   } = params;
 
+  const todayKey = getIstDateKey(now);
   const streak = computeStudyStreak(attempts, sessionLogs, now);
-  const dailyGoalSummary = computeDailyQuestionGoal(attempts, dailyGoal, now);
+  const dailyGoalSummary = computeDailyQuestionGoal(attempts, dailyGoal, now, todayDailyStats);
 
+  // Subject Accuracy Snapshot resets daily (today's IST attempts + today's non-attempt dailyStats)
   const subjTotals: Record<SubjectKey, { attempted: number; correct: number }> = {
     quant: { attempted: 0, correct: 0 },
     reasoning: { attempted: 0, correct: 0 },
@@ -197,7 +209,12 @@ export function computeAspirantCoachSummary(params: {
     ga: { attempted: 0, correct: 0 },
   };
 
-  for (const att of attempts) {
+  const todayAttempts = attempts.filter((att) => {
+    const ms = getAttemptTimestampMs(att);
+    return ms ? getIstDateKey(ms) === todayKey : false;
+  });
+
+  for (const att of todayAttempts) {
     if (!att.sectionStats) continue;
     (['quant', 'reasoning', 'english', 'ga'] as SubjectKey[]).forEach((sub) => {
       const st = att.sectionStats?.[sub];
@@ -205,6 +222,15 @@ export function computeAspirantCoachSummary(params: {
       const attCount = Math.max(0, (st.correct || 0) + (st.wrong || 0));
       subjTotals[sub].attempted += attCount;
       subjTotals[sub].correct += Math.max(0, st.correct || 0);
+    });
+  }
+
+  if (todayDailyStats && todayDailyStats.dateKey === todayKey && todayDailyStats.subjectStats) {
+    (['quant', 'reasoning', 'english', 'ga'] as SubjectKey[]).forEach((sub) => {
+      const ds = todayDailyStats.subjectStats?.[sub];
+      if (!ds) return;
+      subjTotals[sub].attempted = Math.max(subjTotals[sub].attempted, Math.max(0, ds.attempted || 0));
+      subjTotals[sub].correct = Math.max(subjTotals[sub].correct, Math.max(0, ds.correct || 0));
     });
   }
 
@@ -219,73 +245,72 @@ export function computeAspirantCoachSummary(params: {
         correct: t.correct,
         accuracy: acc,
       };
-    })
-    .filter((item) => item.attempted > 0);
+    });
 
-  const sortedByAcc = [...subjectBreakdown].sort((a, b) => a.accuracy - b.accuracy);
+  const activeSubjectItems = subjectBreakdown.filter((item) => item.attempted > 0);
+  const sortedByAcc = [...activeSubjectItems].sort((a, b) => a.accuracy - b.accuracy);
   const focusSubject = sortedByAcc.length > 0 ? sortedByAcc[0] : null;
-  const strongestSubject = sortedByAcc.length > 1 ? sortedByAcc[sortedByAcc.length - 1] : sortedByAcc[0] ?? null;
+  const strongestSubject =
+    sortedByAcc.length > 1 ? sortedByAcc[sortedByAcc.length - 1] : sortedByAcc[0] ?? null;
 
-  // Sort qualifying attempts newest-first for trend and recent full mock score
-  const sortedAttempts = [...attempts]
+  // Today's qualifying attempts for daily-resetting coach trend
+  const sortedTodayAttempts = [...todayAttempts]
     .filter((a) => isAttemptComplete(a))
     .sort((a, b) => (getAttemptTimestampMs(b) ?? 0) - (getAttemptTimestampMs(a) ?? 0));
 
   let accuracyTrendDelta: number | null = null;
-  if (sortedAttempts.length >= 4) {
-    const recentSlice = sortedAttempts.slice(0, 3);
-    const prevSlice = sortedAttempts.slice(3, 6);
+  if (sortedTodayAttempts.length >= 2) {
+    const half = Math.max(1, Math.floor(sortedTodayAttempts.length / 2));
+    const recentSlice = sortedTodayAttempts.slice(0, half);
+    const prevSlice = sortedTodayAttempts.slice(half);
     const recentAvg = recentSlice.reduce((s, a) => s + a.accuracy, 0) / recentSlice.length;
     const prevAvg = prevSlice.reduce((s, a) => s + a.accuracy, 0) / prevSlice.length;
     accuracyTrendDelta = Math.round((recentAvg - prevAvg) * 10) / 10;
   }
 
-  const recentFullMocks = sortedAttempts
+  const todayFullMocks = sortedTodayAttempts
     .filter((a) => a.subjectScope === 'full' && a.maxScore > 0)
     .slice(0, 5);
   const recentFullMockAvg200 =
-    recentFullMocks.length > 0
+    todayFullMocks.length > 0
       ? Math.round(
-          (recentFullMocks.reduce((s, a) => s + (a.score / a.maxScore) * 200, 0) / recentFullMocks.length) * 10
+          (todayFullMocks.reduce((s, a) => s + (a.score / a.maxScore) * 200, 0) / todayFullMocks.length) * 10
         ) / 10
       : null;
 
   const cleanPost = targetPost.trim() || 'SSC CGL Officer';
   const cleanName = displayName.trim() || 'Aspirant';
 
-  let headline = `Stay locked in, ${cleanName} — every question brings ${cleanPost} closer.`;
+  let headline = `Fresh Day Ahead, ${cleanName} — target ${dailyGoalSummary.goal} Qs for ${cleanPost}`;
   let encouragement =
-    'Consistency beats intensity. Even one focused 15-minute sprint plus 10 Vault revisions keeps your edge sharp.';
+    'Daily metrics reset at midnight IST. Start with Today’s Daily Mock or a quick topic sprint to build momentum.';
 
   if (dailyGoalSummary.goalMet && streak.currentStreakDays >= 3) {
-    headline = `${streak.currentStreakDays}-Day Streak & Daily Goal Smashed!`;
-    encouragement = `Outstanding discipline, ${cleanName}. You hit ${dailyGoalSummary.solvedToday} questions today—that is exact ${cleanPost} selection-grade momentum.`;
+    headline = `${streak.currentStreakDays}-Day Streak & Daily ${dailyGoalSummary.goal}Q Target Smashed!`;
+    encouragement = `Outstanding discipline, ${cleanName}. You hit ${dailyGoalSummary.solvedToday} questions today—exact ${cleanPost} selection-grade momentum.`;
   } else if (dailyGoalSummary.goalMet) {
     headline = `Today's ${dailyGoalSummary.goal}Q Target Complete!`;
-    encouragement = `Great work hitting ${dailyGoalSummary.solvedToday} questions today. Review your Revision Vault mistakes to convert effort into permanent marks.`;
-  } else if (accuracyTrendDelta !== null && accuracyTrendDelta >= 3) {
-    headline = `Accuracy Up +${accuracyTrendDelta}% Across Recent Mocks!`;
-    encouragement = `Your precision is visibly climbing. Keep avoiding blind guesses to protect negative marks in ${cleanPost} race.`;
-  } else if (streak.currentStreakDays >= 2) {
-    headline = `${streak.currentStreakDays}-Day Study Streak Active`;
+    encouragement = `Great work solving ${dailyGoalSummary.solvedToday} questions today. Review your Revision Vault mistakes to lock in marks.`;
+  } else if (dailyGoalSummary.solvedToday > 0) {
+    headline = `${dailyGoalSummary.solvedToday} / ${dailyGoalSummary.goal} Questions Solved Today`;
     encouragement = `${
       dailyGoalSummary.goal - dailyGoalSummary.solvedToday
-    } more questions today completes your ${dailyGoalSummary.goal}Q daily goal. Small daily wins compound fast.`;
-  } else if (attempts.length === 0) {
-    headline = `Your ${cleanPost} Journey Starts with One Mock`;
-    encouragement = `Launch today's Daily Mock or a quick 10-question sprint to establish your baseline score and unlock personalized coach insights.`;
+    } more questions today completes your ${dailyGoalSummary.goal}Q daily goal for ${cleanPost}.`;
+  } else if (streak.currentStreakDays >= 2) {
+    headline = `${streak.currentStreakDays}-Day Streak Ready for Today's Kickoff`;
+    encouragement = `Solve your first set today toward the ${dailyGoalSummary.goal}Q daily target to extend your streak.`;
   }
 
-  let actionTip = 'Attempt Today’s Daily Mock to keep your cohort rank climbing.';
+  let actionTip = 'Start Today’s Daily Mock or a 25Q Practice Sprint to log today’s accuracy.';
   if (focusSubject && focusSubject.accuracy < 70) {
-    actionTip = `Priority focus: ${focusSubject.label} is at ${focusSubject.accuracy}% accuracy—run a quick 15Q drill to lift it past 75%.`;
-  } else if (pendingVaultCount >= 8) {
-    actionTip = `You have ${pendingVaultCount} pending questions in Revision Vault—clearing 10 of them today prevents repeat negative marks.`;
+    actionTip = `Today's focus: ${focusSubject.label} is at ${focusSubject.accuracy}% (${focusSubject.correct}/${focusSubject.attempted})—run a quick drill to lift it past 75%.`;
+  } else if (pendingVaultCount >= 8 && dailyGoalSummary.solvedToday > 0) {
+    actionTip = `You have ${pendingVaultCount} pending questions in Revision Vault—clearing 10 today prevents repeat negative marks.`;
   } else if (recentFullMockAvg200 !== null && recentFullMockAvg200 < TIER1_SAFE_BENCHMARK) {
     const gap = Math.round((TIER1_SAFE_BENCHMARK - recentFullMockAvg200) * 10) / 10;
-    actionTip = `Current Tier-I pace is ${recentFullMockAvg200}/200 (${gap} marks from 145+ Safe Zone). Focus on accuracy over risky guesses.`;
+    actionTip = `Today's Full Mock pace is ${recentFullMockAvg200}/200 (${gap} marks from 145+ Safe Zone). Focus on accuracy >=60%.`;
   } else if (recentFullMockAvg200 !== null && recentFullMockAvg200 >= TIER1_SAFE_BENCHMARK) {
-    actionTip = `Strong Tier-I pace (${recentFullMockAvg200}/200 — above 145 Safe Zone)! Push speed on Quant & Reasoning to target 165+.`;
+    actionTip = `Strong pace today (${recentFullMockAvg200}/200 — above 145 Safe Zone)! Push speed on Quant & Reasoning.`;
   }
 
   return {
@@ -349,10 +374,10 @@ export function buildPostTestEncouragement(params: {
 
   if (!isComplete) {
     return {
-      badge: 'Keep Going',
+      badge: 'Review Answers',
       tone: 'amber',
-      title: `Good practice run (${completionPercent}% attempted) — finish >80% next time to unlock XP`,
-      message: `Every question you saw is now saved in your Pending & Revision Vault. Revisit the solutions below, then solve more than 80% for full ${cleanPost} leaderboard credit.`,
+      title: `${completionPercent}% correct — score ≥60% correct answers to mark Completed`,
+      message: `Review all correct answers & explanations below. Once you achieve at least 60% correct answers on a submission, this test is marked Completed with full ${cleanPost} XP credit.`,
     };
   }
 
@@ -381,7 +406,7 @@ export function buildPostTestEncouragement(params: {
       badge: 'Solid Progress',
       tone: 'blue',
       title: `Solid attempt with ${accuracy}% attempted accuracy`,
-      message: `You stayed above the >80% completion gate and earned XP. Check the Weakness Analyzer below to turn 2–3 weak topics into easy marks next time.`,
+      message: `You cleared the ≥60% correct completion threshold and earned XP. Check the Weakness Analyzer below to turn 2–3 weak topics into easy marks next time.`,
     };
   }
 

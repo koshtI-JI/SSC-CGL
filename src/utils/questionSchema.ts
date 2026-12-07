@@ -263,6 +263,18 @@ export function normalizeQuestionDoc(
   const subjectId = clampText(raw.subjectId, 80);
   const subSectionId = clampText(raw.subSectionId, 120);
   const microTopicId = clampText(raw.microTopicId, 160);
+  const subTopicId = clampText(raw.subTopicId, 160);
+  const subTopicTitle = clampText(raw.subTopicTitle, 160);
+  const examTierRaw = typeof raw.examTier === 'string' ? raw.examTier.trim().toLowerCase() : '';
+  const examTier =
+    examTierRaw === 'tier1' || examTierRaw === 'tier2'
+      ? (examTierRaw as 'tier1' | 'tier2')
+      : undefined;
+  const stimulusGroupId = clampText(raw.stimulusGroupId, 128);
+  const activeBlankNumber =
+    typeof raw.activeBlankNumber === 'number' && Number.isInteger(raw.activeBlankNumber) && raw.activeBlankNumber >= 0
+      ? raw.activeBlankNumber
+      : undefined;
 
   return {
     id,
@@ -271,6 +283,11 @@ export function normalizeQuestionDoc(
     ...(subjectId ? { subjectId } : {}),
     ...(subSectionId ? { subSectionId } : {}),
     ...(microTopicId ? { microTopicId } : {}),
+    ...(subTopicId ? { subTopicId } : {}),
+    ...(subTopicTitle ? { subTopicTitle } : {}),
+    ...(examTier ? { examTier } : {}),
+    ...(stimulusGroupId ? { stimulusGroupId } : {}),
+    ...(activeBlankNumber !== undefined ? { activeBlankNumber } : {}),
     difficulty,
     ...(yearTag ? { yearTag } : metadata ? { yearTag: formatYearTagFromMetadata(metadata) } : {}),
     ...(metadata ? { metadata } : {}),

@@ -1,7 +1,17 @@
 export const DEST_TARGET_KEYSTROKES = 2000;
-export const DEST_DURATION_SECONDS = 15 * 60; // 15 minutes
+export const DEST_DURATION_SECONDS = 15 * 60; // Official SSC Tier-II benchmark constant
+export const DEST_MIN_MINUTES = 1;
+export const DEST_MAX_MINUTES = 5;
+export const DEST_DEFAULT_MINUTES = 5;
+export const DEST_DURATION_OPTIONS_MINUTES = [1, 2, 3, 4, 5] as const;
 export const COMPUTER_QUIZ_DURATION_SECONDS = 15 * 60; // 15 minutes
 export const COMPUTER_QUIZ_COUNT = 20;
+
+export function getDestTargetKeystrokesForMinutes(minutes: number): number {
+  const safeMin = Math.max(DEST_MIN_MINUTES, Math.min(DEST_MAX_MINUTES, Math.round(minutes || DEST_DEFAULT_MINUTES)));
+  // SSC CGL pace (~27 WPM = 135 keystrokes/min; 15 min = 2025 ~= 2000 keys)
+  return safeMin * 135;
+}
 
 export interface DestPassage {
   id: string;
@@ -245,10 +255,14 @@ export function computeDestTypingMetrics(
   targetText: string,
   typedText: string,
   elapsedSec: number,
-  backspaceCount: number = 0
+  backspaceCount: number = 0,
+  targetKeystrokesOverride?: number
 ): DestTypingMetrics {
   const keyDepressions = typedText.length;
-  const targetKeystrokes = DEST_TARGET_KEYSTROKES;
+  const targetKeystrokes =
+    typeof targetKeystrokesOverride === 'number' && targetKeystrokesOverride > 0
+      ? Math.round(targetKeystrokesOverride)
+      : DEST_TARGET_KEYSTROKES;
   const clampedElapsed = Math.max(1, elapsedSec);
   const minutes = clampedElapsed / 60;
 

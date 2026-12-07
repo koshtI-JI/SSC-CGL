@@ -6,7 +6,8 @@ export type AdminAuditAction =
   | 'report_override'
   | 'report_dismiss'
   | 'scoring_update'
-  | 'bulk_action';
+  | 'bulk_action'
+  | 'student_account_reset';
 
 export interface AdminAuditEntry {
   id: string;

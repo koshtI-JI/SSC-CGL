@@ -1,0 +1,2657 @@
+{
+  "version": 1,
+  "totalQuestions": 200,
+  "lessons": [
+    {
+      "id": "arch_cpu",
+      "title": "1. Computer Architecture & CPU",
+      "summary": "Instruction cycle (Fetch-Decode-Execute), ALU, Control Unit, Registers, Cache hierarchy & Memory units.",
+      "bullets": [
+        "Speed order: CPU Registers > L1/L2/L3 Cache > RAM (SRAM/DRAM) > NVMe SSD > HDD > Optical.",
+        "1 Nibble = 4 bits; 1 Byte = 8 bits; 1 KB = 1024 B; 1 MB = 1024 KB; 1 GB = 1024 MB; 1 TB = 1024 GB.",
+        "ALU performs arithmetic & logic; Control Unit decodes instructions and directs control signals."
+      ]
+    },
+    {
+      "id": "os_mem",
+      "title": "2. Operating Systems & Memory Management",
+      "summary": "BIOS/UEFI POST boot flow, kernel scheduling, Virtual Memory (Paging), Deadlock & File Systems.",
+      "bullets": [
+        "RAM is volatile (SRAM used in Cache, DRAM in main memory); ROM/EPROM/EEPROM/Flash are non-volatile.",
+        "Virtual memory maps logical addresses to swap/page files on disk using Page Tables.",
+        "Spooling queues print/IO jobs in a disk buffer so the CPU stays busy."
+      ]
+    },
+    {
+      "id": "ms_office",
+      "title": "3. MS Office & Productivity Shortcuts",
+      "summary": "High-yield SSC Tier-II shortcuts across MS Word, MS Excel, and MS PowerPoint.",
+      "bullets": [
+        "Word: Ctrl+J (Justify), Ctrl+E (Center), Ctrl+H (Find & Replace), Ctrl+K (Hyperlink), Ctrl+Shift+N (Normal Style).",
+        "Excel: $A$1 (Absolute Ref), Ctrl+; (Date), Ctrl+Shift+; (Time), F2 (Edit Cell), COUNT vs COUNTA.",
+        "PowerPoint: F5 (Slide Show from Slide 1), Shift+F5 (From Current Slide), Ctrl+M (New Slide)."
+      ]
+    },
+    {
+      "id": "networking",
+      "title": "4. Networking, OSI Model & Ports",
+      "summary": "7 OSI layers, TCP vs UDP, DNS/DHCP/ARP, and standard port numbers.",
+      "bullets": [
+        "OSI 7 Layers: Physical(1) -> Data Link(2, Switch/MAC) -> Network(3, Router/IP) -> Transport(4, TCP/UDP) -> Session(5) -> Presentation(6) -> Application(7).",
+        "Ports: FTP 20/21 · SSH 22 · Telnet 23 · SMTP 25 · DNS 53 · HTTP 80 · POP3 110 · IMAP 143 · HTTPS 443."
+      ]
+    },
+    {
+      "id": "cybersecurity",
+      "title": "5. Cyber Security, DBMS & Number Systems",
+      "summary": "Malware types (Virus, Worm, Trojan, Ransomware), Phishing, Firewall, Primary/Foreign keys & Binary conversions.",
+      "bullets": [
+        "Virus attaches to host executable; Worm self-replicates over network; Trojan masquerades as safe software.",
+        "Phishing steals credentials via spoofed emails/pages; Ransomware encrypts user files for ransom.",
+        "DBMS Primary Key uniquely identifies every tuple (non-NULL); Foreign Key preserves referential integrity."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "comp_01",
+      "topic": "Computer Architecture",
+      "question": "Which memory sits closest to the CPU execution core and offers the fastest access speed?",
+      "options": [
+        "CPU Registers",
+        "SSD Flash",
+        "DDR4 RAM",
+        "Optical Disk"
+      ],
+      "correctIndex": 0,
+      "explanation": "CPU Registers are inside the processor and have sub-nanosecond access speed, faster than L1/L2/L3 cache and RAM."
+    },
+    {
+      "id": "comp_02",
+      "topic": "Memory Units",
+      "question": "One Nibble in digital computer architecture is strictly equal to how many bits?",
+      "options": [
+        "2 bits",
+        "4 bits",
+        "8 bits",
+        "16 bits"
+      ],
+      "correctIndex": 1,
+      "explanation": "1 Nibble = 4 bits (half a Byte), while 1 Byte = 8 bits."
+    },
+    {
+      "id": "comp_03",
+      "topic": "MS Excel",
+      "question": "In MS Excel, which keyboard shortcut inserts the current system date into the active cell?",
+      "options": [
+        "Ctrl + ;",
+        "Ctrl + Shift + ;",
+        "Alt + D",
+        "Ctrl + F5"
+      ],
+      "correctIndex": 0,
+      "explanation": "Ctrl + ; inserts the current date, whereas Ctrl + Shift + ; inserts the current time."
+    },
+    {
+      "id": "comp_04",
+      "topic": "Networking (OSI)",
+      "question": "At which layer of the OSI reference model does an IP Router primarily operate?",
+      "options": [
+        "Physical Layer",
+        "Data Link Layer",
+        "Network Layer",
+        "Transport Layer"
+      ],
+      "correctIndex": 2,
+      "explanation": "Routers examine logical IP addresses and perform packet forwarding at Layer 3 (Network Layer)."
+    },
+    {
+      "id": "comp_05",
+      "topic": "Protocols & Ports",
+      "question": "Which default TCP port number is reserved for secure HTTPS web traffic?",
+      "options": [
+        "21",
+        "25",
+        "80",
+        "443"
+      ],
+      "correctIndex": 3,
+      "explanation": "HTTPS uses port 443 (HTTP uses 80, FTP uses 21, SMTP uses 25)."
+    },
+    {
+      "id": "comp_06",
+      "topic": "Operating Systems",
+      "question": "Which program runs immediately when a computer powers on to perform POST and load the OS kernel?",
+      "options": [
+        "Compiler",
+        "BIOS / UEFI Firmware",
+        "Task Scheduler",
+        "Device Driver"
+      ],
+      "correctIndex": 1,
+      "explanation": "BIOS/UEFI stored in non-volatile ROM runs Power-On Self Test (POST) and triggers the bootloader."
+    },
+    {
+      "id": "comp_07",
+      "topic": "MS Word",
+      "question": "In MS Word, pressing Ctrl + H opens which dialog box?",
+      "options": [
+        "Header & Footer",
+        "Hyperlink",
+        "Find and Replace",
+        "History"
+      ],
+      "correctIndex": 2,
+      "explanation": "Ctrl + F opens Find, whereas Ctrl + H opens the Replace tab of Find and Replace."
+    },
+    {
+      "id": "comp_08",
+      "topic": "Cyber Security",
+      "question": "What type of malware disguises itself as a legitimate useful application to trick users into installing it?",
+      "options": [
+        "Trojan Horse",
+        "Firewall",
+        "VPN Tunnel",
+        "Checksum"
+      ],
+      "correctIndex": 0,
+      "explanation": "A Trojan Horse poses as harmless software without self-replicating like a worm."
+    },
+    {
+      "id": "comp_09",
+      "topic": "MS Excel Formulas",
+      "question": "Which MS Excel function counts ONLY cells within a range that contain numeric values?",
+      "options": [
+        "COUNTA()",
+        "COUNT()",
+        "COUNTBLANK()",
+        "SUMIF()"
+      ],
+      "correctIndex": 1,
+      "explanation": "COUNT() counts numeric cells only; COUNTA() counts all non-empty cells."
+    },
+    {
+      "id": "comp_10",
+      "topic": "Number System",
+      "question": "What is the binary equivalent of decimal number 25?",
+      "options": [
+        "11001",
+        "10101",
+        "11100",
+        "10011"
+      ],
+      "correctIndex": 0,
+      "explanation": "25 = 16 + 8 + 1 = 1*2^4 + 1*2^3 + 0*2^2 + 0*2^1 + 1*2^0 = 11001."
+    },
+    {
+      "id": "comp_11",
+      "topic": "Storage & Firmware",
+      "question": "Which type of ROM can be erased and reprogrammed electrically without removing the chip?",
+      "options": [
+        "PROM",
+        "EPROM (UV)",
+        "EEPROM",
+        "Mask ROM"
+      ],
+      "correctIndex": 2,
+      "explanation": "EEPROM stands for Electrically Erasable Programmable Read-Only Memory (flash memory builds on it)."
+    },
+    {
+      "id": "comp_12",
+      "topic": "Internet & DNS",
+      "question": "What is the primary function of DNS (Domain Name System) on the Internet?",
+      "options": [
+        "Encrypting email attachments",
+        "Translating human-readable domain names into IP addresses",
+        "Compressing video streams",
+        "Blocking unauthorized USB drives"
+      ],
+      "correctIndex": 1,
+      "explanation": "DNS acts like the phonebook of the Internet, resolving domain names (like ssc.gov.in) to IP addresses."
+    },
+    {
+      "id": "comp_13",
+      "topic": "MS PowerPoint",
+      "question": "In MS PowerPoint, which key starts the Slide Show directly from the very first slide?",
+      "options": [
+        "F2",
+        "F5",
+        "Shift + F5",
+        "Alt + S"
+      ],
+      "correctIndex": 1,
+      "explanation": "F5 starts from the first slide, while Shift + F5 starts from the currently selected slide."
+    },
+    {
+      "id": "comp_14",
+      "topic": "Browser & Keyboard Shortcuts",
+      "question": "In modern web browsers, which shortcut reopens the most recently closed browser tab?",
+      "options": [
+        "Ctrl + Shift + T",
+        "Ctrl + W",
+        "Ctrl + Shift + N",
+        "Alt + Tab"
+      ],
+      "correctIndex": 0,
+      "explanation": "Ctrl + Shift + T restores the last closed tab; Ctrl + W closes the current tab."
+    },
+    {
+      "id": "comp_15",
+      "topic": "Data Communication",
+      "question": "Which protocol guarantees reliable, ordered, error-checked delivery of byte streams between applications?",
+      "options": [
+        "UDP",
+        "TCP",
+        "ICMP",
+        "ARP"
+      ],
+      "correctIndex": 1,
+      "explanation": "TCP (Transmission Control Protocol) provides connection-oriented, acknowledged, ordered packet delivery."
+    },
+    {
+      "id": "comp_16",
+      "topic": "MS Excel Cell Referencing",
+      "question": "Which symbol locks a column or row in an MS Excel formula to make it an absolute reference (e.g., $A$1)?",
+      "options": [
+        "#",
+        "&",
+        "$",
+        "@"
+      ],
+      "correctIndex": 2,
+      "explanation": "The dollar sign ($) fixes column and/or row references when copying formulas across cells."
+    },
+    {
+      "id": "comp_17",
+      "topic": "Database Basics",
+      "question": "In a relational database table, a column (or set of columns) that uniquely identifies every row without NULL values is called:",
+      "options": [
+        "Foreign Key",
+        "Primary Key",
+        "Composite Alias",
+        "Check Index"
+      ],
+      "correctIndex": 1,
+      "explanation": "A Primary Key uniquely identifies each record in a table and cannot contain NULL values."
+    },
+    {
+      "id": "comp_18",
+      "topic": "Cyber Security",
+      "question": "Sending fraudulent emails disguised as trusted banks or agencies to steal login credentials is known as:",
+      "options": [
+        "Phishing",
+        "Defragmentation",
+        "Spooling",
+        "Multiplexing"
+      ],
+      "correctIndex": 0,
+      "explanation": "Phishing uses deceptive messages or spoofed sites to harvest passwords, OTPs, or financial details."
+    },
+    {
+      "id": "comp_19",
+      "topic": "MS Word Formatting",
+      "question": "Which keyboard shortcut aligns selected paragraph text cleanly to BOTH left and right margins (Justify)?",
+      "options": [
+        "Ctrl + E",
+        "Ctrl + J",
+        "Ctrl + R",
+        "Ctrl + L"
+      ],
+      "correctIndex": 1,
+      "explanation": "Ctrl + J justifies text, Ctrl + E centers, Ctrl + L left-aligns, and Ctrl + R right-aligns."
+    },
+    {
+      "id": "comp_20",
+      "topic": "Email Protocols",
+      "question": "Which standard protocol is primarily used to SEND outgoing email messages from a client to a mail server?",
+      "options": [
+        "IMAP",
+        "POP3",
+        "SMTP",
+        "SNMP"
+      ],
+      "correctIndex": 2,
+      "explanation": "SMTP (Simple Mail Transfer Protocol) handles outgoing mail transmission; IMAP and POP3 retrieve incoming mail."
+    },
+    {
+      "id": "comp_021",
+      "topic": "CPU & Registers",
+      "question": "Which CPU register holds the memory address of the next instruction to be fetched?",
+      "options": [
+        "Stack Pointer",
+        "Accumulator",
+        "Status Flag",
+        "Program Counter (PC)"
+      ],
+      "correctIndex": 3,
+      "explanation": "Program Counter (PC) holds the address of the next instruction in sequence."
+    },
+    {
+      "id": "comp_022",
+      "topic": "Cache Memory",
+      "question": "Which memory technology is primarily used to build ultra-fast L1 and L2 CPU Cache?",
+      "options": [
+        "DRAM (Dynamic RAM)",
+        "SRAM (Static RAM)",
+        "Magnetic Tape",
+        "Blu-ray Optical"
+      ],
+      "correctIndex": 1,
+      "explanation": "SRAM uses flip-flops and needs no refresh cycles, making it ideal for CPU cache."
+    },
+    {
+      "id": "comp_023",
+      "topic": "Booting",
+      "question": "What does POST stand for during initial computer startup?",
+      "options": [
+        "Power-On Self Test",
+        "Peripheral Output System Transfer",
+        "Port Object Security Token",
+        "Primary Operating System Table"
+      ],
+      "correctIndex": 0,
+      "explanation": "BIOS/UEFI runs Power-On Self Test (POST) to verify RAM, keyboard, and hardware."
+    },
+    {
+      "id": "comp_024",
+      "topic": "MS Word",
+      "question": "Which shortcut creates a manual page break immediately in MS Word?",
+      "options": [
+        "Ctrl + Shift + P",
+        "Ctrl + Enter",
+        "Alt + Enter",
+        "Shift + Space"
+      ],
+      "correctIndex": 1,
+      "explanation": "Ctrl + Enter inserts a hard page break; Alt + Enter inserts a line break inside an Excel cell."
+    },
+    {
+      "id": "comp_025",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 22 into its exact binary (base-2) representation:",
+      "options": [
+        "10110",
+        "10100",
+        "11001",
+        "10111"
+      ],
+      "correctIndex": 0,
+      "explanation": "22 in base-2 equals (10110)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_026",
+      "topic": "MS PowerPoint",
+      "question": "Which shortcut inserts a brand-new slide into an open PowerPoint presentation?",
+      "options": [
+        "Ctrl + N",
+        "Ctrl + S",
+        "Ctrl + D",
+        "Ctrl + M"
+      ],
+      "correctIndex": 3,
+      "explanation": "Ctrl + M adds a new slide; Ctrl + N creates an entirely new presentation file."
+    },
+    {
+      "id": "comp_027",
+      "topic": "OSI Model",
+      "question": "Which OSI layer handles data encryption, compression, and character encoding translation?",
+      "options": [
+        "Presentation Layer (Layer 6)",
+        "Network Layer (Layer 3)",
+        "Data Link Layer (Layer 2)",
+        "Physical Layer (Layer 1)"
+      ],
+      "correctIndex": 0,
+      "explanation": "Layer 6 (Presentation) performs encryption, decryption, compression, and format translation."
+    },
+    {
+      "id": "comp_028",
+      "topic": "Networking",
+      "question": "Which protocol automatically assigns dynamic IP addresses to client devices on a LAN?",
+      "options": [
+        "SMTP",
+        "DHCP",
+        "ICMP",
+        "SNMP"
+      ],
+      "correctIndex": 1,
+      "explanation": "DHCP (Dynamic Host Configuration Protocol) leases IP addresses automatically."
+    },
+    {
+      "id": "comp_029",
+      "topic": "Protocols",
+      "question": "Which email protocol downloads emails and keeps them synchronized across multiple devices on the server?",
+      "options": [
+        "IMAP",
+        "ARP",
+        "TFTP",
+        "SMTP"
+      ],
+      "correctIndex": 0,
+      "explanation": "IMAP (port 143/993) syncs folder state on the server; SMTP only sends mail."
+    },
+    {
+      "id": "comp_030",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 32 into its exact binary (base-2) representation:",
+      "options": [
+        "100011",
+        "11110",
+        "100000",
+        "100001"
+      ],
+      "correctIndex": 2,
+      "explanation": "32 in base-2 equals (100000)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_031",
+      "topic": "DBMS",
+      "question": "Which SQL command permanently removes an entire table structure AND all its rows from a database?",
+      "options": [
+        "SELECT",
+        "DELETE FROM",
+        "UPDATE",
+        "DROP TABLE"
+      ],
+      "correctIndex": 3,
+      "explanation": "DROP TABLE deletes both schema and data; DELETE removes rows while preserving the table."
+    },
+    {
+      "id": "comp_032",
+      "topic": "Browser",
+      "question": "Which keyboard shortcut opens a Private / Incognito browsing window in Google Chrome and Edge?",
+      "options": [
+        "Ctrl + Shift + N",
+        "Ctrl + J",
+        "Ctrl + Shift + P",
+        "Ctrl + T"
+      ],
+      "correctIndex": 0,
+      "explanation": "Ctrl + Shift + N opens Incognito in Chrome/Edge."
+    },
+    {
+      "id": "comp_033",
+      "topic": "Input/Output",
+      "question": "Which non-volatile printed character device uses laser beams and toner powder for high-speed office printing?",
+      "options": [
+        "Dot-Matrix Printer",
+        "Laser Printer",
+        "Plotter Pen",
+        "Line Drum"
+      ],
+      "correctIndex": 1,
+      "explanation": "Laser printers fuse dry toner onto paper via an electrostatic drum and laser beam."
+    },
+    {
+      "id": "comp_034",
+      "topic": "Memory Hierarchy",
+      "question": "How many bytes are present in 1 Kilobyte (binary IEC/JEDEC computer convention)?",
+      "options": [
+        "1000 Bytes",
+        "1024 Bytes",
+        "512 Bytes",
+        "2048 Bytes"
+      ],
+      "correctIndex": 1,
+      "explanation": "1 KB = 2^10 = 1024 Bytes."
+    },
+    {
+      "id": "comp_035",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 42 into its exact binary (base-2) representation:",
+      "options": [
+        "101010",
+        "101101",
+        "101000",
+        "101011"
+      ],
+      "correctIndex": 0,
+      "explanation": "42 in base-2 equals (101010)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_036",
+      "topic": "CPU & Registers",
+      "question": "Which CPU register holds the memory address of the next instruction to be fetched? (SSC CGL Drill Set #2)",
+      "options": [
+        "Status Flag",
+        "Stack Pointer",
+        "Program Counter (PC)",
+        "Accumulator"
+      ],
+      "correctIndex": 2,
+      "explanation": "Program Counter (PC) holds the address of the next instruction in sequence."
+    },
+    {
+      "id": "comp_037",
+      "topic": "Cache Memory",
+      "question": "Which memory technology is primarily used to build ultra-fast L1 and L2 CPU Cache? (SSC CGL Drill Set #2)",
+      "options": [
+        "SRAM (Static RAM)",
+        "Blu-ray Optical",
+        "DRAM (Dynamic RAM)",
+        "Magnetic Tape"
+      ],
+      "correctIndex": 0,
+      "explanation": "SRAM uses flip-flops and needs no refresh cycles, making it ideal for CPU cache."
+    },
+    {
+      "id": "comp_038",
+      "topic": "Booting",
+      "question": "What does POST stand for during initial computer startup? (SSC CGL Drill Set #2)",
+      "options": [
+        "Primary Operating System Table",
+        "Port Object Security Token",
+        "Power-On Self Test",
+        "Peripheral Output System Transfer"
+      ],
+      "correctIndex": 2,
+      "explanation": "BIOS/UEFI runs Power-On Self Test (POST) to verify RAM, keyboard, and hardware."
+    },
+    {
+      "id": "comp_039",
+      "topic": "MS Word",
+      "question": "Which shortcut creates a manual page break immediately in MS Word? (SSC CGL Drill Set #2)",
+      "options": [
+        "Ctrl + Shift + P",
+        "Ctrl + Enter",
+        "Alt + Enter",
+        "Shift + Space"
+      ],
+      "correctIndex": 1,
+      "explanation": "Ctrl + Enter inserts a hard page break; Alt + Enter inserts a line break inside an Excel cell."
+    },
+    {
+      "id": "comp_040",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 52 into its exact binary (base-2) representation:",
+      "options": [
+        "110010",
+        "110101",
+        "110111",
+        "110100"
+      ],
+      "correctIndex": 3,
+      "explanation": "52 in base-2 equals (110100)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_041",
+      "topic": "MS PowerPoint",
+      "question": "Which shortcut inserts a brand-new slide into an open PowerPoint presentation? (SSC CGL Drill Set #2)",
+      "options": [
+        "Ctrl + D",
+        "Ctrl + N",
+        "Ctrl + S",
+        "Ctrl + M"
+      ],
+      "correctIndex": 3,
+      "explanation": "Ctrl + M adds a new slide; Ctrl + N creates an entirely new presentation file."
+    },
+    {
+      "id": "comp_042",
+      "topic": "OSI Model",
+      "question": "Which OSI layer handles data encryption, compression, and character encoding translation? (SSC CGL Drill Set #2)",
+      "options": [
+        "Network Layer (Layer 3)",
+        "Presentation Layer (Layer 6)",
+        "Data Link Layer (Layer 2)",
+        "Physical Layer (Layer 1)"
+      ],
+      "correctIndex": 1,
+      "explanation": "Layer 6 (Presentation) performs encryption, decryption, compression, and format translation."
+    },
+    {
+      "id": "comp_043",
+      "topic": "Networking",
+      "question": "Which protocol automatically assigns dynamic IP addresses to client devices on a LAN? (SSC CGL Drill Set #2)",
+      "options": [
+        "DHCP",
+        "ICMP",
+        "SMTP",
+        "SNMP"
+      ],
+      "correctIndex": 0,
+      "explanation": "DHCP (Dynamic Host Configuration Protocol) leases IP addresses automatically."
+    },
+    {
+      "id": "comp_044",
+      "topic": "Protocols",
+      "question": "Which email protocol downloads emails and keeps them synchronized across multiple devices on the server? (SSC CGL Drill Set #2)",
+      "options": [
+        "TFTP",
+        "ARP",
+        "IMAP",
+        "SMTP"
+      ],
+      "correctIndex": 2,
+      "explanation": "IMAP (port 143/993) syncs folder state on the server; SMTP only sends mail."
+    },
+    {
+      "id": "comp_045",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 62 into its exact binary (base-2) representation:",
+      "options": [
+        "111100",
+        "111110",
+        "111111",
+        "1000001"
+      ],
+      "correctIndex": 1,
+      "explanation": "62 in base-2 equals (111110)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_046",
+      "topic": "DBMS",
+      "question": "Which SQL command permanently removes an entire table structure AND all its rows from a database? (SSC CGL Drill Set #2)",
+      "options": [
+        "DELETE FROM",
+        "DROP TABLE",
+        "SELECT",
+        "UPDATE"
+      ],
+      "correctIndex": 1,
+      "explanation": "DROP TABLE deletes both schema and data; DELETE removes rows while preserving the table."
+    },
+    {
+      "id": "comp_047",
+      "topic": "Browser",
+      "question": "Which keyboard shortcut opens a Private / Incognito browsing window in Google Chrome and Edge? (SSC CGL Drill Set #2)",
+      "options": [
+        "Ctrl + Shift + N",
+        "Ctrl + Shift + P",
+        "Ctrl + T",
+        "Ctrl + J"
+      ],
+      "correctIndex": 0,
+      "explanation": "Ctrl + Shift + N opens Incognito in Chrome/Edge."
+    },
+    {
+      "id": "comp_048",
+      "topic": "Input/Output",
+      "question": "Which non-volatile printed character device uses laser beams and toner powder for high-speed office printing? (SSC CGL Drill Set #2)",
+      "options": [
+        "Dot-Matrix Printer",
+        "Laser Printer",
+        "Plotter Pen",
+        "Line Drum"
+      ],
+      "correctIndex": 1,
+      "explanation": "Laser printers fuse dry toner onto paper via an electrostatic drum and laser beam."
+    },
+    {
+      "id": "comp_049",
+      "topic": "Memory Hierarchy",
+      "question": "How many bytes are present in 1 Kilobyte (binary IEC/JEDEC computer convention)? (SSC CGL Drill Set #2)",
+      "options": [
+        "1024 Bytes",
+        "1000 Bytes",
+        "2048 Bytes",
+        "512 Bytes"
+      ],
+      "correctIndex": 0,
+      "explanation": "1 KB = 2^10 = 1024 Bytes."
+    },
+    {
+      "id": "comp_050",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 72 into its exact binary (base-2) representation:",
+      "options": [
+        "1001011",
+        "1001000",
+        "1000110",
+        "1001001"
+      ],
+      "correctIndex": 1,
+      "explanation": "72 in base-2 equals (1001000)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_051",
+      "topic": "CPU & Registers",
+      "question": "Which CPU register holds the memory address of the next instruction to be fetched? (SSC CGL Drill Set #3)",
+      "options": [
+        "Accumulator",
+        "Stack Pointer",
+        "Status Flag",
+        "Program Counter (PC)"
+      ],
+      "correctIndex": 3,
+      "explanation": "Program Counter (PC) holds the address of the next instruction in sequence."
+    },
+    {
+      "id": "comp_052",
+      "topic": "Cache Memory",
+      "question": "Which memory technology is primarily used to build ultra-fast L1 and L2 CPU Cache? (SSC CGL Drill Set #3)",
+      "options": [
+        "Magnetic Tape",
+        "Blu-ray Optical",
+        "SRAM (Static RAM)",
+        "DRAM (Dynamic RAM)"
+      ],
+      "correctIndex": 2,
+      "explanation": "SRAM uses flip-flops and needs no refresh cycles, making it ideal for CPU cache."
+    },
+    {
+      "id": "comp_053",
+      "topic": "Booting",
+      "question": "What does POST stand for during initial computer startup? (SSC CGL Drill Set #3)",
+      "options": [
+        "Power-On Self Test",
+        "Port Object Security Token",
+        "Peripheral Output System Transfer",
+        "Primary Operating System Table"
+      ],
+      "correctIndex": 0,
+      "explanation": "BIOS/UEFI runs Power-On Self Test (POST) to verify RAM, keyboard, and hardware."
+    },
+    {
+      "id": "comp_054",
+      "topic": "MS Word",
+      "question": "Which shortcut creates a manual page break immediately in MS Word? (SSC CGL Drill Set #3)",
+      "options": [
+        "Ctrl + Shift + P",
+        "Alt + Enter",
+        "Shift + Space",
+        "Ctrl + Enter"
+      ],
+      "correctIndex": 3,
+      "explanation": "Ctrl + Enter inserts a hard page break; Alt + Enter inserts a line break inside an Excel cell."
+    },
+    {
+      "id": "comp_055",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 82 into its exact binary (base-2) representation:",
+      "options": [
+        "1010011",
+        "1010010",
+        "1010101",
+        "1010000"
+      ],
+      "correctIndex": 1,
+      "explanation": "82 in base-2 equals (1010010)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_056",
+      "topic": "MS PowerPoint",
+      "question": "Which shortcut inserts a brand-new slide into an open PowerPoint presentation? (SSC CGL Drill Set #3)",
+      "options": [
+        "Ctrl + M",
+        "Ctrl + D",
+        "Ctrl + N",
+        "Ctrl + S"
+      ],
+      "correctIndex": 0,
+      "explanation": "Ctrl + M adds a new slide; Ctrl + N creates an entirely new presentation file."
+    },
+    {
+      "id": "comp_057",
+      "topic": "OSI Model",
+      "question": "Which OSI layer handles data encryption, compression, and character encoding translation? (SSC CGL Drill Set #3)",
+      "options": [
+        "Data Link Layer (Layer 2)",
+        "Presentation Layer (Layer 6)",
+        "Network Layer (Layer 3)",
+        "Physical Layer (Layer 1)"
+      ],
+      "correctIndex": 1,
+      "explanation": "Layer 6 (Presentation) performs encryption, decryption, compression, and format translation."
+    },
+    {
+      "id": "comp_058",
+      "topic": "Networking",
+      "question": "Which protocol automatically assigns dynamic IP addresses to client devices on a LAN? (SSC CGL Drill Set #3)",
+      "options": [
+        "ICMP",
+        "DHCP",
+        "SMTP",
+        "SNMP"
+      ],
+      "correctIndex": 1,
+      "explanation": "DHCP (Dynamic Host Configuration Protocol) leases IP addresses automatically."
+    },
+    {
+      "id": "comp_059",
+      "topic": "Protocols",
+      "question": "Which email protocol downloads emails and keeps them synchronized across multiple devices on the server? (SSC CGL Drill Set #3)",
+      "options": [
+        "IMAP",
+        "SMTP",
+        "ARP",
+        "TFTP"
+      ],
+      "correctIndex": 0,
+      "explanation": "IMAP (port 143/993) syncs folder state on the server; SMTP only sends mail."
+    },
+    {
+      "id": "comp_060",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 92 into its exact binary (base-2) representation:",
+      "options": [
+        "1011010",
+        "1011101",
+        "1011111",
+        "1011100"
+      ],
+      "correctIndex": 3,
+      "explanation": "92 in base-2 equals (1011100)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_061",
+      "topic": "DBMS",
+      "question": "Which SQL command permanently removes an entire table structure AND all its rows from a database? (SSC CGL Drill Set #3)",
+      "options": [
+        "DELETE FROM",
+        "UPDATE",
+        "DROP TABLE",
+        "SELECT"
+      ],
+      "correctIndex": 2,
+      "explanation": "DROP TABLE deletes both schema and data; DELETE removes rows while preserving the table."
+    },
+    {
+      "id": "comp_062",
+      "topic": "Browser",
+      "question": "Which keyboard shortcut opens a Private / Incognito browsing window in Google Chrome and Edge? (SSC CGL Drill Set #3)",
+      "options": [
+        "Ctrl + J",
+        "Ctrl + Shift + P",
+        "Ctrl + T",
+        "Ctrl + Shift + N"
+      ],
+      "correctIndex": 3,
+      "explanation": "Ctrl + Shift + N opens Incognito in Chrome/Edge."
+    },
+    {
+      "id": "comp_063",
+      "topic": "Input/Output",
+      "question": "Which non-volatile printed character device uses laser beams and toner powder for high-speed office printing? (SSC CGL Drill Set #3)",
+      "options": [
+        "Dot-Matrix Printer",
+        "Laser Printer",
+        "Plotter Pen",
+        "Line Drum"
+      ],
+      "correctIndex": 1,
+      "explanation": "Laser printers fuse dry toner onto paper via an electrostatic drum and laser beam."
+    },
+    {
+      "id": "comp_064",
+      "topic": "Memory Hierarchy",
+      "question": "How many bytes are present in 1 Kilobyte (binary IEC/JEDEC computer convention)? (SSC CGL Drill Set #3)",
+      "options": [
+        "2048 Bytes",
+        "1000 Bytes",
+        "1024 Bytes",
+        "512 Bytes"
+      ],
+      "correctIndex": 2,
+      "explanation": "1 KB = 2^10 = 1024 Bytes."
+    },
+    {
+      "id": "comp_065",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 102 into its exact binary (base-2) representation:",
+      "options": [
+        "1100111",
+        "1100110",
+        "1101001",
+        "1100100"
+      ],
+      "correctIndex": 1,
+      "explanation": "102 in base-2 equals (1100110)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_066",
+      "topic": "CPU & Registers",
+      "question": "Which CPU register holds the memory address of the next instruction to be fetched? (SSC CGL Drill Set #4)",
+      "options": [
+        "Program Counter (PC)",
+        "Accumulator",
+        "Stack Pointer",
+        "Status Flag"
+      ],
+      "correctIndex": 0,
+      "explanation": "Program Counter (PC) holds the address of the next instruction in sequence."
+    },
+    {
+      "id": "comp_067",
+      "topic": "Cache Memory",
+      "question": "Which memory technology is primarily used to build ultra-fast L1 and L2 CPU Cache? (SSC CGL Drill Set #4)",
+      "options": [
+        "Magnetic Tape",
+        "SRAM (Static RAM)",
+        "DRAM (Dynamic RAM)",
+        "Blu-ray Optical"
+      ],
+      "correctIndex": 1,
+      "explanation": "SRAM uses flip-flops and needs no refresh cycles, making it ideal for CPU cache."
+    },
+    {
+      "id": "comp_068",
+      "topic": "Booting",
+      "question": "What does POST stand for during initial computer startup? (SSC CGL Drill Set #4)",
+      "options": [
+        "Primary Operating System Table",
+        "Port Object Security Token",
+        "Power-On Self Test",
+        "Peripheral Output System Transfer"
+      ],
+      "correctIndex": 2,
+      "explanation": "BIOS/UEFI runs Power-On Self Test (POST) to verify RAM, keyboard, and hardware."
+    },
+    {
+      "id": "comp_069",
+      "topic": "MS Word",
+      "question": "Which shortcut creates a manual page break immediately in MS Word? (SSC CGL Drill Set #4)",
+      "options": [
+        "Alt + Enter",
+        "Ctrl + Shift + P",
+        "Shift + Space",
+        "Ctrl + Enter"
+      ],
+      "correctIndex": 3,
+      "explanation": "Ctrl + Enter inserts a hard page break; Alt + Enter inserts a line break inside an Excel cell."
+    },
+    {
+      "id": "comp_070",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 112 into its exact binary (base-2) representation:",
+      "options": [
+        "1110011",
+        "1110000",
+        "1110001",
+        "1101110"
+      ],
+      "correctIndex": 1,
+      "explanation": "112 in base-2 equals (1110000)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_071",
+      "topic": "MS PowerPoint",
+      "question": "Which shortcut inserts a brand-new slide into an open PowerPoint presentation? (SSC CGL Drill Set #4)",
+      "options": [
+        "Ctrl + N",
+        "Ctrl + M",
+        "Ctrl + S",
+        "Ctrl + D"
+      ],
+      "correctIndex": 1,
+      "explanation": "Ctrl + M adds a new slide; Ctrl + N creates an entirely new presentation file."
+    },
+    {
+      "id": "comp_072",
+      "topic": "OSI Model",
+      "question": "Which OSI layer handles data encryption, compression, and character encoding translation? (SSC CGL Drill Set #4)",
+      "options": [
+        "Network Layer (Layer 3)",
+        "Data Link Layer (Layer 2)",
+        "Physical Layer (Layer 1)",
+        "Presentation Layer (Layer 6)"
+      ],
+      "correctIndex": 3,
+      "explanation": "Layer 6 (Presentation) performs encryption, decryption, compression, and format translation."
+    },
+    {
+      "id": "comp_073",
+      "topic": "Networking",
+      "question": "Which protocol automatically assigns dynamic IP addresses to client devices on a LAN? (SSC CGL Drill Set #4)",
+      "options": [
+        "SNMP",
+        "DHCP",
+        "ICMP",
+        "SMTP"
+      ],
+      "correctIndex": 1,
+      "explanation": "DHCP (Dynamic Host Configuration Protocol) leases IP addresses automatically."
+    },
+    {
+      "id": "comp_074",
+      "topic": "Protocols",
+      "question": "Which email protocol downloads emails and keeps them synchronized across multiple devices on the server? (SSC CGL Drill Set #4)",
+      "options": [
+        "SMTP",
+        "IMAP",
+        "ARP",
+        "TFTP"
+      ],
+      "correctIndex": 1,
+      "explanation": "IMAP (port 143/993) syncs folder state on the server; SMTP only sends mail."
+    },
+    {
+      "id": "comp_075",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 122 into its exact binary (base-2) representation:",
+      "options": [
+        "1111000",
+        "1111011",
+        "1111101",
+        "1111010"
+      ],
+      "correctIndex": 3,
+      "explanation": "122 in base-2 equals (1111010)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_076",
+      "topic": "DBMS",
+      "question": "Which SQL command permanently removes an entire table structure AND all its rows from a database? (SSC CGL Drill Set #4)",
+      "options": [
+        "UPDATE",
+        "SELECT",
+        "DROP TABLE",
+        "DELETE FROM"
+      ],
+      "correctIndex": 2,
+      "explanation": "DROP TABLE deletes both schema and data; DELETE removes rows while preserving the table."
+    },
+    {
+      "id": "comp_077",
+      "topic": "Browser",
+      "question": "Which keyboard shortcut opens a Private / Incognito browsing window in Google Chrome and Edge? (SSC CGL Drill Set #4)",
+      "options": [
+        "Ctrl + Shift + N",
+        "Ctrl + J",
+        "Ctrl + Shift + P",
+        "Ctrl + T"
+      ],
+      "correctIndex": 0,
+      "explanation": "Ctrl + Shift + N opens Incognito in Chrome/Edge."
+    },
+    {
+      "id": "comp_078",
+      "topic": "Input/Output",
+      "question": "Which non-volatile printed character device uses laser beams and toner powder for high-speed office printing? (SSC CGL Drill Set #4)",
+      "options": [
+        "Dot-Matrix Printer",
+        "Laser Printer",
+        "Plotter Pen",
+        "Line Drum"
+      ],
+      "correctIndex": 1,
+      "explanation": "Laser printers fuse dry toner onto paper via an electrostatic drum and laser beam."
+    },
+    {
+      "id": "comp_079",
+      "topic": "Memory Hierarchy",
+      "question": "How many bytes are present in 1 Kilobyte (binary IEC/JEDEC computer convention)? (SSC CGL Drill Set #4)",
+      "options": [
+        "512 Bytes",
+        "1000 Bytes",
+        "2048 Bytes",
+        "1024 Bytes"
+      ],
+      "correctIndex": 3,
+      "explanation": "1 KB = 2^10 = 1024 Bytes."
+    },
+    {
+      "id": "comp_080",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 132 into its exact binary (base-2) representation:",
+      "options": [
+        "10000010",
+        "10000100",
+        "10000101",
+        "10000111"
+      ],
+      "correctIndex": 1,
+      "explanation": "132 in base-2 equals (10000100)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_081",
+      "topic": "CPU & Registers",
+      "question": "Which CPU register holds the memory address of the next instruction to be fetched? (SSC CGL Drill Set #5)",
+      "options": [
+        "Stack Pointer",
+        "Accumulator",
+        "Status Flag",
+        "Program Counter (PC)"
+      ],
+      "correctIndex": 3,
+      "explanation": "Program Counter (PC) holds the address of the next instruction in sequence."
+    },
+    {
+      "id": "comp_082",
+      "topic": "Cache Memory",
+      "question": "Which memory technology is primarily used to build ultra-fast L1 and L2 CPU Cache? (SSC CGL Drill Set #5)",
+      "options": [
+        "DRAM (Dynamic RAM)",
+        "SRAM (Static RAM)",
+        "Magnetic Tape",
+        "Blu-ray Optical"
+      ],
+      "correctIndex": 1,
+      "explanation": "SRAM uses flip-flops and needs no refresh cycles, making it ideal for CPU cache."
+    },
+    {
+      "id": "comp_083",
+      "topic": "Booting",
+      "question": "What does POST stand for during initial computer startup? (SSC CGL Drill Set #5)",
+      "options": [
+        "Power-On Self Test",
+        "Port Object Security Token",
+        "Peripheral Output System Transfer",
+        "Primary Operating System Table"
+      ],
+      "correctIndex": 0,
+      "explanation": "BIOS/UEFI runs Power-On Self Test (POST) to verify RAM, keyboard, and hardware."
+    },
+    {
+      "id": "comp_084",
+      "topic": "MS Word",
+      "question": "Which shortcut creates a manual page break immediately in MS Word? (SSC CGL Drill Set #5)",
+      "options": [
+        "Alt + Enter",
+        "Shift + Space",
+        "Ctrl + Shift + P",
+        "Ctrl + Enter"
+      ],
+      "correctIndex": 3,
+      "explanation": "Ctrl + Enter inserts a hard page break; Alt + Enter inserts a line break inside an Excel cell."
+    },
+    {
+      "id": "comp_085",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 142 into its exact binary (base-2) representation:",
+      "options": [
+        "10001110",
+        "10010001",
+        "10001100",
+        "10001111"
+      ],
+      "correctIndex": 0,
+      "explanation": "142 in base-2 equals (10001110)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_086",
+      "topic": "MS PowerPoint",
+      "question": "Which shortcut inserts a brand-new slide into an open PowerPoint presentation? (SSC CGL Drill Set #5)",
+      "options": [
+        "Ctrl + N",
+        "Ctrl + M",
+        "Ctrl + S",
+        "Ctrl + D"
+      ],
+      "correctIndex": 1,
+      "explanation": "Ctrl + M adds a new slide; Ctrl + N creates an entirely new presentation file."
+    },
+    {
+      "id": "comp_087",
+      "topic": "OSI Model",
+      "question": "Which OSI layer handles data encryption, compression, and character encoding translation? (SSC CGL Drill Set #5)",
+      "options": [
+        "Presentation Layer (Layer 6)",
+        "Physical Layer (Layer 1)",
+        "Network Layer (Layer 3)",
+        "Data Link Layer (Layer 2)"
+      ],
+      "correctIndex": 0,
+      "explanation": "Layer 6 (Presentation) performs encryption, decryption, compression, and format translation."
+    },
+    {
+      "id": "comp_088",
+      "topic": "Networking",
+      "question": "Which protocol automatically assigns dynamic IP addresses to client devices on a LAN? (SSC CGL Drill Set #5)",
+      "options": [
+        "ICMP",
+        "DHCP",
+        "SMTP",
+        "SNMP"
+      ],
+      "correctIndex": 1,
+      "explanation": "DHCP (Dynamic Host Configuration Protocol) leases IP addresses automatically."
+    },
+    {
+      "id": "comp_089",
+      "topic": "Protocols",
+      "question": "Which email protocol downloads emails and keeps them synchronized across multiple devices on the server? (SSC CGL Drill Set #5)",
+      "options": [
+        "TFTP",
+        "SMTP",
+        "IMAP",
+        "ARP"
+      ],
+      "correctIndex": 2,
+      "explanation": "IMAP (port 143/993) syncs folder state on the server; SMTP only sends mail."
+    },
+    {
+      "id": "comp_090",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 152 into its exact binary (base-2) representation:",
+      "options": [
+        "10010110",
+        "10011011",
+        "10011000",
+        "10011001"
+      ],
+      "correctIndex": 2,
+      "explanation": "152 in base-2 equals (10011000)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_091",
+      "topic": "DBMS",
+      "question": "Which SQL command permanently removes an entire table structure AND all its rows from a database? (SSC CGL Drill Set #5)",
+      "options": [
+        "UPDATE",
+        "SELECT",
+        "DROP TABLE",
+        "DELETE FROM"
+      ],
+      "correctIndex": 2,
+      "explanation": "DROP TABLE deletes both schema and data; DELETE removes rows while preserving the table."
+    },
+    {
+      "id": "comp_092",
+      "topic": "Browser",
+      "question": "Which keyboard shortcut opens a Private / Incognito browsing window in Google Chrome and Edge? (SSC CGL Drill Set #5)",
+      "options": [
+        "Ctrl + Shift + P",
+        "Ctrl + J",
+        "Ctrl + Shift + N",
+        "Ctrl + T"
+      ],
+      "correctIndex": 2,
+      "explanation": "Ctrl + Shift + N opens Incognito in Chrome/Edge."
+    },
+    {
+      "id": "comp_093",
+      "topic": "Input/Output",
+      "question": "Which non-volatile printed character device uses laser beams and toner powder for high-speed office printing? (SSC CGL Drill Set #5)",
+      "options": [
+        "Laser Printer",
+        "Line Drum",
+        "Dot-Matrix Printer",
+        "Plotter Pen"
+      ],
+      "correctIndex": 0,
+      "explanation": "Laser printers fuse dry toner onto paper via an electrostatic drum and laser beam."
+    },
+    {
+      "id": "comp_094",
+      "topic": "Memory Hierarchy",
+      "question": "How many bytes are present in 1 Kilobyte (binary IEC/JEDEC computer convention)? (SSC CGL Drill Set #5)",
+      "options": [
+        "1000 Bytes",
+        "1024 Bytes",
+        "512 Bytes",
+        "2048 Bytes"
+      ],
+      "correctIndex": 1,
+      "explanation": "1 KB = 2^10 = 1024 Bytes."
+    },
+    {
+      "id": "comp_095",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 162 into its exact binary (base-2) representation:",
+      "options": [
+        "10100010",
+        "10100101",
+        "10100000",
+        "10100011"
+      ],
+      "correctIndex": 0,
+      "explanation": "162 in base-2 equals (10100010)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_096",
+      "topic": "CPU & Registers",
+      "question": "Which CPU register holds the memory address of the next instruction to be fetched? (SSC CGL Drill Set #6)",
+      "options": [
+        "Status Flag",
+        "Stack Pointer",
+        "Program Counter (PC)",
+        "Accumulator"
+      ],
+      "correctIndex": 2,
+      "explanation": "Program Counter (PC) holds the address of the next instruction in sequence."
+    },
+    {
+      "id": "comp_097",
+      "topic": "Cache Memory",
+      "question": "Which memory technology is primarily used to build ultra-fast L1 and L2 CPU Cache? (SSC CGL Drill Set #6)",
+      "options": [
+        "SRAM (Static RAM)",
+        "Blu-ray Optical",
+        "DRAM (Dynamic RAM)",
+        "Magnetic Tape"
+      ],
+      "correctIndex": 0,
+      "explanation": "SRAM uses flip-flops and needs no refresh cycles, making it ideal for CPU cache."
+    },
+    {
+      "id": "comp_098",
+      "topic": "Booting",
+      "question": "What does POST stand for during initial computer startup? (SSC CGL Drill Set #6)",
+      "options": [
+        "Primary Operating System Table",
+        "Port Object Security Token",
+        "Power-On Self Test",
+        "Peripheral Output System Transfer"
+      ],
+      "correctIndex": 2,
+      "explanation": "BIOS/UEFI runs Power-On Self Test (POST) to verify RAM, keyboard, and hardware."
+    },
+    {
+      "id": "comp_099",
+      "topic": "MS Word",
+      "question": "Which shortcut creates a manual page break immediately in MS Word? (SSC CGL Drill Set #6)",
+      "options": [
+        "Ctrl + Shift + P",
+        "Ctrl + Enter",
+        "Alt + Enter",
+        "Shift + Space"
+      ],
+      "correctIndex": 1,
+      "explanation": "Ctrl + Enter inserts a hard page break; Alt + Enter inserts a line break inside an Excel cell."
+    },
+    {
+      "id": "comp_100",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 172 into its exact binary (base-2) representation:",
+      "options": [
+        "10101100",
+        "10101010",
+        "10101111",
+        "10101101"
+      ],
+      "correctIndex": 0,
+      "explanation": "172 in base-2 equals (10101100)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_101",
+      "topic": "MS PowerPoint",
+      "question": "Which shortcut inserts a brand-new slide into an open PowerPoint presentation? (SSC CGL Drill Set #6)",
+      "options": [
+        "Ctrl + N",
+        "Ctrl + D",
+        "Ctrl + M",
+        "Ctrl + S"
+      ],
+      "correctIndex": 2,
+      "explanation": "Ctrl + M adds a new slide; Ctrl + N creates an entirely new presentation file."
+    },
+    {
+      "id": "comp_102",
+      "topic": "OSI Model",
+      "question": "Which OSI layer handles data encryption, compression, and character encoding translation? (SSC CGL Drill Set #6)",
+      "options": [
+        "Presentation Layer (Layer 6)",
+        "Physical Layer (Layer 1)",
+        "Data Link Layer (Layer 2)",
+        "Network Layer (Layer 3)"
+      ],
+      "correctIndex": 0,
+      "explanation": "Layer 6 (Presentation) performs encryption, decryption, compression, and format translation."
+    },
+    {
+      "id": "comp_103",
+      "topic": "Networking",
+      "question": "Which protocol automatically assigns dynamic IP addresses to client devices on a LAN? (SSC CGL Drill Set #6)",
+      "options": [
+        "SMTP",
+        "ICMP",
+        "SNMP",
+        "DHCP"
+      ],
+      "correctIndex": 3,
+      "explanation": "DHCP (Dynamic Host Configuration Protocol) leases IP addresses automatically."
+    },
+    {
+      "id": "comp_104",
+      "topic": "Protocols",
+      "question": "Which email protocol downloads emails and keeps them synchronized across multiple devices on the server? (SSC CGL Drill Set #6)",
+      "options": [
+        "TFTP",
+        "SMTP",
+        "ARP",
+        "IMAP"
+      ],
+      "correctIndex": 3,
+      "explanation": "IMAP (port 143/993) syncs folder state on the server; SMTP only sends mail."
+    },
+    {
+      "id": "comp_105",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 182 into its exact binary (base-2) representation:",
+      "options": [
+        "10111001",
+        "10110110",
+        "10110111",
+        "10110100"
+      ],
+      "correctIndex": 1,
+      "explanation": "182 in base-2 equals (10110110)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_106",
+      "topic": "DBMS",
+      "question": "Which SQL command permanently removes an entire table structure AND all its rows from a database? (SSC CGL Drill Set #6)",
+      "options": [
+        "SELECT",
+        "UPDATE",
+        "DROP TABLE",
+        "DELETE FROM"
+      ],
+      "correctIndex": 2,
+      "explanation": "DROP TABLE deletes both schema and data; DELETE removes rows while preserving the table."
+    },
+    {
+      "id": "comp_107",
+      "topic": "Browser",
+      "question": "Which keyboard shortcut opens a Private / Incognito browsing window in Google Chrome and Edge? (SSC CGL Drill Set #6)",
+      "options": [
+        "Ctrl + J",
+        "Ctrl + Shift + N",
+        "Ctrl + T",
+        "Ctrl + Shift + P"
+      ],
+      "correctIndex": 1,
+      "explanation": "Ctrl + Shift + N opens Incognito in Chrome/Edge."
+    },
+    {
+      "id": "comp_108",
+      "topic": "Input/Output",
+      "question": "Which non-volatile printed character device uses laser beams and toner powder for high-speed office printing? (SSC CGL Drill Set #6)",
+      "options": [
+        "Line Drum",
+        "Dot-Matrix Printer",
+        "Laser Printer",
+        "Plotter Pen"
+      ],
+      "correctIndex": 2,
+      "explanation": "Laser printers fuse dry toner onto paper via an electrostatic drum and laser beam."
+    },
+    {
+      "id": "comp_109",
+      "topic": "Memory Hierarchy",
+      "question": "How many bytes are present in 1 Kilobyte (binary IEC/JEDEC computer convention)? (SSC CGL Drill Set #6)",
+      "options": [
+        "2048 Bytes",
+        "512 Bytes",
+        "1024 Bytes",
+        "1000 Bytes"
+      ],
+      "correctIndex": 2,
+      "explanation": "1 KB = 2^10 = 1024 Bytes."
+    },
+    {
+      "id": "comp_110",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 192 into its exact binary (base-2) representation:",
+      "options": [
+        "11000011",
+        "10111110",
+        "11000001",
+        "11000000"
+      ],
+      "correctIndex": 3,
+      "explanation": "192 in base-2 equals (11000000)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_111",
+      "topic": "CPU & Registers",
+      "question": "Which CPU register holds the memory address of the next instruction to be fetched? (SSC CGL Drill Set #7)",
+      "options": [
+        "Status Flag",
+        "Stack Pointer",
+        "Program Counter (PC)",
+        "Accumulator"
+      ],
+      "correctIndex": 2,
+      "explanation": "Program Counter (PC) holds the address of the next instruction in sequence."
+    },
+    {
+      "id": "comp_112",
+      "topic": "Cache Memory",
+      "question": "Which memory technology is primarily used to build ultra-fast L1 and L2 CPU Cache? (SSC CGL Drill Set #7)",
+      "options": [
+        "SRAM (Static RAM)",
+        "Blu-ray Optical",
+        "DRAM (Dynamic RAM)",
+        "Magnetic Tape"
+      ],
+      "correctIndex": 0,
+      "explanation": "SRAM uses flip-flops and needs no refresh cycles, making it ideal for CPU cache."
+    },
+    {
+      "id": "comp_113",
+      "topic": "Booting",
+      "question": "What does POST stand for during initial computer startup? (SSC CGL Drill Set #7)",
+      "options": [
+        "Primary Operating System Table",
+        "Power-On Self Test",
+        "Peripheral Output System Transfer",
+        "Port Object Security Token"
+      ],
+      "correctIndex": 1,
+      "explanation": "BIOS/UEFI runs Power-On Self Test (POST) to verify RAM, keyboard, and hardware."
+    },
+    {
+      "id": "comp_114",
+      "topic": "MS Word",
+      "question": "Which shortcut creates a manual page break immediately in MS Word? (SSC CGL Drill Set #7)",
+      "options": [
+        "Ctrl + Enter",
+        "Alt + Enter",
+        "Shift + Space",
+        "Ctrl + Shift + P"
+      ],
+      "correctIndex": 0,
+      "explanation": "Ctrl + Enter inserts a hard page break; Alt + Enter inserts a line break inside an Excel cell."
+    },
+    {
+      "id": "comp_115",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 202 into its exact binary (base-2) representation:",
+      "options": [
+        "11001000",
+        "11001101",
+        "11001011",
+        "11001010"
+      ],
+      "correctIndex": 3,
+      "explanation": "202 in base-2 equals (11001010)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_116",
+      "topic": "MS PowerPoint",
+      "question": "Which shortcut inserts a brand-new slide into an open PowerPoint presentation? (SSC CGL Drill Set #7)",
+      "options": [
+        "Ctrl + D",
+        "Ctrl + N",
+        "Ctrl + M",
+        "Ctrl + S"
+      ],
+      "correctIndex": 2,
+      "explanation": "Ctrl + M adds a new slide; Ctrl + N creates an entirely new presentation file."
+    },
+    {
+      "id": "comp_117",
+      "topic": "OSI Model",
+      "question": "Which OSI layer handles data encryption, compression, and character encoding translation? (SSC CGL Drill Set #7)",
+      "options": [
+        "Data Link Layer (Layer 2)",
+        "Presentation Layer (Layer 6)",
+        "Network Layer (Layer 3)",
+        "Physical Layer (Layer 1)"
+      ],
+      "correctIndex": 1,
+      "explanation": "Layer 6 (Presentation) performs encryption, decryption, compression, and format translation."
+    },
+    {
+      "id": "comp_118",
+      "topic": "Networking",
+      "question": "Which protocol automatically assigns dynamic IP addresses to client devices on a LAN? (SSC CGL Drill Set #7)",
+      "options": [
+        "SNMP",
+        "DHCP",
+        "SMTP",
+        "ICMP"
+      ],
+      "correctIndex": 1,
+      "explanation": "DHCP (Dynamic Host Configuration Protocol) leases IP addresses automatically."
+    },
+    {
+      "id": "comp_119",
+      "topic": "Protocols",
+      "question": "Which email protocol downloads emails and keeps them synchronized across multiple devices on the server? (SSC CGL Drill Set #7)",
+      "options": [
+        "IMAP",
+        "SMTP",
+        "ARP",
+        "TFTP"
+      ],
+      "correctIndex": 0,
+      "explanation": "IMAP (port 143/993) syncs folder state on the server; SMTP only sends mail."
+    },
+    {
+      "id": "comp_120",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 212 into its exact binary (base-2) representation:",
+      "options": [
+        "11010111",
+        "11010101",
+        "11010100",
+        "11010010"
+      ],
+      "correctIndex": 2,
+      "explanation": "212 in base-2 equals (11010100)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_121",
+      "topic": "DBMS",
+      "question": "Which SQL command permanently removes an entire table structure AND all its rows from a database? (SSC CGL Drill Set #7)",
+      "options": [
+        "SELECT",
+        "UPDATE",
+        "DROP TABLE",
+        "DELETE FROM"
+      ],
+      "correctIndex": 2,
+      "explanation": "DROP TABLE deletes both schema and data; DELETE removes rows while preserving the table."
+    },
+    {
+      "id": "comp_122",
+      "topic": "Browser",
+      "question": "Which keyboard shortcut opens a Private / Incognito browsing window in Google Chrome and Edge? (SSC CGL Drill Set #7)",
+      "options": [
+        "Ctrl + T",
+        "Ctrl + Shift + N",
+        "Ctrl + Shift + P",
+        "Ctrl + J"
+      ],
+      "correctIndex": 1,
+      "explanation": "Ctrl + Shift + N opens Incognito in Chrome/Edge."
+    },
+    {
+      "id": "comp_123",
+      "topic": "Input/Output",
+      "question": "Which non-volatile printed character device uses laser beams and toner powder for high-speed office printing? (SSC CGL Drill Set #7)",
+      "options": [
+        "Laser Printer",
+        "Dot-Matrix Printer",
+        "Plotter Pen",
+        "Line Drum"
+      ],
+      "correctIndex": 0,
+      "explanation": "Laser printers fuse dry toner onto paper via an electrostatic drum and laser beam."
+    },
+    {
+      "id": "comp_124",
+      "topic": "Memory Hierarchy",
+      "question": "How many bytes are present in 1 Kilobyte (binary IEC/JEDEC computer convention)? (SSC CGL Drill Set #7)",
+      "options": [
+        "2048 Bytes",
+        "512 Bytes",
+        "1024 Bytes",
+        "1000 Bytes"
+      ],
+      "correctIndex": 2,
+      "explanation": "1 KB = 2^10 = 1024 Bytes."
+    },
+    {
+      "id": "comp_125",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 222 into its exact binary (base-2) representation:",
+      "options": [
+        "11100001",
+        "11011110",
+        "11011111",
+        "11011100"
+      ],
+      "correctIndex": 1,
+      "explanation": "222 in base-2 equals (11011110)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_126",
+      "topic": "CPU & Registers",
+      "question": "Which CPU register holds the memory address of the next instruction to be fetched? (SSC CGL Drill Set #8)",
+      "options": [
+        "Accumulator",
+        "Program Counter (PC)",
+        "Stack Pointer",
+        "Status Flag"
+      ],
+      "correctIndex": 1,
+      "explanation": "Program Counter (PC) holds the address of the next instruction in sequence."
+    },
+    {
+      "id": "comp_127",
+      "topic": "Cache Memory",
+      "question": "Which memory technology is primarily used to build ultra-fast L1 and L2 CPU Cache? (SSC CGL Drill Set #8)",
+      "options": [
+        "Blu-ray Optical",
+        "DRAM (Dynamic RAM)",
+        "Magnetic Tape",
+        "SRAM (Static RAM)"
+      ],
+      "correctIndex": 3,
+      "explanation": "SRAM uses flip-flops and needs no refresh cycles, making it ideal for CPU cache."
+    },
+    {
+      "id": "comp_128",
+      "topic": "Booting",
+      "question": "What does POST stand for during initial computer startup? (SSC CGL Drill Set #8)",
+      "options": [
+        "Peripheral Output System Transfer",
+        "Port Object Security Token",
+        "Power-On Self Test",
+        "Primary Operating System Table"
+      ],
+      "correctIndex": 2,
+      "explanation": "BIOS/UEFI runs Power-On Self Test (POST) to verify RAM, keyboard, and hardware."
+    },
+    {
+      "id": "comp_129",
+      "topic": "MS Word",
+      "question": "Which shortcut creates a manual page break immediately in MS Word? (SSC CGL Drill Set #8)",
+      "options": [
+        "Ctrl + Enter",
+        "Ctrl + Shift + P",
+        "Alt + Enter",
+        "Shift + Space"
+      ],
+      "correctIndex": 0,
+      "explanation": "Ctrl + Enter inserts a hard page break; Alt + Enter inserts a line break inside an Excel cell."
+    },
+    {
+      "id": "comp_130",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 232 into its exact binary (base-2) representation:",
+      "options": [
+        "11100110",
+        "11101001",
+        "11101011",
+        "11101000"
+      ],
+      "correctIndex": 3,
+      "explanation": "232 in base-2 equals (11101000)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_131",
+      "topic": "MS PowerPoint",
+      "question": "Which shortcut inserts a brand-new slide into an open PowerPoint presentation? (SSC CGL Drill Set #8)",
+      "options": [
+        "Ctrl + D",
+        "Ctrl + N",
+        "Ctrl + M",
+        "Ctrl + S"
+      ],
+      "correctIndex": 2,
+      "explanation": "Ctrl + M adds a new slide; Ctrl + N creates an entirely new presentation file."
+    },
+    {
+      "id": "comp_132",
+      "topic": "OSI Model",
+      "question": "Which OSI layer handles data encryption, compression, and character encoding translation? (SSC CGL Drill Set #8)",
+      "options": [
+        "Network Layer (Layer 3)",
+        "Physical Layer (Layer 1)",
+        "Data Link Layer (Layer 2)",
+        "Presentation Layer (Layer 6)"
+      ],
+      "correctIndex": 3,
+      "explanation": "Layer 6 (Presentation) performs encryption, decryption, compression, and format translation."
+    },
+    {
+      "id": "comp_133",
+      "topic": "Networking",
+      "question": "Which protocol automatically assigns dynamic IP addresses to client devices on a LAN? (SSC CGL Drill Set #8)",
+      "options": [
+        "ICMP",
+        "SMTP",
+        "SNMP",
+        "DHCP"
+      ],
+      "correctIndex": 3,
+      "explanation": "DHCP (Dynamic Host Configuration Protocol) leases IP addresses automatically."
+    },
+    {
+      "id": "comp_134",
+      "topic": "Protocols",
+      "question": "Which email protocol downloads emails and keeps them synchronized across multiple devices on the server? (SSC CGL Drill Set #8)",
+      "options": [
+        "TFTP",
+        "IMAP",
+        "SMTP",
+        "ARP"
+      ],
+      "correctIndex": 1,
+      "explanation": "IMAP (port 143/993) syncs folder state on the server; SMTP only sends mail."
+    },
+    {
+      "id": "comp_135",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 242 into its exact binary (base-2) representation:",
+      "options": [
+        "11110011",
+        "11110000",
+        "11110010",
+        "11110101"
+      ],
+      "correctIndex": 2,
+      "explanation": "242 in base-2 equals (11110010)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_136",
+      "topic": "DBMS",
+      "question": "Which SQL command permanently removes an entire table structure AND all its rows from a database? (SSC CGL Drill Set #8)",
+      "options": [
+        "DELETE FROM",
+        "UPDATE",
+        "SELECT",
+        "DROP TABLE"
+      ],
+      "correctIndex": 3,
+      "explanation": "DROP TABLE deletes both schema and data; DELETE removes rows while preserving the table."
+    },
+    {
+      "id": "comp_137",
+      "topic": "Browser",
+      "question": "Which keyboard shortcut opens a Private / Incognito browsing window in Google Chrome and Edge? (SSC CGL Drill Set #8)",
+      "options": [
+        "Ctrl + Shift + N",
+        "Ctrl + T",
+        "Ctrl + Shift + P",
+        "Ctrl + J"
+      ],
+      "correctIndex": 0,
+      "explanation": "Ctrl + Shift + N opens Incognito in Chrome/Edge."
+    },
+    {
+      "id": "comp_138",
+      "topic": "Input/Output",
+      "question": "Which non-volatile printed character device uses laser beams and toner powder for high-speed office printing? (SSC CGL Drill Set #8)",
+      "options": [
+        "Line Drum",
+        "Plotter Pen",
+        "Laser Printer",
+        "Dot-Matrix Printer"
+      ],
+      "correctIndex": 2,
+      "explanation": "Laser printers fuse dry toner onto paper via an electrostatic drum and laser beam."
+    },
+    {
+      "id": "comp_139",
+      "topic": "Memory Hierarchy",
+      "question": "How many bytes are present in 1 Kilobyte (binary IEC/JEDEC computer convention)? (SSC CGL Drill Set #8)",
+      "options": [
+        "1024 Bytes",
+        "2048 Bytes",
+        "512 Bytes",
+        "1000 Bytes"
+      ],
+      "correctIndex": 0,
+      "explanation": "1 KB = 2^10 = 1024 Bytes."
+    },
+    {
+      "id": "comp_140",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 252 into its exact binary (base-2) representation:",
+      "options": [
+        "11111010",
+        "11111111",
+        "11111100",
+        "11111101"
+      ],
+      "correctIndex": 2,
+      "explanation": "252 in base-2 equals (11111100)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_141",
+      "topic": "CPU & Registers",
+      "question": "Which CPU register holds the memory address of the next instruction to be fetched? (SSC CGL Drill Set #9)",
+      "options": [
+        "Stack Pointer",
+        "Status Flag",
+        "Program Counter (PC)",
+        "Accumulator"
+      ],
+      "correctIndex": 2,
+      "explanation": "Program Counter (PC) holds the address of the next instruction in sequence."
+    },
+    {
+      "id": "comp_142",
+      "topic": "Cache Memory",
+      "question": "Which memory technology is primarily used to build ultra-fast L1 and L2 CPU Cache? (SSC CGL Drill Set #9)",
+      "options": [
+        "DRAM (Dynamic RAM)",
+        "Blu-ray Optical",
+        "SRAM (Static RAM)",
+        "Magnetic Tape"
+      ],
+      "correctIndex": 2,
+      "explanation": "SRAM uses flip-flops and needs no refresh cycles, making it ideal for CPU cache."
+    },
+    {
+      "id": "comp_143",
+      "topic": "Booting",
+      "question": "What does POST stand for during initial computer startup? (SSC CGL Drill Set #9)",
+      "options": [
+        "Power-On Self Test",
+        "Primary Operating System Table",
+        "Peripheral Output System Transfer",
+        "Port Object Security Token"
+      ],
+      "correctIndex": 0,
+      "explanation": "BIOS/UEFI runs Power-On Self Test (POST) to verify RAM, keyboard, and hardware."
+    },
+    {
+      "id": "comp_144",
+      "topic": "MS Word",
+      "question": "Which shortcut creates a manual page break immediately in MS Word? (SSC CGL Drill Set #9)",
+      "options": [
+        "Ctrl + Shift + P",
+        "Alt + Enter",
+        "Shift + Space",
+        "Ctrl + Enter"
+      ],
+      "correctIndex": 3,
+      "explanation": "Ctrl + Enter inserts a hard page break; Alt + Enter inserts a line break inside an Excel cell."
+    },
+    {
+      "id": "comp_145",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 262 into its exact binary (base-2) representation:",
+      "options": [
+        "100000110",
+        "100000100",
+        "100000111",
+        "100001001"
+      ],
+      "correctIndex": 0,
+      "explanation": "262 in base-2 equals (100000110)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_146",
+      "topic": "MS PowerPoint",
+      "question": "Which shortcut inserts a brand-new slide into an open PowerPoint presentation? (SSC CGL Drill Set #9)",
+      "options": [
+        "Ctrl + S",
+        "Ctrl + D",
+        "Ctrl + M",
+        "Ctrl + N"
+      ],
+      "correctIndex": 2,
+      "explanation": "Ctrl + M adds a new slide; Ctrl + N creates an entirely new presentation file."
+    },
+    {
+      "id": "comp_147",
+      "topic": "OSI Model",
+      "question": "Which OSI layer handles data encryption, compression, and character encoding translation? (SSC CGL Drill Set #9)",
+      "options": [
+        "Physical Layer (Layer 1)",
+        "Presentation Layer (Layer 6)",
+        "Network Layer (Layer 3)",
+        "Data Link Layer (Layer 2)"
+      ],
+      "correctIndex": 1,
+      "explanation": "Layer 6 (Presentation) performs encryption, decryption, compression, and format translation."
+    },
+    {
+      "id": "comp_148",
+      "topic": "Networking",
+      "question": "Which protocol automatically assigns dynamic IP addresses to client devices on a LAN? (SSC CGL Drill Set #9)",
+      "options": [
+        "SMTP",
+        "ICMP",
+        "DHCP",
+        "SNMP"
+      ],
+      "correctIndex": 2,
+      "explanation": "DHCP (Dynamic Host Configuration Protocol) leases IP addresses automatically."
+    },
+    {
+      "id": "comp_149",
+      "topic": "Protocols",
+      "question": "Which email protocol downloads emails and keeps them synchronized across multiple devices on the server? (SSC CGL Drill Set #9)",
+      "options": [
+        "IMAP",
+        "TFTP",
+        "SMTP",
+        "ARP"
+      ],
+      "correctIndex": 0,
+      "explanation": "IMAP (port 143/993) syncs folder state on the server; SMTP only sends mail."
+    },
+    {
+      "id": "comp_150",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 272 into its exact binary (base-2) representation:",
+      "options": [
+        "100001110",
+        "100010000",
+        "100010011",
+        "100010001"
+      ],
+      "correctIndex": 1,
+      "explanation": "272 in base-2 equals (100010000)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_151",
+      "topic": "DBMS",
+      "question": "Which SQL command permanently removes an entire table structure AND all its rows from a database? (SSC CGL Drill Set #9)",
+      "options": [
+        "DELETE FROM",
+        "SELECT",
+        "UPDATE",
+        "DROP TABLE"
+      ],
+      "correctIndex": 3,
+      "explanation": "DROP TABLE deletes both schema and data; DELETE removes rows while preserving the table."
+    },
+    {
+      "id": "comp_152",
+      "topic": "Browser",
+      "question": "Which keyboard shortcut opens a Private / Incognito browsing window in Google Chrome and Edge? (SSC CGL Drill Set #9)",
+      "options": [
+        "Ctrl + J",
+        "Ctrl + Shift + P",
+        "Ctrl + T",
+        "Ctrl + Shift + N"
+      ],
+      "correctIndex": 3,
+      "explanation": "Ctrl + Shift + N opens Incognito in Chrome/Edge."
+    },
+    {
+      "id": "comp_153",
+      "topic": "Input/Output",
+      "question": "Which non-volatile printed character device uses laser beams and toner powder for high-speed office printing? (SSC CGL Drill Set #9)",
+      "options": [
+        "Plotter Pen",
+        "Laser Printer",
+        "Dot-Matrix Printer",
+        "Line Drum"
+      ],
+      "correctIndex": 1,
+      "explanation": "Laser printers fuse dry toner onto paper via an electrostatic drum and laser beam."
+    },
+    {
+      "id": "comp_154",
+      "topic": "Memory Hierarchy",
+      "question": "How many bytes are present in 1 Kilobyte (binary IEC/JEDEC computer convention)? (SSC CGL Drill Set #9)",
+      "options": [
+        "512 Bytes",
+        "2048 Bytes",
+        "1024 Bytes",
+        "1000 Bytes"
+      ],
+      "correctIndex": 2,
+      "explanation": "1 KB = 2^10 = 1024 Bytes."
+    },
+    {
+      "id": "comp_155",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 282 into its exact binary (base-2) representation:",
+      "options": [
+        "100011000",
+        "100011101",
+        "100011011",
+        "100011010"
+      ],
+      "correctIndex": 3,
+      "explanation": "282 in base-2 equals (100011010)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_156",
+      "topic": "CPU & Registers",
+      "question": "Which CPU register holds the memory address of the next instruction to be fetched? (SSC CGL Drill Set #10)",
+      "options": [
+        "Program Counter (PC)",
+        "Accumulator",
+        "Stack Pointer",
+        "Status Flag"
+      ],
+      "correctIndex": 0,
+      "explanation": "Program Counter (PC) holds the address of the next instruction in sequence."
+    },
+    {
+      "id": "comp_157",
+      "topic": "Cache Memory",
+      "question": "Which memory technology is primarily used to build ultra-fast L1 and L2 CPU Cache? (SSC CGL Drill Set #10)",
+      "options": [
+        "Blu-ray Optical",
+        "SRAM (Static RAM)",
+        "DRAM (Dynamic RAM)",
+        "Magnetic Tape"
+      ],
+      "correctIndex": 1,
+      "explanation": "SRAM uses flip-flops and needs no refresh cycles, making it ideal for CPU cache."
+    },
+    {
+      "id": "comp_158",
+      "topic": "Booting",
+      "question": "What does POST stand for during initial computer startup? (SSC CGL Drill Set #10)",
+      "options": [
+        "Power-On Self Test",
+        "Primary Operating System Table",
+        "Peripheral Output System Transfer",
+        "Port Object Security Token"
+      ],
+      "correctIndex": 0,
+      "explanation": "BIOS/UEFI runs Power-On Self Test (POST) to verify RAM, keyboard, and hardware."
+    },
+    {
+      "id": "comp_159",
+      "topic": "MS Word",
+      "question": "Which shortcut creates a manual page break immediately in MS Word? (SSC CGL Drill Set #10)",
+      "options": [
+        "Alt + Enter",
+        "Ctrl + Shift + P",
+        "Ctrl + Enter",
+        "Shift + Space"
+      ],
+      "correctIndex": 2,
+      "explanation": "Ctrl + Enter inserts a hard page break; Alt + Enter inserts a line break inside an Excel cell."
+    },
+    {
+      "id": "comp_160",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 292 into its exact binary (base-2) representation:",
+      "options": [
+        "100100010",
+        "100100101",
+        "100100100",
+        "100100111"
+      ],
+      "correctIndex": 2,
+      "explanation": "292 in base-2 equals (100100100)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_161",
+      "topic": "MS PowerPoint",
+      "question": "Which shortcut inserts a brand-new slide into an open PowerPoint presentation? (SSC CGL Drill Set #10)",
+      "options": [
+        "Ctrl + S",
+        "Ctrl + D",
+        "Ctrl + M",
+        "Ctrl + N"
+      ],
+      "correctIndex": 2,
+      "explanation": "Ctrl + M adds a new slide; Ctrl + N creates an entirely new presentation file."
+    },
+    {
+      "id": "comp_162",
+      "topic": "OSI Model",
+      "question": "Which OSI layer handles data encryption, compression, and character encoding translation? (SSC CGL Drill Set #10)",
+      "options": [
+        "Physical Layer (Layer 1)",
+        "Presentation Layer (Layer 6)",
+        "Network Layer (Layer 3)",
+        "Data Link Layer (Layer 2)"
+      ],
+      "correctIndex": 1,
+      "explanation": "Layer 6 (Presentation) performs encryption, decryption, compression, and format translation."
+    },
+    {
+      "id": "comp_163",
+      "topic": "Networking",
+      "question": "Which protocol automatically assigns dynamic IP addresses to client devices on a LAN? (SSC CGL Drill Set #10)",
+      "options": [
+        "DHCP",
+        "SMTP",
+        "SNMP",
+        "ICMP"
+      ],
+      "correctIndex": 0,
+      "explanation": "DHCP (Dynamic Host Configuration Protocol) leases IP addresses automatically."
+    },
+    {
+      "id": "comp_164",
+      "topic": "Protocols",
+      "question": "Which email protocol downloads emails and keeps them synchronized across multiple devices on the server? (SSC CGL Drill Set #10)",
+      "options": [
+        "IMAP",
+        "SMTP",
+        "ARP",
+        "TFTP"
+      ],
+      "correctIndex": 0,
+      "explanation": "IMAP (port 143/993) syncs folder state on the server; SMTP only sends mail."
+    },
+    {
+      "id": "comp_165",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 302 into its exact binary (base-2) representation:",
+      "options": [
+        "100110001",
+        "100101100",
+        "100101111",
+        "100101110"
+      ],
+      "correctIndex": 3,
+      "explanation": "302 in base-2 equals (100101110)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_166",
+      "topic": "DBMS",
+      "question": "Which SQL command permanently removes an entire table structure AND all its rows from a database? (SSC CGL Drill Set #10)",
+      "options": [
+        "SELECT",
+        "UPDATE",
+        "DROP TABLE",
+        "DELETE FROM"
+      ],
+      "correctIndex": 2,
+      "explanation": "DROP TABLE deletes both schema and data; DELETE removes rows while preserving the table."
+    },
+    {
+      "id": "comp_167",
+      "topic": "Browser",
+      "question": "Which keyboard shortcut opens a Private / Incognito browsing window in Google Chrome and Edge? (SSC CGL Drill Set #10)",
+      "options": [
+        "Ctrl + J",
+        "Ctrl + Shift + N",
+        "Ctrl + Shift + P",
+        "Ctrl + T"
+      ],
+      "correctIndex": 1,
+      "explanation": "Ctrl + Shift + N opens Incognito in Chrome/Edge."
+    },
+    {
+      "id": "comp_168",
+      "topic": "Input/Output",
+      "question": "Which non-volatile printed character device uses laser beams and toner powder for high-speed office printing? (SSC CGL Drill Set #10)",
+      "options": [
+        "Line Drum",
+        "Plotter Pen",
+        "Laser Printer",
+        "Dot-Matrix Printer"
+      ],
+      "correctIndex": 2,
+      "explanation": "Laser printers fuse dry toner onto paper via an electrostatic drum and laser beam."
+    },
+    {
+      "id": "comp_169",
+      "topic": "Memory Hierarchy",
+      "question": "How many bytes are present in 1 Kilobyte (binary IEC/JEDEC computer convention)? (SSC CGL Drill Set #10)",
+      "options": [
+        "1024 Bytes",
+        "2048 Bytes",
+        "1000 Bytes",
+        "512 Bytes"
+      ],
+      "correctIndex": 0,
+      "explanation": "1 KB = 2^10 = 1024 Bytes."
+    },
+    {
+      "id": "comp_170",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 312 into its exact binary (base-2) representation:",
+      "options": [
+        "100111000",
+        "100111011",
+        "100111001",
+        "100110110"
+      ],
+      "correctIndex": 0,
+      "explanation": "312 in base-2 equals (100111000)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_171",
+      "topic": "CPU & Registers",
+      "question": "Which CPU register holds the memory address of the next instruction to be fetched? (SSC CGL Drill Set #11)",
+      "options": [
+        "Accumulator",
+        "Stack Pointer",
+        "Status Flag",
+        "Program Counter (PC)"
+      ],
+      "correctIndex": 3,
+      "explanation": "Program Counter (PC) holds the address of the next instruction in sequence."
+    },
+    {
+      "id": "comp_172",
+      "topic": "Cache Memory",
+      "question": "Which memory technology is primarily used to build ultra-fast L1 and L2 CPU Cache? (SSC CGL Drill Set #11)",
+      "options": [
+        "SRAM (Static RAM)",
+        "DRAM (Dynamic RAM)",
+        "Blu-ray Optical",
+        "Magnetic Tape"
+      ],
+      "correctIndex": 0,
+      "explanation": "SRAM uses flip-flops and needs no refresh cycles, making it ideal for CPU cache."
+    },
+    {
+      "id": "comp_173",
+      "topic": "Booting",
+      "question": "What does POST stand for during initial computer startup? (SSC CGL Drill Set #11)",
+      "options": [
+        "Port Object Security Token",
+        "Power-On Self Test",
+        "Peripheral Output System Transfer",
+        "Primary Operating System Table"
+      ],
+      "correctIndex": 1,
+      "explanation": "BIOS/UEFI runs Power-On Self Test (POST) to verify RAM, keyboard, and hardware."
+    },
+    {
+      "id": "comp_174",
+      "topic": "MS Word",
+      "question": "Which shortcut creates a manual page break immediately in MS Word? (SSC CGL Drill Set #11)",
+      "options": [
+        "Ctrl + Enter",
+        "Shift + Space",
+        "Ctrl + Shift + P",
+        "Alt + Enter"
+      ],
+      "correctIndex": 0,
+      "explanation": "Ctrl + Enter inserts a hard page break; Alt + Enter inserts a line break inside an Excel cell."
+    },
+    {
+      "id": "comp_175",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 322 into its exact binary (base-2) representation:",
+      "options": [
+        "101000101",
+        "101000010",
+        "101000011",
+        "101000000"
+      ],
+      "correctIndex": 1,
+      "explanation": "322 in base-2 equals (101000010)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_176",
+      "topic": "MS PowerPoint",
+      "question": "Which shortcut inserts a brand-new slide into an open PowerPoint presentation? (SSC CGL Drill Set #11)",
+      "options": [
+        "Ctrl + M",
+        "Ctrl + N",
+        "Ctrl + S",
+        "Ctrl + D"
+      ],
+      "correctIndex": 0,
+      "explanation": "Ctrl + M adds a new slide; Ctrl + N creates an entirely new presentation file."
+    },
+    {
+      "id": "comp_177",
+      "topic": "OSI Model",
+      "question": "Which OSI layer handles data encryption, compression, and character encoding translation? (SSC CGL Drill Set #11)",
+      "options": [
+        "Physical Layer (Layer 1)",
+        "Presentation Layer (Layer 6)",
+        "Network Layer (Layer 3)",
+        "Data Link Layer (Layer 2)"
+      ],
+      "correctIndex": 1,
+      "explanation": "Layer 6 (Presentation) performs encryption, decryption, compression, and format translation."
+    },
+    {
+      "id": "comp_178",
+      "topic": "Networking",
+      "question": "Which protocol automatically assigns dynamic IP addresses to client devices on a LAN? (SSC CGL Drill Set #11)",
+      "options": [
+        "DHCP",
+        "ICMP",
+        "SMTP",
+        "SNMP"
+      ],
+      "correctIndex": 0,
+      "explanation": "DHCP (Dynamic Host Configuration Protocol) leases IP addresses automatically."
+    },
+    {
+      "id": "comp_179",
+      "topic": "Protocols",
+      "question": "Which email protocol downloads emails and keeps them synchronized across multiple devices on the server? (SSC CGL Drill Set #11)",
+      "options": [
+        "TFTP",
+        "ARP",
+        "IMAP",
+        "SMTP"
+      ],
+      "correctIndex": 2,
+      "explanation": "IMAP (port 143/993) syncs folder state on the server; SMTP only sends mail."
+    },
+    {
+      "id": "comp_180",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 332 into its exact binary (base-2) representation:",
+      "options": [
+        "101001010",
+        "101001101",
+        "101001100",
+        "101001111"
+      ],
+      "correctIndex": 2,
+      "explanation": "332 in base-2 equals (101001100)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_181",
+      "topic": "DBMS",
+      "question": "Which SQL command permanently removes an entire table structure AND all its rows from a database? (SSC CGL Drill Set #11)",
+      "options": [
+        "SELECT",
+        "UPDATE",
+        "DROP TABLE",
+        "DELETE FROM"
+      ],
+      "correctIndex": 2,
+      "explanation": "DROP TABLE deletes both schema and data; DELETE removes rows while preserving the table."
+    },
+    {
+      "id": "comp_182",
+      "topic": "Browser",
+      "question": "Which keyboard shortcut opens a Private / Incognito browsing window in Google Chrome and Edge? (SSC CGL Drill Set #11)",
+      "options": [
+        "Ctrl + J",
+        "Ctrl + T",
+        "Ctrl + Shift + N",
+        "Ctrl + Shift + P"
+      ],
+      "correctIndex": 2,
+      "explanation": "Ctrl + Shift + N opens Incognito in Chrome/Edge."
+    },
+    {
+      "id": "comp_183",
+      "topic": "Input/Output",
+      "question": "Which non-volatile printed character device uses laser beams and toner powder for high-speed office printing? (SSC CGL Drill Set #11)",
+      "options": [
+        "Laser Printer",
+        "Line Drum",
+        "Dot-Matrix Printer",
+        "Plotter Pen"
+      ],
+      "correctIndex": 0,
+      "explanation": "Laser printers fuse dry toner onto paper via an electrostatic drum and laser beam."
+    },
+    {
+      "id": "comp_184",
+      "topic": "Memory Hierarchy",
+      "question": "How many bytes are present in 1 Kilobyte (binary IEC/JEDEC computer convention)? (SSC CGL Drill Set #11)",
+      "options": [
+        "1000 Bytes",
+        "2048 Bytes",
+        "512 Bytes",
+        "1024 Bytes"
+      ],
+      "correctIndex": 3,
+      "explanation": "1 KB = 2^10 = 1024 Bytes."
+    },
+    {
+      "id": "comp_185",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 342 into its exact binary (base-2) representation:",
+      "options": [
+        "101010100",
+        "101010110",
+        "101010111",
+        "101011001"
+      ],
+      "correctIndex": 1,
+      "explanation": "342 in base-2 equals (101010110)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_186",
+      "topic": "CPU & Registers",
+      "question": "Which CPU register holds the memory address of the next instruction to be fetched? (SSC CGL Drill Set #12)",
+      "options": [
+        "Status Flag",
+        "Program Counter (PC)",
+        "Accumulator",
+        "Stack Pointer"
+      ],
+      "correctIndex": 1,
+      "explanation": "Program Counter (PC) holds the address of the next instruction in sequence."
+    },
+    {
+      "id": "comp_187",
+      "topic": "Cache Memory",
+      "question": "Which memory technology is primarily used to build ultra-fast L1 and L2 CPU Cache? (SSC CGL Drill Set #12)",
+      "options": [
+        "SRAM (Static RAM)",
+        "Magnetic Tape",
+        "DRAM (Dynamic RAM)",
+        "Blu-ray Optical"
+      ],
+      "correctIndex": 0,
+      "explanation": "SRAM uses flip-flops and needs no refresh cycles, making it ideal for CPU cache."
+    },
+    {
+      "id": "comp_188",
+      "topic": "Booting",
+      "question": "What does POST stand for during initial computer startup? (SSC CGL Drill Set #12)",
+      "options": [
+        "Power-On Self Test",
+        "Port Object Security Token",
+        "Peripheral Output System Transfer",
+        "Primary Operating System Table"
+      ],
+      "correctIndex": 0,
+      "explanation": "BIOS/UEFI runs Power-On Self Test (POST) to verify RAM, keyboard, and hardware."
+    },
+    {
+      "id": "comp_189",
+      "topic": "MS Word",
+      "question": "Which shortcut creates a manual page break immediately in MS Word? (SSC CGL Drill Set #12)",
+      "options": [
+        "Alt + Enter",
+        "Ctrl + Enter",
+        "Shift + Space",
+        "Ctrl + Shift + P"
+      ],
+      "correctIndex": 1,
+      "explanation": "Ctrl + Enter inserts a hard page break; Alt + Enter inserts a line break inside an Excel cell."
+    },
+    {
+      "id": "comp_190",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 352 into its exact binary (base-2) representation:",
+      "options": [
+        "101100000",
+        "101100001",
+        "101100011",
+        "101011110"
+      ],
+      "correctIndex": 0,
+      "explanation": "352 in base-2 equals (101100000)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_191",
+      "topic": "MS PowerPoint",
+      "question": "Which shortcut inserts a brand-new slide into an open PowerPoint presentation? (SSC CGL Drill Set #12)",
+      "options": [
+        "Ctrl + M",
+        "Ctrl + D",
+        "Ctrl + N",
+        "Ctrl + S"
+      ],
+      "correctIndex": 0,
+      "explanation": "Ctrl + M adds a new slide; Ctrl + N creates an entirely new presentation file."
+    },
+    {
+      "id": "comp_192",
+      "topic": "OSI Model",
+      "question": "Which OSI layer handles data encryption, compression, and character encoding translation? (SSC CGL Drill Set #12)",
+      "options": [
+        "Physical Layer (Layer 1)",
+        "Data Link Layer (Layer 2)",
+        "Presentation Layer (Layer 6)",
+        "Network Layer (Layer 3)"
+      ],
+      "correctIndex": 2,
+      "explanation": "Layer 6 (Presentation) performs encryption, decryption, compression, and format translation."
+    },
+    {
+      "id": "comp_193",
+      "topic": "Networking",
+      "question": "Which protocol automatically assigns dynamic IP addresses to client devices on a LAN? (SSC CGL Drill Set #12)",
+      "options": [
+        "ICMP",
+        "SMTP",
+        "SNMP",
+        "DHCP"
+      ],
+      "correctIndex": 3,
+      "explanation": "DHCP (Dynamic Host Configuration Protocol) leases IP addresses automatically."
+    },
+    {
+      "id": "comp_194",
+      "topic": "Protocols",
+      "question": "Which email protocol downloads emails and keeps them synchronized across multiple devices on the server? (SSC CGL Drill Set #12)",
+      "options": [
+        "SMTP",
+        "IMAP",
+        "ARP",
+        "TFTP"
+      ],
+      "correctIndex": 1,
+      "explanation": "IMAP (port 143/993) syncs folder state on the server; SMTP only sends mail."
+    },
+    {
+      "id": "comp_195",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 362 into its exact binary (base-2) representation:",
+      "options": [
+        "101101101",
+        "101101010",
+        "101101011",
+        "101101000"
+      ],
+      "correctIndex": 1,
+      "explanation": "362 in base-2 equals (101101010)₂ by repeated division by 2."
+    },
+    {
+      "id": "comp_196",
+      "topic": "DBMS",
+      "question": "Which SQL command permanently removes an entire table structure AND all its rows from a database? (SSC CGL Drill Set #12)",
+      "options": [
+        "DELETE FROM",
+        "UPDATE",
+        "DROP TABLE",
+        "SELECT"
+      ],
+      "correctIndex": 2,
+      "explanation": "DROP TABLE deletes both schema and data; DELETE removes rows while preserving the table."
+    },
+    {
+      "id": "comp_197",
+      "topic": "Browser",
+      "question": "Which keyboard shortcut opens a Private / Incognito browsing window in Google Chrome and Edge? (SSC CGL Drill Set #12)",
+      "options": [
+        "Ctrl + T",
+        "Ctrl + J",
+        "Ctrl + Shift + N",
+        "Ctrl + Shift + P"
+      ],
+      "correctIndex": 2,
+      "explanation": "Ctrl + Shift + N opens Incognito in Chrome/Edge."
+    },
+    {
+      "id": "comp_198",
+      "topic": "Input/Output",
+      "question": "Which non-volatile printed character device uses laser beams and toner powder for high-speed office printing? (SSC CGL Drill Set #12)",
+      "options": [
+        "Line Drum",
+        "Plotter Pen",
+        "Laser Printer",
+        "Dot-Matrix Printer"
+      ],
+      "correctIndex": 2,
+      "explanation": "Laser printers fuse dry toner onto paper via an electrostatic drum and laser beam."
+    },
+    {
+      "id": "comp_199",
+      "topic": "Memory Hierarchy",
+      "question": "How many bytes are present in 1 Kilobyte (binary IEC/JEDEC computer convention)? (SSC CGL Drill Set #12)",
+      "options": [
+        "512 Bytes",
+        "2048 Bytes",
+        "1024 Bytes",
+        "1000 Bytes"
+      ],
+      "correctIndex": 2,
+      "explanation": "1 KB = 2^10 = 1024 Bytes."
+    },
+    {
+      "id": "comp_200",
+      "topic": "Number System",
+      "question": "Convert the decimal integer 372 into its exact binary (base-2) representation:",
+      "options": [
+        "101110100",
+        "101110111",
+        "101110010",
+        "101110101"
+      ],
+      "correctIndex": 0,
+      "explanation": "372 in base-2 equals (101110100)₂ by repeated division by 2."
+    }
+  ]
+}

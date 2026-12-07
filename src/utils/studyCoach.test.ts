@@ -103,10 +103,15 @@ test('computeDailyQuestionGoal sums questions attempted today and computes perce
     makeAttempt({ createdAtMs: yesterday.getTime(), correctCount: 40, wrongCount: 10, skippedCount: 0 }),
   ];
 
-  const summary = computeDailyQuestionGoal(attempts, 50, now);
+  const summary = computeDailyQuestionGoal(attempts, 100, now);
   assert.equal(summary.solvedToday, 50);
-  assert.equal(summary.percent, 100);
-  assert.equal(summary.goalMet, true);
+  assert.equal(summary.goal, 100);
+  assert.equal(summary.percent, 50);
+  assert.equal(summary.goalMet, false);
+
+  const clampedSummary = computeDailyQuestionGoal(attempts, 50, now);
+  assert.equal(clampedSummary.goal, 100);
+  assert.equal(clampedSummary.percent, 50);
 });
 
 test('computeAspirantCoachSummary identifies weakest focus subject and Tier-I benchmark', () => {
@@ -165,7 +170,7 @@ test('buildPostTestEncouragement celebrates personal best and supports incomplet
     targetPost: 'ASO in MEA',
   });
   assert.equal(inc.tone, 'amber');
-  assert.match(inc.title, /40% attempted/);
+  assert.match(inc.title, /40% correct/i);
 });
 
 test('normalizeAiFormulaCards sanitizes valid rows, applies subject fallback, and caps at 6 cards', () => {

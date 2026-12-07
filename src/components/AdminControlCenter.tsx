@@ -6,12 +6,9 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
-  Code2,
   Database,
   Download,
   Eye,
-  FileSearch,
-  FileUp,
   Flag,
   Headset,
   History,
@@ -21,7 +18,6 @@ import {
   Save,
   Send,
   Settings,
-  ShieldAlert,
   Sliders,
   Sparkles,
   Trash2,
@@ -47,15 +43,21 @@ import {
   toggleCohortTask,
   toggleMockTestPublish,
 } from '../lib/firestoreService';
-import { getAiSessionTelemetry } from '../lib/aiClient';
+import {
+  loadLocalMockManifest,
+  loadStaticQuestionsForTier,
+} from '../lib/questionService';
 import { loadAdminAuditLog, recordAdminAuditEntry } from '../utils/adminAuditTrail';
 import {
   SUBJECT_LABELS,
+  type AiUsageStatDoc,
   type CameraPolicy,
   type CohortTaskDoc,
+  type CorrectedQuestionOverrideDoc,
   type DifficultyLevel,
   type LeaderboardEntry,
   type MockTestDoc,
+  type PermanentDailyReportDoc,
   type QuestionDoc,
   type QuestionInput,
   type ReportedQueryDoc,
@@ -85,7 +87,11 @@ import {
   isPresenceOnline,
   toLocalDateKey,
 } from '../utils/examEngine';
-import { filterRealCohortRecords, isRealCohortStudentUid } from '../utils/sessionAndOverrides';
+import {
+  applyCorrectedQuestionOverrides,
+  filterRealCohortRecords,
+  isRealCohortStudentUid,
+} from '../utils/sessionAndOverrides';
 import { partitionReportsByStatus } from '../utils/dataReplacementPolicy';
 import type { SyncHealthState } from '../utils/cloudFirstSync';
 import { AdminCohortProgressSection } from './AdminCohortProgressSection';
@@ -98,26 +104,8 @@ import { LeaderboardPanel } from './LeaderboardPanel';
 import { NotificationBell } from './NotificationBell';
 import { TopNav } from './TopNav';
 
-import type { RemoteControlController } from '../hooks/useRemoteControl';
-import type { LiveCodeEditorContextSnapshot } from './LiveCodeEditorPanel';
-
 const AdminSyllabusManagerPanel = lazy(() =>
   import('./AdminSyllabusManagerPanel').then((m) => ({ default: m.AdminSyllabusManagerPanel }))
-);
-const AdminPdfIngestor = lazy(() =>
-  import('./AdminPdfIngestor').then((m) => ({ default: m.AdminPdfIngestor }))
-);
-const PdfQuestionExtractor = lazy(() =>
-  import('./PdfQuestionExtractor').then((m) => ({ default: m.PdfQuestionExtractor }))
-);
-const AdminAppControlPanel = lazy(() =>
-  import('./AdminAppControlPanel').then((m) => ({ default: m.AdminAppControlPanel }))
-);
-const AdminDevStudioAssistant = lazy(() =>
-  import('./AdminDevStudioAssistant').then((m) => ({ default: m.AdminDevStudioAssistant }))
-);
-const LiveCodeEditorPanel = lazy(() =>
-  import('./LiveCodeEditorPanel').then((m) => ({ default: m.LiveCodeEditorPanel }))
 );
 
 interface AdminControlCenterProps {
@@ -130,6 +118,10 @@ interface AdminControlCenterProps {
   sessionLogs: StudentSessionLogDoc[];
   leaderboard: LeaderboardEntry[];
   questions: QuestionDoc[];
+  dynamicQuestions?: QuestionDoc[];
+  correctedOverrides?: Record<string, CorrectedQuestionOverrideDoc>;
+  permanentDailyReports?: PermanentDailyReportDoc[];
+  aiUsageStats?: AiUsageStatDoc[];
   tests: MockTestDoc[];
   attempts: TestAttemptDoc[];
   tasks: CohortTaskDoc[];
@@ -140,7 +132,6 @@ interface AdminControlCenterProps {
   reportedQueries?: ReportedQueryDoc[];
   syncHealth?: SyncHealthState;
   failedOpsCount?: number;
-  remoteControl?: RemoteControlController;
   onPreviewAsStudent: () => void;
   onAdminIdUpdated?: (nextAdminId: string) => void;
   onSignOut: () => void;
@@ -151,8 +142,6 @@ type AdminTab =
   | 'cohort'
   | 'questions'
   | 'syllabus'
-  | 'pdf_ingest'
-  | 'pdf_extractor'
   | 'tests'
   | 'group_history'
   | 'reports'
@@ -160,9 +149,7 @@ type AdminTab =
   | 'proctoring'
   | 'audit'
   | 'gamification'
-  | 'settings'
-  | 'app_control'
-  | 'dev_studio';
+  | 'settings';
 
 export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
   adminUid,
@@ -174,6 +161,10 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
   sessionLogs,
   leaderboard,
   questions,
+  dynamicQuestions = [],
+  correctedOverrides = {},
+  permanentDailyReports = [],
+  aiUsageStats = [],
   tests,
   attempts,
   tasks,
@@ -184,15 +175,12 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
   reportedQueries = [],
   syncHealth,
   failedOpsCount = 0,
-  remoteControl,
   onPreviewAsStudent,
   onAdminIdUpdated,
   onSignOut,
 }) => {
   const [activeTab, setActiveTab] = useState<AdminTab>('analytics');
   const [tabHistory, setTabHistory] = useState<AdminTab[]>([]);
-  const [editorContext, setEditorContext] = useState<LiveCodeEditorContextSnapshot | null>(null);
-  const [devStudioSubView, setDevStudioSubView] = useState<'assistant' | 'code_editor'>('assistant');
   const [bannerMsg, setBannerMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [ticketReplies, setTicketReplies] = useState<Record<string, string>>({});
   const [resolvingTicketId, setResolvingTicketId] = useState<string | null>(null);
@@ -217,6 +205,63 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
     >
   >({});
 
+  const [staticTier1, setStaticTier1] = useState<QuestionDoc[]>([]);
+  const [staticTier2, setStaticTier2] = useState<QuestionDoc[]>([]);
+  const [localMocksManifest, setLocalMocksManifest] = useState<MockTestDoc[]>([]);
+  const [localManifestFilter, setLocalManifestFilter] = useState<'all' | 'tier1' | 'tier2'>('all');
+
+  useEffect(() => {
+    let alive = true;
+    void Promise.all([
+      loadStaticQuestionsForTier('tier1', 'all'),
+      loadStaticQuestionsForTier('tier2', 'all'),
+      loadLocalMockManifest('all'),
+    ]).then(([t1, t2, manifest]) => {
+      if (!alive) return;
+      setStaticTier1(t1);
+      setStaticTier2(t2);
+      setLocalMocksManifest(manifest);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const mergeQuestionsForTier = (tier: 'tier1' | 'tier2'): QuestionDoc[] => {
+    const byId = new Map<string, QuestionDoc>();
+    const staticPool = tier === 'tier2' ? staticTier2 : staticTier1;
+    for (const q of staticPool) {
+      byId.set(q.id, q);
+    }
+    for (const q of [...dynamicQuestions, ...questions]) {
+      const qTier: 'tier1' | 'tier2' = q.examTier === 'tier2' ? 'tier2' : 'tier1';
+      if (qTier === tier) {
+        byId.set(q.id, q);
+      }
+    }
+    return applyCorrectedQuestionOverrides(Array.from(byId.values()), correctedOverrides);
+  };
+
+  const tier1BankQuestions = useMemo(
+    () => mergeQuestionsForTier('tier1'),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [staticTier1, dynamicQuestions, questions, correctedOverrides]
+  );
+
+  const tier2BankQuestions = useMemo(
+    () => mergeQuestionsForTier('tier2'),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [staticTier2, dynamicQuestions, questions, correctedOverrides]
+  );
+
+  const allMergedQuestions = useMemo(() => {
+    const byId = new Map<string, QuestionDoc>();
+    for (const q of [...tier1BankQuestions, ...tier2BankQuestions]) {
+      byId.set(q.id, q);
+    }
+    return Array.from(byId.values());
+  }, [tier1BankQuestions, tier2BankQuestions]);
+
   const navigateAdminTab = (next: AdminTab) => {
     if (next !== activeTab) {
       setTabHistory((prev) => [...prev.slice(-8), activeTab]);
@@ -238,6 +283,7 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
   const [revisionVaultByUid, setRevisionVaultByUid] = useState<Record<string, RevisionItemDoc[]>>({});
 
   // Blueprint Custom Mock JSON Builder State
+  const [bpTier, setBpTier] = useState<'tier1' | 'tier2'>('tier1');
   const [bpTitle, setBpTitle] = useState('Chapter Blueprint Mock');
   const [bpDuration, setBpDuration] = useState('30');
   const [bpPosMarks, setBpPosMarks] = useState(String(scoringConfig.pointsPerCorrect));
@@ -253,14 +299,15 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
   const [bpCameraPolicy, setBpCameraPolicy] = useState<CameraPolicy>('optional');
   const bpImportInputRef = useRef<HTMLInputElement | null>(null);
 
+  const bpPoolQuestions = bpTier === 'tier2' ? tier2BankQuestions : tier1BankQuestions;
   const bpAssembled = useMemo(
     () =>
       assembleBlueprintCustomMock({
-        allQuestions: questions,
+        allQuestions: bpPoolQuestions,
         slots: bpSlots,
         seedKey: bpTitle || 'blueprint',
       }),
-    [questions, bpSlots, bpTitle]
+    [bpPoolQuestions, bpSlots, bpTitle]
   );
 
   const realInvites = useMemo(
@@ -339,6 +386,7 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
   const [taskDueDate, setTaskDueDate] = useState(() => toLocalDateKey(Date.now() + 7 * 86_400_000));
 
   // Test Composer
+  const [testTier, setTestTier] = useState<'tier1' | 'tier2'>('tier1');
   const [testTitle, setTestTitle] = useState('');
   const [testScope, setTestScope] = useState<'full' | SubjectKey>('full');
   const [testDuration, setTestDuration] = useState('60');
@@ -472,11 +520,12 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
         questionIds: selectedQIds,
         published: true,
         cameraPolicy: testCameraPolicy,
+        examTier: testTier,
         assessmentType:
           testScope !== 'full'
             ? 'sectional'
             : selectedQIds.length >= 90
-              ? positiveMarks >= 3
+              ? testTier === 'tier2' || positiveMarks >= 3
                 ? 'tier2_full_mock'
                 : 'tier1_full_mock'
               : 'custom_practice',
@@ -484,7 +533,7 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
       });
       setTestTitle('');
       setSelectedQIds([]);
-      notify('ok', 'Mock test published live to the 5 VIP students.');
+      notify('ok', `Mock test (${testTier === 'tier2' ? 'Tier 2' : 'Tier 1'}) published live to the 5 VIP students.`);
     } catch (err) {
       notify('err', err instanceof Error ? err.message : 'Failed to publish test.');
     }
@@ -496,7 +545,7 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
   );
 
   const cohortTests = useMemo(
-    () => tests.filter((t) => !t.id.startsWith('prac_')),
+    () => tests.filter((t) => !t.id.startsWith('prac_') && !t.id.startsWith('group_')),
     [tests]
   );
 
@@ -523,11 +572,11 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
 
   const questionsById = useMemo(() => {
     const map = new Map<string, QuestionDoc>();
-    for (const q of questions) {
+    for (const q of allMergedQuestions) {
       map.set(q.id, q);
     }
     return map;
-  }, [questions]);
+  }, [allMergedQuestions]);
 
   const getReportDraft = (rep: ReportedQueryDoc) => {
     if (reportDrafts[rep.id]) return reportDrafts[rep.id];
@@ -605,7 +654,7 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
       });
       notify(
         'ok',
-        `Updated canonical Question Bank for "${rep.questionId}", removed obsolete override copy, and moved report from ${rep.studentName} to Completed.`
+        `Updated canonical Question Bank & global corrected_questions_bank override for "${rep.questionId}", and moved report from ${rep.studentName} to Completed.`
       );
     } catch (err) {
       notify('err', err instanceof Error ? err.message : 'Failed to save question override.');
@@ -685,13 +734,11 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
         {
           id: 'questions',
           label: 'Question Bank & Review',
-          badge: pendingReviewQuestionsCount > 0 ? pendingReviewQuestionsCount : questions.length,
+          badge: pendingReviewQuestionsCount > 0 ? pendingReviewQuestionsCount : allMergedQuestions.length,
           badgeTone: pendingReviewQuestionsCount > 0 ? 'amber' : 'blue',
           icon: Database,
         },
         { id: 'syllabus', label: 'Syllabus & Notes', icon: BookOpen },
-        { id: 'pdf_ingest', label: 'PDF Ingestion', icon: FileUp },
-        { id: 'pdf_extractor', label: 'PDF Extractor', icon: FileSearch },
       ],
     },
     {
@@ -700,7 +747,7 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
         {
           id: 'tests',
           label: 'Mock Tests & Blueprints',
-          badge: cohortTests.length,
+          badge: cohortTests.length + localMocksManifest.length,
           badgeTone: 'blue',
           icon: Layers,
         },
@@ -744,8 +791,6 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
       items: [
         { id: 'gamification', label: 'XP & Tasks', icon: Sparkles },
         { id: 'settings', label: 'Settings & Cutoffs', icon: Sliders },
-        { id: 'app_control', label: 'App Control', icon: ShieldAlert },
-        { id: 'dev_studio', label: 'Dev Studio', icon: Code2 },
       ],
     },
   ];
@@ -937,7 +982,7 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
               entries={realLeaderboard}
               profiles={realStudents}
               attempts={realAttempts}
-              recentLedger={realXpLedger}
+              recentLedger={[]}
               sessionLogs={realSessionLogs}
             />
 
@@ -947,8 +992,10 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
               leaderboard={realLeaderboard}
               attempts={realAttempts}
               sessionLogs={realSessionLogs}
-              questions={questions}
+              questions={allMergedQuestions}
               revisionVaultByUid={revisionVaultByUid}
+              xpLedger={realXpLedger}
+              permanentDailyReports={permanentDailyReports}
               githubReportsEnabled={githubReportsEnabled}
             />
           </div>
@@ -1424,7 +1471,7 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-5">
                 <div className="sm:col-span-2">
                   <label htmlFor="bp-title" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Blueprint Mock Title
@@ -1437,6 +1484,20 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
                     placeholder="e.g., Arithmetic + Polity Target Drill"
                     className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#11151d] px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100"
                   />
+                </div>
+                <div>
+                  <label htmlFor="bp-tier" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Exam Tier (Strict)
+                  </label>
+                  <select
+                    id="bp-tier"
+                    value={bpTier}
+                    onChange={(e) => setBpTier(e.target.value as 'tier1' | 'tier2')}
+                    className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#11151d] px-2.5 py-1.5 text-xs font-semibold text-slate-900 dark:text-slate-100"
+                  >
+                    <option value="tier1">Tier 1 Only ({tier1BankQuestions.length} Qs)</option>
+                    <option value="tier2">Tier 2 Only ({tier2BankQuestions.length} Qs)</option>
+                  </select>
                 </div>
                 <div>
                   <label htmlFor="bp-dur" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
@@ -1480,7 +1541,7 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
                     />
                   </div>
                 </div>
-                <div className="sm:col-span-4 flex flex-wrap items-center gap-3 pt-1 text-xs">
+                <div className="sm:col-span-5 flex flex-wrap items-center gap-3 pt-1 text-xs">
                   <label htmlFor="bp-cam-policy" className="font-semibold text-slate-700 dark:text-slate-300">
                     Camera Proctoring Policy:
                   </label>
@@ -1655,8 +1716,9 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
                           questionIds: bpAssembled.questionIds,
                           published: true,
                           cameraPolicy: bpCameraPolicy,
+                          examTier: bpTier,
                         });
-                        notify('ok', `Published blueprint mock "${created.title}" (${created.questionCount} Qs) live to students.`);
+                        notify('ok', `Published ${bpTier === 'tier2' ? 'Tier 2' : 'Tier 1'} blueprint mock "${created.title}" (${created.questionCount} Qs) live to students.`);
                       } catch (err) {
                         notify('err', err instanceof Error ? err.message : 'Failed to publish blueprint mock.');
                       } finally {
@@ -1677,9 +1739,23 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
               onSubmit={handleCreateTest}
               className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#faf9f6] dark:bg-[#181d27] p-6 space-y-4 lg:col-span-7"
             >
-              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
-                Compose &amp; Publish Mock Test
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
+                  Compose &amp; Publish Mock Test
+                </h2>
+                <select
+                  aria-label="Composer Exam Tier"
+                  value={testTier}
+                  onChange={(e) => {
+                    setTestTier(e.target.value as 'tier1' | 'tier2');
+                    setSelectedQIds([]);
+                  }}
+                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#11151d] px-2.5 py-1 text-xs font-semibold text-slate-900 dark:text-slate-100"
+                >
+                  <option value="tier1">Tier 1 Bank ({tier1BankQuestions.length} Qs)</option>
+                  <option value="tier2">Tier 2 Bank ({tier2BankQuestions.length} Qs)</option>
+                </select>
+              </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="sm:col-span-2">
@@ -1705,7 +1781,7 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
                     onChange={(e) => setTestScope(e.target.value as 'full' | SubjectKey)}
                     className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#11151d] px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100"
                   >
-                    <option value="full">Full SSC CGL Tier-I</option>
+                    <option value="full">Full SSC CGL {testTier === 'tier2' ? 'Tier-II' : 'Tier-I'}</option>
                     <option value="quant">Quantitative Aptitude Sectional</option>
                     <option value="reasoning">Reasoning Sectional</option>
                     <option value="english">English Sectional</option>
@@ -1768,10 +1844,16 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
                 </div>
               </div>
 
+              {(() => {
+                const composerPool = testTier === 'tier2' ? tier2BankQuestions : tier1BankQuestions;
+                const filteredComposerPool = composerPool.filter(
+                  (q) => composerSubjectFilter === 'all' || q.subject === composerSubjectFilter
+                );
+                return (
               <div className="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                    Select Questions ({selectedQIds.length} / 100 selected)
+                    Select {testTier === 'tier2' ? 'Tier 2' : 'Tier 1'} Questions ({selectedQIds.length} / 100 selected)
                   </span>
                   <div className="flex items-center gap-2">
                     <select
@@ -1782,7 +1864,7 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
                       }
                       className="rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#11151d] px-2 py-1 text-xs text-slate-900 dark:text-slate-100"
                     >
-                      <option value="all">All Sections</option>
+                      <option value="all">All Sections ({composerPool.length})</option>
                       <option value="quant">Quant</option>
                       <option value="reasoning">Reasoning</option>
                       <option value="english">English</option>
@@ -1791,13 +1873,7 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        const pool = questions
-                          .filter(
-                            (q) => composerSubjectFilter === 'all' || q.subject === composerSubjectFilter
-                          )
-                          .slice(0, 100)
-                          .map((q) => q.id);
-                        setSelectedQIds(pool);
+                        setSelectedQIds(filteredComposerPool.slice(0, 100).map((q) => q.id));
                       }}
                       className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
                     >
@@ -1807,50 +1883,48 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
                 </div>
 
                 <div className="max-h-64 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80">
-                  {questions.length === 0 ? (
+                  {filteredComposerPool.length === 0 ? (
                     <p className="p-4 text-xs text-slate-500 dark:text-slate-400">
-                      No questions available yet.
+                      No {testTier === 'tier2' ? 'Tier 2' : 'Tier 1'} questions available yet.
                     </p>
                   ) : (
-                    questions
-                      .filter(
-                        (q) => composerSubjectFilter === 'all' || q.subject === composerSubjectFilter
-                      )
-                      .map((q) => {
-                        const checked = selectedQIds.includes(q.id);
-                        return (
-                          <label
-                            key={q.id}
-                            className="flex items-start gap-3 p-3 text-xs hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
-                          >
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => {
-                                setSelectedQIds((prev) =>
-                                  checked
-                                    ? prev.filter((id) => id !== q.id)
-                                    : prev.length < 100
-                                      ? [...prev, q.id]
-                                      : prev
-                                );
-                              }}
-                              className="mt-0.5 accent-blue-700"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <div className="font-medium text-slate-900 dark:text-slate-100 line-clamp-1">
-                                {q.questionEn}
-                              </div>
-                              <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                                {SUBJECT_LABELS[q.subject].short} · {q.topic} · {q.difficulty}
-                              </div>
+                    filteredComposerPool.slice(0, 120).map((q) => {
+                      const checked = selectedQIds.includes(q.id);
+                      return (
+                        <label
+                          key={q.id}
+                          className="flex items-start gap-3 p-3 text-xs hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => {
+                              setSelectedQIds((prev) =>
+                                checked
+                                  ? prev.filter((id) => id !== q.id)
+                                  : prev.length < 100
+                                    ? [...prev, q.id]
+                                    : prev
+                              );
+                            }}
+                            className="mt-0.5 accent-blue-700"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="font-medium text-slate-900 dark:text-slate-100 line-clamp-1">
+                              {q.questionEn}
                             </div>
-                          </label>
-                        );
-                      })
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                              {SUBJECT_LABELS[q.subject].short} · {q.topic} · {q.difficulty}
+                            </div>
+                          </div>
+                        </label>
+                      );
+                    })
                   )}
                 </div>
               </div>
+                );
+              })()}
 
               <button
                 type="submit"
@@ -1870,11 +1944,16 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
               {cohortTests.length === 0 ? (
                 <p className="text-xs text-slate-500 dark:text-slate-400">No mock tests published yet.</p>
               ) : (
-                <ul className="divide-y divide-slate-100 dark:divide-slate-800/80 max-h-[520px] overflow-y-auto pr-1">
+                <ul className="divide-y divide-slate-100 dark:divide-slate-800/80 max-h-[300px] overflow-y-auto pr-1">
                   {cohortTests.map((t) => (
                     <li key={t.id} className="flex items-center justify-between gap-3 py-3 text-xs">
                       <div>
-                        <div className="font-semibold text-slate-900 dark:text-slate-100">{t.title}</div>
+                        <div className="font-semibold text-slate-900 dark:text-slate-100">
+                          {t.title}{' '}
+                          <span className="ml-1 rounded bg-slate-200/80 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] uppercase text-slate-700 dark:text-slate-300">
+                            {t.examTier === 'tier2' ? 'Tier 2' : 'Tier 1'}
+                          </span>
+                        </div>
                         <div className="text-slate-500 dark:text-slate-400">
                           {t.questionCount} Qs · {t.durationMinutes}m · +{t.positiveMarks}/-{t.negativeMarks}
                         </div>
@@ -1914,6 +1993,43 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
                   ))}
                 </ul>
               )}
+
+              <div className="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-display text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                    Offline Local Mock Bank ({localMocksManifest.length})
+                  </h3>
+                  <select
+                    aria-label="Filter offline mocks by tier"
+                    value={localManifestFilter}
+                    onChange={(e) => setLocalManifestFilter(e.target.value as 'all' | 'tier1' | 'tier2')}
+                    className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#11151d] px-2 py-1 text-[11px] font-semibold"
+                  >
+                    <option value="all">All ({localMocksManifest.length})</option>
+                    <option value="tier1">Tier 1 ({localMocksManifest.filter((m) => m.examTier !== 'tier2').length})</option>
+                    <option value="tier2">Tier 2 ({localMocksManifest.filter((m) => m.examTier === 'tier2').length})</option>
+                  </select>
+                </div>
+                <ul className="divide-y divide-slate-100 dark:divide-slate-800/80 max-h-[220px] overflow-y-auto pr-1">
+                  {localMocksManifest
+                    .filter((m) => localManifestFilter === 'all' || (m.examTier ?? 'tier1') === localManifestFilter)
+                    .map((m) => (
+                      <li key={m.id} className="flex items-center justify-between gap-2 py-2 text-[11px]">
+                        <div className="min-w-0">
+                          <div className="truncate font-semibold text-slate-800 dark:text-slate-200">
+                            {m.title}
+                          </div>
+                          <div className="text-slate-500 dark:text-slate-400">
+                            {m.questionCount} Qs · {m.durationMinutes}m · +{m.positiveMarks}/-{m.negativeMarks}
+                          </div>
+                        </div>
+                        <span className="shrink-0 rounded bg-blue-50 dark:bg-blue-950/40 px-1.5 py-0.5 font-mono text-[10px] font-bold text-blue-700 dark:text-blue-300 uppercase">
+                          {m.examTier === 'tier2' ? 'Tier 2' : 'Tier 1'}
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+              </div>
             </section>
             </div>
           </div>
@@ -1930,7 +2046,7 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
                     Reported Queries &amp; Global Answer/Solution Overrides
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Review student-flagged errors across live reviews and Vault cards. Saving replaces the canonical question directly in the Question Bank, deletes obsolete override copies, and moves the report cleanly from Pending to Completed.
+                    Review student-flagged errors across live reviews and Vault cards. Saving updates the canonical Question Bank AND syncs globally to corrected_questions_bank across all Tier-1/Tier-2 static &amp; dynamic banks, then moves the report to Completed.
                   </p>
                 </div>
               </div>
@@ -2355,78 +2471,101 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
             adminUid={adminUid}
             adminEmail={adminEmail}
             questions={questions}
+            dynamicQuestions={dynamicQuestions}
+            correctedOverrides={correctedOverrides}
             onNotify={notify}
           />
-        )}
-
-        {/* 7C. PDF INGESTION */}
-        {activeTab === 'pdf_ingest' && (
-          <Suspense
-            fallback={
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131924] p-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                Loading PDF Ingestion Studio...
-              </div>
-            }
-          >
-            <AdminPdfIngestor
-              adminUid={adminUid}
-              liveQuestionCount={questions.length}
-              onNotify={notify}
-            />
-          </Suspense>
-        )}
-
-        {/* 7D. PDF QUESTION EXTRACTOR */}
-        {activeTab === 'pdf_extractor' && (
-          <Suspense
-            fallback={
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131924] p-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                Loading PDF Question Extractor...
-              </div>
-            }
-          >
-            <PdfQuestionExtractor adminUid={adminUid} onNotify={notify} />
-          </Suspense>
         )}
 
         {/* 7E. GROUP EXAM HISTORY */}
         {activeTab === 'group_history' && <AdminGroupExamHistoryPanel />}
 
-        {/* 7E-ALT. ADMIN AUDIT LOG & AI USAGE TELEMETRY */}
+        {/* 7E-ALT. ADMIN AUDIT LOG & REAL FIRESTORE AI USAGE TELEMETRY */}
         {activeTab === 'audit' && (() => {
           const auditEntries = loadAdminAuditLog();
-          const telemetry = getAiSessionTelemetry();
+          const sortedAiStats = [...aiUsageStats].sort(
+            (a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)
+          );
+          const totalCalls = sortedAiStats.reduce((sum, s) => sum + Math.max(0, s.callsCount || 1), 0);
+          const totalPromptTokens = sortedAiStats.reduce((sum, s) => sum + Math.max(0, s.promptTokens || 0), 0);
+          const totalCompletionTokens = sortedAiStats.reduce((sum, s) => sum + Math.max(0, s.completionTokens || 0), 0);
+          const totalTokens = sortedAiStats.reduce((sum, s) => sum + Math.max(0, s.totalTokens || 0), 0);
           return (
             <section className="space-y-5">
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131924] p-5 space-y-3">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131924] p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                      AI Usage &amp; Session Telemetry
+                      AI API Usage &amp; Token Ledger (Live Firestore Telemetry)
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Live request volume and token metrics recorded in this browser session
+                      Verified server/AI API calls and actual reported token usage recorded in Firestore aiUsageStats (zero browser estimates)
                     </p>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono tabular-nums">
                   <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0b0f17] p-3">
-                    <div className="text-[11px] font-sans text-slate-500">AI Requests</div>
-                    <div className="mt-1 text-lg font-bold text-slate-900 dark:text-white">{telemetry.callsCount}</div>
+                    <div className="text-[11px] font-sans text-slate-500">Real AI API Calls</div>
+                    <div className="mt-1 text-lg font-bold text-slate-900 dark:text-white">{totalCalls}</div>
                   </div>
                   <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0b0f17] p-3">
-                    <div className="text-[11px] font-sans text-slate-500">Reported Tokens</div>
-                    <div className="mt-1 text-lg font-bold text-blue-700 dark:text-blue-400">{telemetry.reportedTotalTokens}</div>
+                    <div className="text-[11px] font-sans text-slate-500">Total Reported Tokens</div>
+                    <div className="mt-1 text-lg font-bold text-blue-700 dark:text-blue-400">{totalTokens}</div>
                   </div>
                   <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0b0f17] p-3">
-                    <div className="text-[11px] font-sans text-slate-500">Prompt Chars</div>
-                    <div className="mt-1 text-lg font-bold text-slate-900 dark:text-white">{telemetry.estimatedPromptChars}</div>
+                    <div className="text-[11px] font-sans text-slate-500">Prompt Tokens</div>
+                    <div className="mt-1 text-lg font-bold text-slate-900 dark:text-white">{totalPromptTokens}</div>
                   </div>
                   <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0b0f17] p-3">
-                    <div className="text-[11px] font-sans text-slate-500">Response Chars</div>
-                    <div className="mt-1 text-lg font-bold text-emerald-700 dark:text-emerald-400">{telemetry.estimatedCompletionChars}</div>
+                    <div className="text-[11px] font-sans text-slate-500">Completion Tokens</div>
+                    <div className="mt-1 text-lg font-bold text-emerald-700 dark:text-emerald-400">{totalCompletionTokens}</div>
                   </div>
                 </div>
+
+                {sortedAiStats.length === 0 ? (
+                  <p className="py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                    No AI API requests recorded in Firestore aiUsageStats yet. Static banks run with 0 API tokens.
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300">
+                        <tr>
+                          <th className="px-3 py-2">Time</th>
+                          <th className="px-3 py-2">Student</th>
+                          <th className="px-3 py-2">Feature</th>
+                          <th className="px-3 py-2">Model</th>
+                          <th className="px-3 py-2 text-right">Prompt</th>
+                          <th className="px-3 py-2 text-right">Completion</th>
+                          <th className="px-3 py-2 text-right">Total Tokens</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                        {sortedAiStats.slice(0, 50).map((row) => (
+                          <tr key={row.id}>
+                            <td className="px-3 py-2 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                              {row.createdAtMs ? formatDateTimeShort(row.createdAtMs) : '—'}
+                            </td>
+                            <td className="px-3 py-2 font-medium text-slate-800 dark:text-slate-200">
+                              {row.studentName || row.uid}
+                            </td>
+                            <td className="px-3 py-2 font-mono text-[11px] text-blue-700 dark:text-blue-400">
+                              {row.feature}
+                            </td>
+                            <td className="px-3 py-2 font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                              {row.model}
+                            </td>
+                            <td className="px-3 py-2 text-right font-mono tabular-nums">{row.promptTokens}</td>
+                            <td className="px-3 py-2 text-right font-mono tabular-nums">{row.completionTokens}</td>
+                            <td className="px-3 py-2 text-right font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+                              {row.totalTokens}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
 
               <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131924] p-5 space-y-3">
@@ -2474,90 +2613,6 @@ export const AdminControlCenter: React.FC<AdminControlCenterProps> = ({
             </section>
           );
         })()}
-
-        {/* 7F. APP CONTROL */}
-        {activeTab === 'app_control' && (
-          <Suspense
-            fallback={
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131924] p-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                Loading App Control Panel...
-              </div>
-            }
-          >
-            {remoteControl ? (
-              <AdminAppControlPanel remoteControl={remoteControl} />
-            ) : (
-              <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-6 text-xs text-amber-900 dark:text-amber-200">
-                Remote App Control controller is initializing. Reload or return to Analytics to retry.
-              </div>
-            )}
-          </Suspense>
-        )}
-
-        {/* 7G. DEV STUDIO & LIVE CODE WORKBENCH */}
-        {activeTab === 'dev_studio' && (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131924] px-4 py-3">
-              <div>
-                <h2 className="font-display text-sm font-bold text-slate-900 dark:text-white">
-                  Secure Dev Studio
-                </h2>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Switch between the Engineering Assistant / Health Inspector and the Live Code Workbench.
-                </p>
-              </div>
-              <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-[#0f141d] p-1">
-                <button
-                  type="button"
-                  onClick={() => setDevStudioSubView('assistant')}
-                  className={`rounded-md px-3 py-1 text-xs font-semibold cursor-pointer ${
-                    devStudioSubView === 'assistant'
-                      ? 'bg-blue-700 text-white'
-                      : 'text-slate-700 dark:text-slate-300'
-                  }`}
-                >
-                  Assistant &amp; Health
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDevStudioSubView('code_editor')}
-                  className={`rounded-md px-3 py-1 text-xs font-semibold cursor-pointer ${
-                    devStudioSubView === 'code_editor'
-                      ? 'bg-blue-700 text-white'
-                      : 'text-slate-700 dark:text-slate-300'
-                  }`}
-                >
-                  Live Code Editor
-                </button>
-              </div>
-            </div>
-            <Suspense
-              fallback={
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131924] p-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                  Loading Dev Studio...
-                </div>
-              }
-            >
-              {devStudioSubView === 'assistant' ? (
-                <AdminDevStudioAssistant
-                  adminEmail={adminEmail}
-                  editorContext={editorContext}
-                  pendingSyncCount={pendingSyncCount}
-                  syncHealth={syncHealth}
-                  failedOpsCount={failedOpsCount}
-                  openReportsCount={openReportsCount}
-                  openTicketsCount={openTicketsCount}
-                  onNotify={notify}
-                />
-              ) : (
-                <LiveCodeEditorPanel
-                  onNotify={notify}
-                  onContextChange={setEditorContext}
-                />
-              )}
-            </Suspense>
-          </div>
-        )}
 
         {activeTab !== 'analytics' && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800 pt-4">

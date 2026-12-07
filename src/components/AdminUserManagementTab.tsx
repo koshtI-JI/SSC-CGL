@@ -9,15 +9,18 @@ import {
   Pencil,
   Plus,
   RefreshCw,
+  RotateCcw,
   Save,
   Search,
   ShieldCheck,
   Trash2,
   Upload,
+  User,
   Users,
   X,
 } from 'lucide-react';
 import {
+  adminResetStudentAccount,
   createNewVipUser,
   deleteVipInvite,
   purgeLegacyPlaintextFieldsFromFirestore,
@@ -45,7 +48,7 @@ import {
   type CanonicalAdminUserRow,
   type DataPortabilityScope,
 } from '../utils/adminCommandCenter';
-import { formatDateTimeShort } from '../utils/examEngine';
+import { formatDateTimeShort, formatSeconds } from '../utils/examEngine';
 
 interface AdminUserManagementTabProps {
   adminEmail: string;
@@ -115,6 +118,9 @@ export const AdminUserManagementTab: React.FC<AdminUserManagementTabProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'revoked'>('all');
   const [confirmDeleteUid, setConfirmDeleteUid] = useState<string | null>(null);
+  const [viewingRow, setViewingRow] = useState<CanonicalAdminUserRow | null>(null);
+  const [confirmResetUid, setConfirmResetUid] = useState<string | null>(null);
+  const [resettingUid, setResettingUid] = useState<string | null>(null);
 
   const [newAdminId, setNewAdminId] = useState(adminEmail);
   const [newAdminPassword, setNewAdminPassword] = useState('');
@@ -273,6 +279,22 @@ export const AdminUserManagementTab: React.FC<AdminUserManagementTabProps> = ({
       onNotify('ok', `Removed VIP invite for ${row.displayName} (${row.loginId}).`);
     } catch (err) {
       onNotify('err', err instanceof Error ? err.message : 'Failed to remove VIP student.');
+    }
+  };
+
+  const handleConfirmResetAccount = async (row: CanonicalAdminUserRow) => {
+    setResettingUid(row.uid);
+    try {
+      const res = await adminResetStudentAccount(row.uid, adminEmail || 'admin');
+      setConfirmResetUid(null);
+      onNotify(
+        'ok',
+        `Reset ${row.displayName} (${row.loginId}): cleared ${res.clearedAttempts} attempt(s) and ${res.clearedVault} revision item(s). Login credentials & permanent daily logs preserved.`
+      );
+    } catch (err) {
+      onNotify('err', err instanceof Error ? err.message : 'Failed to reset student account.');
+    } finally {
+      setResettingUid(null);
     }
   };
 
@@ -721,8 +743,40 @@ export const AdminUserManagementTab: React.FC<AdminUserManagementTabProps> = ({
                                 Keep
                               </button>
                             </div>
+                          ) : confirmResetUid === row.uid ? (
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={resettingUid === row.uid}
+                                onClick={() => void handleConfirmResetAccount(row)}
+                                className="rounded bg-amber-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
+                              >
+                                {resettingUid === row.uid ? 'Resetting...' : 'Confirm Reset'}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={resettingUid === row.uid}
+                                onClick={() => setConfirmResetUid(null)}
+                                className="rounded border border-slate-300 dark:border-slate-700 px-2 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            </div>
                           ) : (
-                            <div className="inline-flex items-center gap-2.5">
+                            <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setConfirmDeleteUid(null);
+                                  setConfirmResetUid(null);
+                                  setViewingRow(row);
+                                }}
+                                aria-label={`View Profile for ${row.displayName}`}
+                                className="inline-flex items-center gap-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#16213A] px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                              >
+                                <User className="h-3 w-3" aria-hidden="true" />
+                                <span>View Profile</span>
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => handleSelectEditRow(row)}
@@ -733,8 +787,23 @@ export const AdminUserManagementTab: React.FC<AdminUserManagementTabProps> = ({
                               </button>
                               <button
                                 type="button"
+                                onClick={() => {
+                                  setConfirmDeleteUid(null);
+                                  setConfirmResetUid(row.uid);
+                                }}
+                                aria-label={`Reset Account for ${row.displayName}`}
+                                className="inline-flex items-center gap-1 rounded border border-amber-300 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/30 px-2 py-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/50 cursor-pointer"
+                              >
+                                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                                <span>Reset Account</span>
+                              </button>
+                              <button
+                                type="button"
                                 aria-label={`Remove ${row.displayName}`}
-                                onClick={() => setConfirmDeleteUid(row.uid)}
+                                onClick={() => {
+                                  setConfirmResetUid(null);
+                                  setConfirmDeleteUid(row.uid);
+                                }}
                                 className="text-slate-500 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 cursor-pointer"
                               >
                                 <Trash2 className="h-4 w-4 inline" aria-hidden="true" />
@@ -753,6 +822,7 @@ export const AdminUserManagementTab: React.FC<AdminUserManagementTabProps> = ({
             <div className="md:hidden space-y-3">
               {filteredRows.map((row) => {
                 const confirmingDelete = confirmDeleteUid === row.uid;
+                const confirmingReset = confirmResetUid === row.uid;
                 return (
                   <div
                     key={row.uid}
@@ -792,7 +862,15 @@ export const AdminUserManagementTab: React.FC<AdminUserManagementTabProps> = ({
                       </span>
                       <span>{row.hasPasswordHash ? 'SHA-256 Active' : 'Needs Password'}</span>
                     </div>
-                    <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                    <div className="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                      <button
+                        type="button"
+                        onClick={() => setViewingRow(row)}
+                        className="inline-flex items-center gap-1 rounded border border-slate-300 dark:border-slate-700 px-2.5 py-1 font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                      >
+                        <User className="h-3 w-3" aria-hidden="true" />
+                        <span>View Profile</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => handleSelectEditRow(row)}
@@ -801,7 +879,25 @@ export const AdminUserManagementTab: React.FC<AdminUserManagementTabProps> = ({
                         <Pencil className="h-3 w-3" aria-hidden="true" />
                         <span>Edit</span>
                       </button>
-                      {confirmingDelete ? (
+                      {confirmingReset ? (
+                        <>
+                          <button
+                            type="button"
+                            disabled={resettingUid === row.uid}
+                            onClick={() => void handleConfirmResetAccount(row)}
+                            className="rounded bg-amber-600 px-2.5 py-1 font-semibold text-white cursor-pointer disabled:opacity-50"
+                          >
+                            {resettingUid === row.uid ? 'Resetting...' : 'Confirm Reset'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmResetUid(null)}
+                            className="rounded border border-slate-300 dark:border-slate-700 px-2 py-1 font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </>
+                      ) : confirmingDelete ? (
                         <>
                           <button
                             type="button"
@@ -819,13 +915,23 @@ export const AdminUserManagementTab: React.FC<AdminUserManagementTabProps> = ({
                           </button>
                         </>
                       ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteUid(row.uid)}
-                          className="rounded border border-red-200 dark:border-red-900/50 px-2.5 py-1 font-semibold text-red-700 dark:text-red-400 cursor-pointer"
-                        >
-                          Delete
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmResetUid(row.uid)}
+                            className="inline-flex items-center gap-1 rounded border border-amber-300 dark:border-amber-800/70 px-2.5 py-1 font-semibold text-amber-800 dark:text-amber-300 cursor-pointer"
+                          >
+                            <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                            <span>Reset Account</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteUid(row.uid)}
+                            className="rounded border border-red-200 dark:border-red-900/50 px-2.5 py-1 font-semibold text-red-700 dark:text-red-400 cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>
@@ -835,6 +941,108 @@ export const AdminUserManagementTab: React.FC<AdminUserManagementTabProps> = ({
           </>
         )}
       </section>
+
+      {viewingRow && (() => {
+        const stu = students.find((s) => s.uid === viewingRow.uid);
+        const lb = leaderboard.find((l) => l.uid === viewingRow.uid);
+        const masteryCount = stu?.syllabusMastery ? Object.keys(stu.syllabusMastery).length : 0;
+        const selectedTierLabel = stu?.selectedTier === 'tier2' ? 'Tier 2 (Mains)' : 'Tier 1 (Prelims)';
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Student Profile: ${viewingRow.displayName}`}
+          >
+            <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 shadow-2xl space-y-4 text-xs">
+              <div className="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+                <div>
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+                    Slot #{viewingRow.slotNumber} · VIP Aspirant Profile
+                  </span>
+                  <h3 className="mt-0.5 font-display text-lg font-bold text-slate-900 dark:text-white">
+                    {viewingRow.displayName}
+                  </h3>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">{viewingRow.targetPost}</p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close student profile modal"
+                  onClick={() => setViewingRow(null)}
+                  className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1020] p-3">
+                  <div className="text-[10px] font-semibold uppercase text-slate-500">Login ID</div>
+                  <div className="mt-0.5 font-mono font-bold text-slate-900 dark:text-slate-100">
+                    {viewingRow.loginId}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1020] p-3">
+                  <div className="text-[10px] font-semibold uppercase text-slate-500">Immutable UID</div>
+                  <div className="mt-0.5 font-mono text-[11px] text-slate-800 dark:text-slate-200 break-all">
+                    {viewingRow.uid}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1020] p-3">
+                  <div className="text-[10px] font-semibold uppercase text-slate-500">Exam Tier &amp; Goal</div>
+                  <div className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100">
+                    {selectedTierLabel} · {stu?.dailyQuestionTarget ?? 100} Qs/day
+                  </div>
+                </div>
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1020] p-3">
+                  <div className="text-[10px] font-semibold uppercase text-slate-500">Status &amp; Presence</div>
+                  <div className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100 capitalize">
+                    {viewingRow.active ? 'Active' : 'Revoked'} · {viewingRow.presenceStatus.replace('_', ' ')}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1020] p-3">
+                  <div className="text-[10px] font-semibold uppercase text-slate-500">Total XP &amp; Tests</div>
+                  <div className="mt-0.5 font-mono font-bold text-blue-700 dark:text-blue-400">
+                    {viewingRow.totalXp} XP · {viewingRow.testsAttempted} tests
+                  </div>
+                </div>
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1020] p-3">
+                  <div className="text-[10px] font-semibold uppercase text-slate-500">Best Score &amp; Accuracy</div>
+                  <div className="mt-0.5 font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                    Best {viewingRow.bestScore} · {viewingRow.avgAccuracy}% avg
+                  </div>
+                </div>
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1020] p-3">
+                  <div className="text-[10px] font-semibold uppercase text-slate-500">Total Time Logged</div>
+                  <div className="mt-0.5 font-mono font-semibold text-slate-900 dark:text-slate-100">
+                    {formatSeconds(lb?.totalTimeSec ?? 0)}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1020] p-3">
+                  <div className="text-[10px] font-semibold uppercase text-slate-500">Syllabus &amp; Last Updated</div>
+                  <div className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100">
+                    {masteryCount} topic(s) ·{' '}
+                    {viewingRow.updatedAtMs > 0 ? formatDateTimeShort(viewingRow.updatedAtMs) : 'N/A'}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Resetting clears attempts, XP &amp; vault while keeping login credentials and permanent daily logs.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setViewingRow(null)}
+                  className="rounded-lg bg-slate-900 dark:bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-slate-800 dark:hover:bg-blue-600 cursor-pointer shrink-0"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       <aside className="space-y-6 lg:col-span-5">
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 space-y-3">

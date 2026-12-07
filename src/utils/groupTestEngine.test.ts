@@ -12,6 +12,21 @@ import {
   rankGroupResults,
   type GroupRoomDoc,
 } from './groupTestEngine';
+import {
+  GROUP_PAPER_SENTINEL_ID,
+  buildGroupPaperPayload,
+  buildGroupPaperQuestionIds,
+  buildGroupRoomMutableUpdatePayload,
+  buildGroupRoomPayload,
+  buildParticipantMutableUpdatePayload,
+  buildParticipantPayload,
+  buildSubmissionPayload,
+  deriveDeterministicGroupRoomId,
+  isValidFirestoreRuleId,
+  sanitizeFirestoreActorId,
+} from './groupFirestorePayload';
+import { GroupRoomHub } from '../../server/groupRoomHub';
+import type { GithubGatewayStore } from '../../server/githubGatewayStore';
 
 const SAMPLE_QS: QuestionDoc[] = [
   {
@@ -273,3 +288,147 @@ test('buildFullGroupStandings lists ranked submitted members top-to-bottom plus 
   assert.equal(standings.rows[2].submitted, false);
   assert.equal(standings.rows[2].rank, null);
 });
+
+test('buildGroupPaperPayload handles 131-char static bank IDs and avoids V2-only fields', () => {
+  const longStaticId =
+    'bank_tier1_ga_polity__which_article_of_the_indian_constitution_deals_with_special_address_by_the_president_in_parliament_question_01';
+  assert.ok(longStaticId.length > 128);
+  assert.equal(isValidFirestoreRuleId(longStaticId), false);
+
+  const ids = buildGroupPaperQuestionIds([longStaticId, 'gq1']);
+  assert.equal(ids[0], GROUP_PAPER_SENTINEL_ID);
+  assert.equal(isValidFirestoreRuleId(ids[0]), true);
+  assert.deepEqual(ids, [GROUP_PAPER_SENTINEL_ID, longStaticId, 'gq1']);
+
+  const payload = buildGroupPaperPayload(
+    {
+      title: 'Static GA Clash',
+      subjectScope: 'ga',
+      durationMinutes: 12,
+      positiveMarks: 2,
+      negativeMarks: 0.5,
+      questionIds: [longStaticId, 'gq1'],
+      topicTag: 'Polity',
+      createdBy: 'omkoshti2@gmail.com',
+    },
+    'SERVER_TS'
+  );
+
+  assert.equal(payload.questionCount, 3);
+  assert.deepEqual(payload.questionIds, [GROUP_PAPER_SENTINEL_ID, longStaticId, 'gq1']);
+  assert.equal(payload.published, false);
+  assert.equal('assessmentType' in payload, false);
+  assert.equal('expiresAtMs' in payload, false);
+  assert.equal(isValidFirestoreRuleId(String(payload.createdBy)), true);
+  assert.equal(sanitizeFirestoreActorId('omkoshti2@gmail.com'), 'omkoshti2_gmail_com');
+});
+
+test('mutable group room and participant update payloads exclude immutable rule keys', () => {
+  const room = makeRoom({
+    status: 'running',
+    startedAtMs: 1_700_000_000_000,
+    endsAtMs: 1_700_000_600_000,
+    updatedAtMs: 1_700_000_010_000,
+  });
+
+  const createPayload = buildGroupRoomPayload(makeRoom(), true, 'SERVER_TS');
+  assert.equal(createPayload.createdAt, 'SERVER_TS');
+  assert.equal(createPayload.updatedAt, 'SERVER_TS');
+
+  const mutableRoomKeys = Object.keys(buildGroupRoomMutableUpdatePayload(room, 'SERVER_TS'));
+  const allowedRoomKeys = new Set([
+    'status',
+    'startedAt',
+    'startedAtMs',
+    'endsAtMs',
+    'completedAtMs',
+    'updatedAtMs',
+    'updatedAt',
+  ]);
+  for (const key of mutableRoomKeys) {
+    assert.ok(allowedRoomKeys.has(key), `Unexpected mutable room key: ${key}`);
+  }
+  assert.equal('createdAt' in buildGroupRoomMutableUpdatePayload(room, 'SERVER_TS'), false);
+  assert.equal('roomId' in buildGroupRoomMutableUpdatePayload(room, 'SERVER_TS'), false);
+
+  const partCreate = buildParticipantPayload(room.roomId, room.participants[0], 'SERVER_TS');
+  assert.equal(partCreate.roomId, room.roomId);
+
+  const mutablePartPayload = buildParticipantMutableUpdatePayload(room.participants[0], 'SERVER_TS');
+  const allowedParticipantKeys = new Set([
+    'displayName',
+    'ready',
+    'connected',
+    'submissionStatus',
+    'submittedAtMs',
+    'lastSeenAtMs',
+    'updatedAt',
+  ]);
+  for (const key of Object.keys(mutablePartPayload)) {
+    assert.ok(allowedParticipantKeys.has(key), `Unexpected mutable participant key: ${key}`);
+  }
+  assert.equal('joinedAtMs' in mutablePartPayload, false);
+  assert.equal('isHost' in mutablePartPayload, false);
+
+  const subPayload = buildSubmissionPayload(
+    room,
+    {
+      uid: 'student_a',
+      displayName: 'Host A',
+      rank: 1,
+      tied: false,
+      score: 4,
+      maxScore: 4,
+      accuracy: 100,
+      correctCount: 2,
+      wrongCount: 0,
+      skippedCount: 0,
+      totalTimeSec: 30,
+      completionStatus: 'submitted',
+      sectionStats: {
+        quant: { correct: 1, wrong: 0, skipped: 0, timeSec: 15 },
+        reasoning: { correct: 0, wrong: 0, skipped: 0, timeSec: 0 },
+        english: { correct: 0, wrong: 0, skipped: 0, timeSec: 0 },
+        ga: { correct: 1, wrong: 0, skipped: 0, timeSec: 15 },
+      },
+      topicBreakdown: {},
+      submittedAtMs: 1_700_000_030_000,
+    },
+    'SERVER_TS'
+  );
+  assert.equal(subPayload.submittedAt, 'SERVER_TS');
+  assert.equal(subPayload.updatedAt, 'SERVER_TS');
+});
+
+test('GroupRoomHub.createRoom produces deterministic grp_<CODE> roomId for direct Firestore getDoc lookup', async () => {
+  const storeStub = {
+    listLocalDocsInPrefix: () => [],
+    writeDoc: async () => ({ ok: true }),
+    deleteDoc: async () => ({ ok: true }),
+  } as unknown as GithubGatewayStore;
+  const hub = new GroupRoomHub(storeStub);
+
+  const res = await hub.createRoom({
+    actor: { uid: 'student_om', loginId: 'omkoshti2@gmail.com', displayName: 'Om Koshti', role: 'student' },
+    config: {
+      title: 'Deterministic ID Test',
+      mode: 'live',
+      scope: 'full',
+      subjectScope: 'full',
+      questionIds: ['gq1', 'gq2'],
+      questionCount: 2,
+      durationMinutes: 10,
+      positiveMarks: 2,
+      negativeMarks: 0.5,
+      maxParticipants: 4,
+      revealExplanationsAfterCompletion: true,
+    },
+    lockedQuestions: SAMPLE_QS,
+  });
+
+  assert.equal(res.ok, true);
+  assert.ok(res.room);
+  assert.equal(res.room.roomId, deriveDeterministicGroupRoomId(res.room.roomCode));
+  assert.equal(isValidFirestoreRuleId(res.room.roomId), true);
+});
+

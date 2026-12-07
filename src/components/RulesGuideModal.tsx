@@ -87,10 +87,10 @@ export const RulesGuideModal: React.FC<RulesGuideModalProps> = ({
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                 <span>
-                  <strong>Mandatory &gt;80% Attempt Threshold:</strong> XP points are ONLY credited when you
-                  attempt <strong>more than 80% of the total questions</strong> in a test. Submissions
-                  at or below 80% yield <strong>0 XP</strong>, do not update the Leaderboard, and move into
-                  your Pending folder.
+                  <strong>Mandatory &ge;60% Correct Completion Rule:</strong> A test is ONLY marked Completed
+                  and awards XP when at least <strong>60% of questions are answered correctly</strong>.
+                  Submissions below 60% correct still display full solutions in review, yield <strong>0 XP</strong>,
+                  do not mark the test Completed, and expire from Recent Submissions after 24 hours.
                 </span>
               </li>
               <li className="flex items-start gap-2">
@@ -167,8 +167,8 @@ export const RulesGuideModal: React.FC<RulesGuideModalProps> = ({
               <li>
                 • <strong>Skipped Questions &amp; Incomplete Tests:</strong> Leaving questions skipped
                 means the test is never labelled 100% Complete. Any skipped questions route to your{' '}
-                <strong>Revision Vault</strong>, and paused or &le;80% tests stay in your{' '}
-                <strong>Pending</strong> folder until you finish them.
+                <strong>Revision Vault</strong>, and paused or &lt;60%-correct tests stay in your{' '}
+                <strong>Pending</strong> folder until you score 60%+ correct.
               </li>
             </ul>
           </section>
@@ -209,8 +209,8 @@ export const RulesGuideModal: React.FC<RulesGuideModalProps> = ({
           <div className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/60 px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300">
             <ShieldAlert className="h-4 w-4 text-slate-600 dark:text-slate-400 shrink-0" aria-hidden="true" />
             <span>
-              By signing in to Path to CGL, you agree to follow fair test conduct, the &gt;80% XP
-              threshold, and automatic session lock rules.
+              By signing in to Path to CGL, you agree to follow fair test conduct, the &ge;60% correct
+              completion rule, and automatic session lock rules.
             </span>
           </div>
         </div>

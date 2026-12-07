@@ -23,11 +23,15 @@ import type { OneTimeGuestSession } from '../utils/guestSession';
 import {
   connectGroupRoomWebSocket,
   fetchGroupRoomRemote,
+  isGatewayFallbackStatus,
   setGroupReadyRemote,
   submitGroupAttemptRemote,
 } from '../storage/groupTestClient';
 import {
+  fetchGroupRoomFromFirestore,
   mergeFirestoreRoomSnapshot,
+  setGroupReadyInFirestore,
+  submitGroupAttemptInFirestore,
   subscribeGroupRoomFirestore,
   syncGroupSubmissionToFirestore,
   syncParticipantToFirestore,
@@ -78,8 +82,15 @@ export const GuestGroupExamShell: React.FC<GuestGroupExamShellProps> = ({
       setRoom(res.room);
       return res.room;
     }
+    if (isGatewayFallbackStatus(res.statusCode)) {
+      const fsRes = await fetchGroupRoomFromFirestore(guestSession.roomId, room.lockedQuestions);
+      if (fsRes.ok && fsRes.room) {
+        setRoom(fsRes.room);
+        return fsRes.room;
+      }
+    }
     return null;
-  }, [guestSession.roomId, guestSession.token]);
+  }, [guestSession.roomId, guestSession.token, room.lockedQuestions]);
 
   // Real-time WebSocket subscription (primary transport)
   useEffect(() => {
@@ -157,14 +168,32 @@ export const GuestGroupExamShell: React.FC<GuestGroupExamShellProps> = ({
     try {
       const nextReady = !myParticipant.ready;
       const res = await setGroupReadyRemote(room.roomId, nextReady, guestSession.token);
-      if (!res.ok || !res.room) {
+      let updatedRoom = res.ok ? res.room : undefined;
+      let updatedViaFirestore = false;
+      if (!updatedRoom && isGatewayFallbackStatus(res.statusCode)) {
+        const fsReady = await setGroupReadyInFirestore({
+          room,
+          uid: guestSession.guestUid,
+          ready: nextReady,
+        });
+        if (fsReady.ok && fsReady.room) {
+          updatedRoom = fsReady.room;
+          updatedViaFirestore = true;
+        } else {
+          setErrorMsg(fsReady.error || res.error || 'Could not update Ready status.');
+          return;
+        }
+      }
+      if (!updatedRoom) {
         setErrorMsg(res.error || 'Could not update Ready status.');
         return;
       }
-      setRoom(res.room);
-      const updatedMe = res.room.participants.find((p) => p.uid === guestSession.guestUid);
-      if (updatedMe) {
-        void syncParticipantToFirestore(room.roomId, updatedMe);
+      setRoom(updatedRoom);
+      if (!updatedViaFirestore) {
+        const updatedMe = updatedRoom.participants.find((p) => p.uid === guestSession.guestUid);
+        if (updatedMe) {
+          void syncParticipantToFirestore(updatedRoom.roomId, updatedMe);
+        }
       }
     } finally {
       setReadyBusy(false);
@@ -202,27 +231,50 @@ export const GuestGroupExamShell: React.FC<GuestGroupExamShellProps> = ({
           groupLiveSyncConnected={wsState === 'connected'}
           onGroupRoomRefresh={refreshRoomFromServer}
           onGroupExamSubmitted={async ({ responses, totalTimeSec, autoSubmitted }) => {
+            const effectiveScoring = {
+              ...scoringConfig,
+              pointsPerCorrect: room.config.positiveMarks,
+              negativeMarks: room.config.negativeMarks,
+            };
             const res = await submitGroupAttemptRemote({
               roomId: room.roomId,
               responses,
               totalTimeSec,
-              scoringConfig: {
-                ...scoringConfig,
-                pointsPerCorrect: room.config.positiveMarks,
-                negativeMarks: room.config.negativeMarks,
-              },
+              scoringConfig: effectiveScoring,
               autoSubmitted,
               tokenOverride: guestSession.token,
             });
-            if (!res.ok || !res.room) {
+            let finalRoom = res.ok ? res.room : undefined;
+            let submittedViaFirestore = false;
+            if (!finalRoom && isGatewayFallbackStatus(res.statusCode)) {
+              const fsSub = await submitGroupAttemptInFirestore({
+                room,
+                uid: guestSession.guestUid,
+                displayName: guestSession.displayName,
+                isGuest: true,
+                responses,
+                totalTimeSec,
+                scoringConfig: effectiveScoring,
+                autoSubmitted,
+              });
+              if (fsSub.ok && fsSub.room) {
+                finalRoom = fsSub.room;
+                submittedViaFirestore = true;
+              } else {
+                throw new Error(fsSub.error || res.error || 'Failed to save your group exam submission.');
+              }
+            }
+            if (!finalRoom) {
               throw new Error(res.error || 'Failed to save your group exam submission.');
             }
-            setRoom(res.room);
-            const myResult = res.room.results?.[guestSession.guestUid];
-            if (myResult) {
-              void syncGroupSubmissionToFirestore(res.room, myResult);
+            setRoom(finalRoom);
+            if (!submittedViaFirestore) {
+              const myResult = finalRoom.results?.[guestSession.guestUid];
+              if (myResult) {
+                void syncGroupSubmissionToFirestore(finalRoom, myResult);
+              }
             }
-            return res.room;
+            return finalRoom;
           }}
           onExit={() => void onEndGuestSession()}
         />

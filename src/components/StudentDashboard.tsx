@@ -42,19 +42,27 @@ import {
   cacheAllPublishedMocksForOffline,
   claimTaskBonusXp,
   createSmartPracticeTest,
-  createSmartTopicTest,
   createTier1FullMock,
   createTier2FullMock,
   creditPopupQuizRewardXp,
   ensureDailyAutomationSuite,
   fetchAllQuestionsOnce,
-  SmartTopicShortfallError,
+  saveDynamicQuestionsBatch,
   updateStudentGamificationState,
+  updateStudentTierAndGoal,
 } from '../lib/firestoreService';
+import {
+  getHybridQuestions,
+  loadLocalMockDetail,
+  loadLocalMockManifest,
+  loadStaticQuestionsForTier,
+} from '../lib/questionService';
 import {
   SUBJECT_LABELS,
   type CohortAvatarProfile,
   type CohortTaskDoc,
+  type CorrectedQuestionOverrideDoc,
+  type DailyStatsDoc,
   type LeaderboardEntry,
   type MockTestDoc,
   type PhysicalChecklistState,
@@ -83,6 +91,7 @@ import {
   applyActivityMultiplier,
   buildAdaptiveQuestionSelection,
   buildDailySectionalTestId,
+  computeDailyDashboardStats,
   computeLifetimeStudentStats,
   computeRankTierFromStep,
   computeStudentRankTier,
@@ -92,12 +101,14 @@ import {
   formatWelcomeTitle,
   getAttemptCompletionPercent,
   getAttemptStatusLabel,
-  getLocalDateKey,
+  getIstDateKey,
   getQualifyingTestsForTask,
   isAttemptComplete,
   isDailyMockTest,
   isDailySectionalTest,
+  isMockExpired,
   isTaskExpired,
+  isWithinLast24h,
   rankLeaderboard,
   summarizeCompletedTests,
   summarizePendingTests,
@@ -110,10 +121,12 @@ import {
   type OfflineReadinessSummary,
 } from '../utils/indexedDbStore';
 import {
+  applyCorrectedQuestionOverrides,
   POPUP_QUIZ_ACTIVE_INTERVAL_MS,
   pickPopupRewardQuestions,
   shouldTriggerPopupQuiz,
 } from '../utils/sessionAndOverrides';
+import { isCoreExamPoolQuestion } from '../utils/sscExamIntelligence';
 import {
   DEFAULT_PLATFORM_CONFIG,
   type PlatformConfig,
@@ -213,6 +226,9 @@ interface StudentDashboardProps {
   student: StudentProfile;
   tests: MockTestDoc[];
   questions?: QuestionDoc[];
+  dynamicQuestions?: QuestionDoc[];
+  correctedOverrides?: Record<string, CorrectedQuestionOverrideDoc>;
+  dailyStatsByDate?: Record<string, DailyStatsDoc>;
   leaderboard: LeaderboardEntry[];
   cohortProfiles?: CohortAvatarProfile[];
   attempts: TestAttemptDoc[];
@@ -246,6 +262,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   student,
   tests,
   questions = [],
+  dynamicQuestions = [],
+  correctedOverrides,
+  dailyStatsByDate,
   leaderboard,
   cohortProfiles = [],
   attempts,
@@ -277,6 +296,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const [activeTab, setActiveTab] = useState<StudentTabId>(initialInviteCode ? 'groups' : 'overview');
   const [tabHistory, setTabHistory] = useState<StudentTabId[]>([]);
   const [localQuestionPool, setLocalQuestionPool] = useState<QuestionDoc[]>(questions);
+  const [staticTierQuestions, setStaticTierQuestions] = useState<QuestionDoc[]>([]);
+  const [localMocks, setLocalMocks] = useState<MockTestDoc[]>([]);
+  const [globalSearchInitialQuery, setGlobalSearchInitialQuery] = useState('');
 
   useEffect(() => {
     if (questions.length > 0) {
@@ -350,12 +372,19 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const [popupQuizOpen, setPopupQuizOpen] = useState(false);
   const [popupQuizQuestions, setPopupQuizQuestions] = useState<QuestionDoc[]>([]);
   const [dailyGoal, setDailyGoal] = useState<number>(() => {
+    const profileGoal = Number(student.dailyQuestionTarget);
+    if (Number.isFinite(profileGoal) && profileGoal >= 100 && profileGoal <= 1000) {
+      return Math.round(profileGoal);
+    }
     try {
       const saved = Number(localStorage.getItem(`getcgl_daily_goal_${student.uid}`));
-      return saved === 25 || saved === 50 || saved === 100 ? saved : 50;
+      if (Number.isFinite(saved) && saved >= 100 && saved <= 1000) {
+        return Math.round(saved);
+      }
     } catch {
-      return 50;
+      // Ignore storage read error
     }
+    return 100;
   });
   const [rankPromotion, setRankPromotion] = useState<{ from: RankTierInfo; to: RankTierInfo } | null>(
     null
@@ -369,8 +398,60 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const [pracBusy, setPracBusy] = useState(false);
   const [pracError, setPracError] = useState<string | null>(null);
 
-  // Feature 2: Tier-I / Tier-II Exam Engine Toggle State (SSC CGL 2026)
-  const [selectedTier, setSelectedTier] = useState<'tier1' | 'tier2'>('tier1');
+  // Feature 2: Strict Tier-I / Tier-II Separation (SSC CGL 2026)
+  const [selectedTier, setSelectedTier] = useState<'tier1' | 'tier2'>(
+    student.selectedTier === 'tier2' ? 'tier2' : 'tier1'
+  );
+  useEffect(() => {
+    if (student.selectedTier === 'tier1' || student.selectedTier === 'tier2') {
+      setSelectedTier(student.selectedTier);
+    }
+  }, [student.selectedTier]);
+
+  useEffect(() => {
+    let alive = true;
+    void Promise.all([
+      loadStaticQuestionsForTier(selectedTier, 'all', correctedOverrides),
+      loadLocalMockManifest(selectedTier),
+    ]).then(([qs, mocks]) => {
+      if (!alive) return;
+      setStaticTierQuestions(qs);
+      setLocalMocks(mocks);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [selectedTier, correctedOverrides]);
+
+  const mergedQuestionPool = useMemo(() => {
+    const map = new Map<string, QuestionDoc>();
+    for (const q of staticTierQuestions) map.set(q.id, q);
+    for (const q of localQuestionPool) map.set(q.id, q);
+    for (const q of dynamicQuestions) map.set(q.id, q);
+    const combined = correctedOverrides
+      ? applyCorrectedQuestionOverrides(Array.from(map.values()), correctedOverrides)
+      : Array.from(map.values());
+    if (selectedTier === 'tier1') {
+      return combined.filter(
+        (q) =>
+          q.verificationStatus !== 'rejected' &&
+          q.examTier !== 'tier2' &&
+          isCoreExamPoolQuestion(q, 'tier1')
+      );
+    }
+    return combined.filter((q) => q.verificationStatus !== 'rejected');
+  }, [staticTierQuestions, localQuestionPool, dynamicQuestions, correctedOverrides, selectedTier]);
+
+  const handleTierChange = (nextTier: 'tier1' | 'tier2') => {
+    if (nextTier === selectedTier) return;
+    setSelectedTier(nextTier);
+    setTier1Error(null);
+    setSmartTopicError(null);
+    setSmartTopicShortfall(null);
+    void updateStudentTierAndGoal(student.uid, { selectedTier: nextTier });
+    onProfileUpdated?.({ ...student, selectedTier: nextTier });
+  };
+
   const [tier2Preset, setTier2Preset] = useState<
     'paper1_section1' | 'paper1_section2' | 'compact_100' | 'paper2_statistics' | 'paper3_finance'
   >('paper1_section1');
@@ -392,6 +473,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     subject: SubjectKey;
     availableCount: number;
     requestedCount: number;
+    availableQuestions: QuestionDoc[];
+    fallbackMessage: string | null;
   } | null>(null);
 
   // Feature 4: Dream Post & Inspector Checklist Saving State
@@ -592,12 +675,44 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const selectedMissionTask =
     tasks.find((t) => t.id === selectedMissionTaskId && t.active) ?? null;
 
-  const todayDateKey = getLocalDateKey();
+  const todayDateKey = getIstDateKey();
   const todayDailyTestId = `${DAILY_MOCK_PREFIX}${todayDateKey}`;
   const completedTestIdsSet = useMemo(
     () => new Set(attempts.filter(isAttemptComplete).map((a) => a.testId)),
     [attempts]
   );
+
+  // Combine live Firestore tests (excluding expired mocks & Tier 2 when Tier 1 is active) + 100 local offline mocks
+  const combinedAvailableTests = useMemo(() => {
+    const byId = new Map<string, MockTestDoc>();
+    for (const t of tests) {
+      if (isMockExpired(t)) continue;
+      if (selectedTier === 'tier1' && (t.examTier === 'tier2' || t.assessmentType === 'tier2_full_mock')) {
+        continue;
+      }
+      byId.set(t.id, t);
+    }
+    for (const lm of localMocks) {
+      if (selectedTier === 'tier1' && lm.examTier === 'tier2') continue;
+      if (!byId.has(lm.id)) byId.set(lm.id, lm);
+    }
+    return Array.from(byId.values());
+  }, [tests, localMocks, selectedTier]);
+
+  const launchMaybeLocalTest = async (test: MockTestDoc, incompleteAttemptId?: string) => {
+    if (/^mock_\d+$/i.test(test.id) && onStartTopicTest) {
+      const detail = await loadLocalMockDetail(test.id, correctedOverrides);
+      if (detail && detail.questions.length > 0) {
+        onStartTopicTest(detail.test, detail.questions);
+        return;
+      }
+    }
+    if (incompleteAttemptId && onResumeIncompleteAttempt) {
+      onResumeIncompleteAttempt(test, incompleteAttemptId);
+      return;
+    }
+    onStartTest(test);
+  };
 
   const draftByTestId = useMemo(
     () => new Map(testDrafts.map((d) => [d.testId, d])),
@@ -605,8 +720,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   );
 
   const pendingSummaryList = useMemo(
-    () => summarizePendingTests({ tests, attempts, drafts: testDrafts }),
-    [tests, attempts, testDrafts]
+    () => summarizePendingTests({ tests: combinedAvailableTests, attempts, drafts: testDrafts }),
+    [combinedAvailableTests, attempts, testDrafts]
   );
 
   const incompleteAttemptByTestId = useMemo(() => {
@@ -621,20 +736,20 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
   const pendingTestsCount = pendingSummaryList.length;
 
-  const todayDailyTestRaw = tests.find((t) => t.id === todayDailyTestId) ?? null;
+  const todayDailyTestRaw = combinedAvailableTests.find((t) => t.id === todayDailyTestId) ?? null;
   const todayDailyTest =
     todayDailyTestRaw && !completedTestIdsSet.has(todayDailyTestRaw.id) ? todayDailyTestRaw : null;
   const todayDailyTestCompleted = Boolean(
     todayDailyTestRaw && completedTestIdsSet.has(todayDailyTestRaw.id)
   );
   const todayDailySectionals = (['quant', 'reasoning', 'english', 'ga'] as const)
-    .map((sub) => tests.find((t) => t.id === buildDailySectionalTestId(sub, todayDateKey)))
+    .map((sub) => combinedAvailableTests.find((t) => t.id === buildDailySectionalTestId(sub, todayDateKey)))
     .filter((t): t is MockTestDoc => Boolean(t && !completedTestIdsSet.has(t.id)));
 
   const completedGroupsCount = summarizeCompletedTests(attempts, tests).length;
   const activeAvailableTests = useMemo(
-    () => tests.filter((t) => !completedTestIdsSet.has(t.id)),
-    [tests, completedTestIdsSet]
+    () => combinedAvailableTests.filter((t) => !completedTestIdsSet.has(t.id)),
+    [combinedAvailableTests, completedTestIdsSet]
   );
 
   const filteredTests = (
@@ -667,6 +782,17 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const pendingVaultCount = revisionItems.filter((r) => !r.mastered).length;
 
   const lifetimeStats = useMemo(() => computeLifetimeStudentStats(attempts), [attempts]);
+  const dailyStats = useMemo(
+    () =>
+      computeDailyDashboardStats({
+        uid: student.uid,
+        attempts,
+        sessionLogs,
+        dailyStatsByDate,
+        liveOverride: liveSessionOverride,
+      }),
+    [student.uid, attempts, sessionLogs, dailyStatsByDate, liveSessionOverride]
+  );
   const rankTier = useMemo(
     () =>
       computeStudentRankTier({
@@ -743,57 +869,75 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     setPracError(null);
     setPracBusy(true);
     try {
-      const bankQuestions = await fetchAllQuestionsOnce();
-      let freshAiIds: string[] = [];
-
-      if (platformConfig.aiTutorEnabled && includeAiFresh && pracScope !== 'ga') {
-        try {
-          const data =
-            pracScope === 'full'
-              ? await aiGenerateDailyPack({
-                  dateKey: `prac_${Date.now()}`,
-                  perSubject: Math.max(1, Math.min(3, Math.ceil(pracCount / 8))),
-                  timeoutMs: 12_000,
-                })
-              : await aiGenerateQuestions({
-                  subject: pracScope,
-                  topic: 'SSC CGL High-Yield Practice',
-                  difficulty: 'medium',
-                  count: Math.min(8, pracCount),
-                  timeoutMs: 12_000,
-                });
-          if (Array.isArray(data.questions) && data.questions.length > 0) {
-            const saved = await addQuestionsBatchWithIds(data.questions as QuestionInput[], student.uid);
-            freshAiIds = saved.ids;
-          }
-        } catch {
-          // Continue cleanly with Bank + Vault questions if AI call times out or fails
-        }
-      }
-
+      const bankQuestions = mergedQuestionPool.length > 0 ? mergedQuestionPool : await fetchAllQuestionsOnce();
       const recentAttemptedTestQIds = new Set<string>();
       for (const att of attempts.slice(0, 5)) {
         const matched = tests.find((t) => t.id === att.testId);
         matched?.questionIds.forEach((qid) => recentAttemptedTestQIds.add(qid));
       }
 
-      const neededFromBank = Math.max(0, pracCount - freshAiIds.length);
-      const selected =
-        neededFromBank > 0
-          ? buildAdaptiveQuestionSelection({
-              allQuestions: bankQuestions,
-              revisionItems,
-              recentQuestionIds: recentAttemptedTestQIds,
-              subjectScope: pracScope,
-              count: neededFromBank,
-              includeRevisionVault: includeVaultInPrac,
-              includeMasteredVault: true,
-              seedKey: `${student.uid}_${Date.now()}`,
-            })
-          : { questionIds: [], revisionCount: 0, freshCount: 0 };
+      // Bank-first selection (preserves AI tokens; invokes AI only on actual shortfall when enabled)
+      const selected = buildAdaptiveQuestionSelection({
+        allQuestions: bankQuestions,
+        revisionItems,
+        recentQuestionIds: recentAttemptedTestQIds,
+        subjectScope: pracScope,
+        count: pracCount,
+        includeRevisionVault: includeVaultInPrac,
+        includeMasteredVault: true,
+        seedKey: `${student.uid}_${Date.now()}`,
+      });
 
-      const combinedIds = Array.from(new Set([...freshAiIds, ...selected.questionIds])).slice(0, pracCount);
-      if (combinedIds.length === 0) {
+      const qById = new Map(bankQuestions.map((q) => [q.id, q]));
+      const chosenQuestions: QuestionDoc[] = selected.questionIds
+        .map((id) => qById.get(id))
+        .filter((q): q is QuestionDoc => Boolean(q));
+
+      if (chosenQuestions.length < pracCount && platformConfig.aiTutorEnabled && includeAiFresh && pracScope !== 'ga') {
+        try {
+          const shortfall = pracCount - chosenQuestions.length;
+          const data =
+            pracScope === 'full'
+              ? await aiGenerateDailyPack({
+                  dateKey: `prac_${Date.now()}`,
+                  perSubject: Math.max(1, Math.min(3, Math.ceil(shortfall / 4))),
+                  timeoutMs: 12_000,
+                })
+              : await aiGenerateQuestions({
+                  subject: pracScope,
+                  topic: 'SSC CGL High-Yield Practice',
+                  difficulty: 'medium',
+                  count: Math.min(12, shortfall),
+                  timeoutMs: 12_000,
+                });
+          if (Array.isArray(data.questions) && data.questions.length > 0) {
+            const stampedInputs = (data.questions as QuestionInput[]).map((inp) => ({
+              ...inp,
+              examTier: selectedTier,
+            }));
+            const saved = await saveDynamicQuestionsBatch(stampedInputs, student.uid);
+            if (saved.length > 0) {
+              chosenQuestions.push(...saved);
+            } else {
+              const added = await addQuestionsBatchWithIds(stampedInputs, student.uid);
+              added.ids.forEach((id, idx) => {
+                chosenQuestions.push({
+                  ...stampedInputs[idx],
+                  id,
+                  createdBy: student.uid,
+                  createdAt: Date.now(),
+                  updatedAt: Date.now(),
+                });
+              });
+            }
+          }
+        } catch {
+          // Continue cleanly with Bank + Vault questions if AI call times out or fails
+        }
+      }
+
+      const finalQuestions = chosenQuestions.slice(0, pracCount);
+      if (finalQuestions.length === 0) {
         throw new Error('No matching questions found in the Question Bank yet.');
       }
 
@@ -801,15 +945,20 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
         pracScope === 'full' ? 'Smart Mixed Practice' : `${SUBJECT_LABELS[pracScope].short} Adaptive Drill`;
       const createdTest = await createSmartPracticeTest({
         uid: student.uid,
-        title: `${scopeTitle} (${combinedIds.length} Qs)`,
+        title: `${scopeTitle} (${finalQuestions.length} Qs)`,
         subjectScope: pracScope,
-        questionIds: combinedIds,
-        durationMinutes: Math.max(10, Math.min(60, combinedIds.length)),
+        questionIds: finalQuestions.map((q) => q.id),
+        durationMinutes: Math.max(10, Math.min(60, finalQuestions.length)),
         scoringConfig,
         published: false,
         assessmentType: 'adaptive_drill',
+        examTier: selectedTier,
       });
-      onStartTest(createdTest);
+      if (onStartTopicTest) {
+        onStartTopicTest(createdTest, finalQuestions);
+      } else {
+        onStartTest(createdTest);
+      }
     } catch (err) {
       setPracError(err instanceof Error ? err.message : 'Could not build adaptive practice test.');
     } finally {
@@ -824,7 +973,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     setPracError(null);
     setPracBusy(true);
     try {
-      const bankQuestions = await fetchAllQuestionsOnce();
+      const bankQuestions = mergedQuestionPool.length > 0 ? mergedQuestionPool : await fetchAllQuestionsOnce();
       const selection = buildAdaptiveQuestionSelection({
         allQuestions: bankQuestions,
         revisionItems,
@@ -837,6 +986,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
       if (selection.questionIds.length === 0) {
         throw new Error('No Revision Vault questions available for this filter right now.');
       }
+      const qById = new Map(bankQuestions.map((q) => [q.id, q]));
+      const exactQuestions = selection.questionIds
+        .map((id) => qById.get(id))
+        .filter((q): q is QuestionDoc => Boolean(q));
       const label =
         opts.subjectScope === 'full'
           ? 'Revision Vault Re-Test'
@@ -850,8 +1003,13 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
         scoringConfig,
         published: false,
         assessmentType: 'revision_test',
+        examTier: selectedTier,
       });
-      onStartTest(createdTest);
+      if (onStartTopicTest && exactQuestions.length > 0) {
+        onStartTopicTest(createdTest, exactQuestions);
+      } else {
+        onStartTest(createdTest);
+      }
     } catch (err) {
       setPracError(err instanceof Error ? err.message : 'Could not start Revision Vault test.');
     } finally {
@@ -860,12 +1018,15 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   };
 
   const handleChangeDailyGoal = (nextGoal: number) => {
-    setDailyGoal(nextGoal);
+    const clamped = Math.max(100, Math.min(1000, Math.round(nextGoal || 100)));
+    setDailyGoal(clamped);
     try {
-      localStorage.setItem(`getcgl_daily_goal_${student.uid}`, String(nextGoal));
+      localStorage.setItem(`getcgl_daily_goal_${student.uid}`, String(clamped));
     } catch {
       // Ignore storage access errors
     }
+    void updateStudentTierAndGoal(student.uid, { dailyQuestionTarget: clamped });
+    onProfileUpdated?.({ ...student, dailyQuestionTarget: clamped });
   };
 
   const handleQuickFocusDrill = async (subject: SubjectKey) => {
@@ -874,7 +1035,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     setPracError(null);
     setPracBusy(true);
     try {
-      const bankQuestions = await fetchAllQuestionsOnce();
+      const bankQuestions = mergedQuestionPool.length > 0 ? mergedQuestionPool : await fetchAllQuestionsOnce();
       const recentAttemptedTestQIds = new Set<string>();
       for (const att of attempts.slice(0, 5)) {
         const matched = tests.find((t) => t.id === att.testId);
@@ -893,6 +1054,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
       if (selected.questionIds.length === 0) {
         throw new Error(`No ${SUBJECT_LABELS[subject].short} questions found in the Question Bank yet.`);
       }
+      const qById = new Map(bankQuestions.map((q) => [q.id, q]));
+      const exactQuestions = selected.questionIds
+        .map((id) => qById.get(id))
+        .filter((q): q is QuestionDoc => Boolean(q));
       const createdTest = await createSmartPracticeTest({
         uid: student.uid,
         title: `${SUBJECT_LABELS[subject].short} Focus Booster (${selected.questionIds.length} Qs)`,
@@ -902,8 +1067,13 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
         scoringConfig,
         published: false,
         assessmentType: 'focus_booster',
+        examTier: selectedTier,
       });
-      onStartTest(createdTest);
+      if (onStartTopicTest && exactQuestions.length > 0) {
+        onStartTopicTest(createdTest, exactQuestions);
+      } else {
+        onStartTest(createdTest);
+      }
     } catch (err) {
       setPracError(err instanceof Error ? err.message : 'Could not launch focus drill.');
     } finally {
@@ -931,6 +1101,49 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     }
   };
 
+  const launchTopicQuestionsAsTest = async (opts: {
+    subject: SubjectKey;
+    title: string;
+    questionsToRun: QuestionDoc[];
+    durationMinutes: number;
+  }) => {
+    const pos = selectedTier === 'tier2' ? 3 : scoringConfig.pointsPerCorrect;
+    const neg = selectedTier === 'tier2' ? 1 : scoringConfig.negativeMarks;
+    const fallbackDoc: MockTestDoc = {
+      id: `topic_${opts.subject}_${Date.now()}`,
+      title: `${opts.title} · Topic Drill (${opts.questionsToRun.length} Qs)`,
+      subjectScope: opts.subject,
+      durationMinutes: opts.durationMinutes,
+      positiveMarks: pos,
+      negativeMarks: neg,
+      questionIds: opts.questionsToRun.map((q) => q.id),
+      questionCount: opts.questionsToRun.length,
+      published: false,
+      createdBy: student.uid,
+      examTier: selectedTier,
+      assessmentType: 'topic_drill',
+      topicTag: opts.title,
+      updatedAt: Date.now(),
+    };
+    if (onStartTopicTest) {
+      onStartTopicTest(fallbackDoc, opts.questionsToRun);
+      return;
+    }
+    const createdTest = await createSmartPracticeTest({
+      uid: student.uid,
+      title: fallbackDoc.title,
+      subjectScope: opts.subject,
+      questionIds: fallbackDoc.questionIds,
+      durationMinutes: opts.durationMinutes,
+      scoringConfig,
+      published: false,
+      assessmentType: 'topic_drill',
+      examTier: selectedTier,
+      topicTag: opts.title,
+    });
+    onStartTest(createdTest);
+  };
+
   const handleLaunchSmartTopicTest = async (e: React.FormEvent) => {
     e.preventDefault();
     setSmartTopicError(null);
@@ -941,47 +1154,65 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     }
     setSmartTopicBusy(true);
     try {
-      const res = await createSmartTopicTest({
-        uid: student.uid,
-        topicInput: smartTopicSelection.title,
-        subjectFilter: smartTopicSelection.subject,
-        questionCount: smartTopicCount,
-        timeLimitMinutes: smartTopicTime,
-        scoringConfig,
+      const res = await getHybridQuestions({
+        tier: selectedTier,
+        subject: smartTopicSelection.subject,
+        topic: smartTopicSelection.title,
+        microTopicId: smartTopicSelection.slug,
+        count: smartTopicCount,
+        allowAi: platformConfig.aiTutorEnabled,
+        firestoreQuestions: localQuestionPool,
+        dynamicQuestions,
+        overrides: correctedOverrides,
+        onSaveDynamicQuestions: (inputs) => saveDynamicQuestionsBatch(inputs, student.uid),
       });
-      onStartTest(res.test);
-    } catch (err) {
-      if (err instanceof SmartTopicShortfallError) {
-        setSmartTopicShortfall({
-          topic: err.topic,
-          subject: err.subject,
-          availableCount: err.availableCount,
-          requestedCount: err.requestedCount,
-        });
-      } else {
-        setSmartTopicError(err instanceof Error ? err.message : 'Unable to start Smart Topic test.');
+
+      if (res.questions.length === 0) {
+        setSmartTopicError(
+          res.fallbackMessage ||
+            `Is topic ke questions abhi generate nahi ho sakte, abhi sirf 0 questions available hain.`
+        );
+        return;
       }
+
+      if (res.questions.length < smartTopicCount) {
+        setSmartTopicShortfall({
+          topic: smartTopicSelection.title,
+          subject: smartTopicSelection.subject,
+          availableCount: res.questions.length,
+          requestedCount: smartTopicCount,
+          availableQuestions: res.questions,
+          fallbackMessage: res.fallbackMessage,
+        });
+        return;
+      }
+
+      await launchTopicQuestionsAsTest({
+        subject: smartTopicSelection.subject,
+        title: smartTopicSelection.title,
+        questionsToRun: res.questions,
+        durationMinutes: smartTopicTime,
+      });
+    } catch (err) {
+      setSmartTopicError(err instanceof Error ? err.message : 'Unable to start Smart Topic test.');
     } finally {
       setSmartTopicBusy(false);
     }
   };
 
   const handleConfirmReducedSmartTopic = async () => {
-    if (!smartTopicShortfall) return;
+    if (!smartTopicShortfall || smartTopicShortfall.availableQuestions.length === 0) return;
     setSmartTopicError(null);
     setSmartTopicBusy(true);
     try {
-      const res = await createSmartTopicTest({
-        uid: student.uid,
-        topicInput: smartTopicShortfall.topic,
-        subjectFilter: smartTopicShortfall.subject,
-        questionCount: smartTopicShortfall.availableCount,
-        timeLimitMinutes: smartTopicTime,
-        scoringConfig,
-        confirmReducedCount: true,
-      });
+      const { subject, topic, availableQuestions } = smartTopicShortfall;
       setSmartTopicShortfall(null);
-      onStartTest(res.test);
+      await launchTopicQuestionsAsTest({
+        subject,
+        title: topic,
+        questionsToRun: availableQuestions,
+        durationMinutes: smartTopicTime,
+      });
     } catch (err) {
       setSmartTopicError(err instanceof Error ? err.message : 'Unable to start Smart Topic test.');
     } finally {
@@ -992,20 +1223,35 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const handleSwitchBroadSmartTopic = async () => {
     if (!smartTopicShortfall) return;
     const subLabel = SUBJECT_LABELS[smartTopicShortfall.subject].short;
+    const targetSub = smartTopicShortfall.subject;
+    const targetCount = smartTopicShortfall.requestedCount;
     setSmartTopicError(null);
     setSmartTopicBusy(true);
     try {
-      const res = await createSmartTopicTest({
-        uid: student.uid,
-        topicInput: subLabel,
-        subjectFilter: smartTopicShortfall.subject,
-        questionCount: smartTopicShortfall.requestedCount,
-        timeLimitMinutes: smartTopicTime,
-        scoringConfig,
-        allowBroadFallback: true,
+      const res = await getHybridQuestions({
+        tier: selectedTier,
+        subject: targetSub,
+        count: targetCount,
+        allowAi: platformConfig.aiTutorEnabled,
+        firestoreQuestions: localQuestionPool,
+        dynamicQuestions,
+        overrides: correctedOverrides,
+        onSaveDynamicQuestions: (inputs) => saveDynamicQuestionsBatch(inputs, student.uid),
       });
+      if (res.questions.length === 0) {
+        setSmartTopicError(
+          res.fallbackMessage ||
+            `Is topic ke questions abhi generate nahi ho sakte, abhi sirf 0 questions available hain.`
+        );
+        return;
+      }
       setSmartTopicShortfall(null);
-      onStartTest(res.test);
+      await launchTopicQuestionsAsTest({
+        subject: targetSub,
+        title: subLabel,
+        questionsToRun: res.questions,
+        durationMinutes: smartTopicTime,
+      });
     } catch (err) {
       setSmartTopicError(err instanceof Error ? err.message : 'Unable to start broader subject test.');
     } finally {
@@ -1055,15 +1301,16 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
   const syllabusMastery = student.syllabusMastery ?? {};
   const legacyToCanonicalStats = useMemo(() => {
-    const bySlug: Record<string, { mastered: boolean; bestAccuracy: number }> = {};
+    const bySlug: Record<string, { mastered: boolean; bestAccuracy: number; attemptsCount: number }> = {};
     const flat = flattenSyllabusCatalog(DEFAULT_SYLLABUS_CATALOG);
     for (const ch of MICRO_SYLLABUS_CHAPTERS) {
       const legacy = syllabusMastery[ch.slug];
       const canonical = flat.find((t) => t.legacySlug === ch.slug);
       const rec = canonical ? canonicalProgressMap[canonical.microTopicId] : undefined;
       const bestAccuracy = Math.max(legacy?.bestAccuracy ?? 0, rec?.bestAccuracy ?? 0);
-      const mastered = Boolean(legacy?.mastered) || bestAccuracy >= 80;
-      bySlug[ch.slug] = { mastered, bestAccuracy };
+      const attemptsCount = Math.max(legacy?.attempts ?? 0, rec?.testsAttempted ?? 0);
+      const mastered = Boolean(legacy?.mastered) || bestAccuracy >= 60;
+      bySlug[ch.slug] = { mastered, bestAccuracy, attemptsCount };
     }
     return bySlug;
   }, [syllabusMastery, canonicalProgressMap]);
@@ -1082,8 +1329,18 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
         sessionLogs,
         pendingVaultCount,
         dailyGoal,
+        todayDailyStats: dailyStatsByDate?.[getIstDateKey()] ?? null,
       }),
-    [student.targetPost, student.displayName, giftPrefs.nickname, attempts, sessionLogs, pendingVaultCount, dailyGoal]
+    [
+      student.targetPost,
+      student.displayName,
+      giftPrefs.nickname,
+      attempts,
+      sessionLogs,
+      pendingVaultCount,
+      dailyGoal,
+      dailyStatsByDate,
+    ]
   );
 
   const dueRevisionCount = useMemo(
@@ -1154,15 +1411,18 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               : activeTab
         }
         backButton={navBackButton}
-        onOpenGlobalSearch={() => setShowGlobalSearch(true)}
+        onOpenGlobalSearch={(q) => {
+          setGlobalSearchInitialQuery(q ?? '');
+          setShowGlobalSearch(true);
+        }}
         onOpenRules={giftPrefs.calmFocusMode ? undefined : onOpenRules}
         notificationSlot={
           <NotificationBell
-            tests={tests}
+            tests={combinedAvailableTests}
             tasks={tasks}
             supportTickets={supportTickets}
             pendingVaultCount={pendingVaultCount}
-            onLaunchTest={onStartTest}
+            onLaunchTest={(t) => void launchMaybeLocalTest(t)}
             onNavigateTab={(tabId) => navigateTab(tabId as StudentTabId)}
             onAckSupportTicket={onAckSupportTicket}
           />
@@ -1246,7 +1506,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   )}
                   {!giftPrefs.calmFocusMode && (
                     <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                      XP Rule (&gt;80% solved): +{scoringConfig.xpAttemptBase} base · +{scoringConfig.xpPerCorrect}{' '}
+                      XP Rule (&ge;60% correct): +{scoringConfig.xpAttemptBase} base · +{scoringConfig.xpPerCorrect}{' '}
                       XP/correct · +{scoringConfig.xpAccuracyBonus} bonus at &ge;
                       {scoringConfig.xpAccuracyThreshold}%
                     </p>
@@ -1269,6 +1529,34 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
             {/* Unified High-ROI Daily Study Tools Strip */}
             <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="group"
+                aria-label="Exam Tier Filter"
+                className="inline-flex rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-slate-100 dark:bg-[#0f141d] p-0.5 shrink-0"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleTierChange('tier1')}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer transition-colors ${
+                    selectedTier === 'tier1'
+                      ? 'bg-blue-700 text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  Tier-I
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleTierChange('tier2')}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer transition-colors ${
+                    selectedTier === 'tier2'
+                      ? 'bg-emerald-700 text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  Tier-II
+                </button>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowCalcSpeed(true)}
@@ -1329,11 +1617,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <div className="grid grid-cols-1 divide-y sm:grid-cols-3 sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-white/[0.08]">
                 <div className="py-3 sm:py-1 sm:pr-5">
                   <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-                    Mock Accuracy
+                    Today Accuracy
                   </div>
                   <div className="mt-1.5 flex items-baseline justify-between font-mono tabular-nums">
                     <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
-                      {myLb?.avgAccuracy ?? 0}%
+                      {dailyStats.todayAccuracyPct}%
                     </span>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400">
                       {lifetimeStats.mocksCompleted} mocks done
@@ -1424,10 +1712,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 </div>
                 <div className="pr-4 sm:px-4">
                   <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-                    Average Accuracy
+                    Today Average Accuracy
                   </div>
                   <div className="mt-1.5 font-mono text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
-                    {myLb?.avgAccuracy ?? 0}%
+                    {dailyStats.todayAccuracyPct}%
                   </div>
                 </div>
                 <div className="sm:px-4">
@@ -1437,7 +1725,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   <div className="mt-1.5 font-mono text-2xl font-bold text-slate-950 dark:text-white tabular-nums">
                     <LiveStudyTimeValue
                       uid={student.uid}
-                      baseTotalSec={activitySummary.totalStudySec}
+                      baseTotalSec={dailyStats.todayStudyTimeSec}
                       liveBaselineSec={liveSessionOverride?.activeDurationSec ?? 0}
                     />
                   </div>
@@ -1451,14 +1739,14 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     onClick={() => navigateTab('progress')}
                     className="mt-1.5 text-left font-mono text-lg sm:text-xl font-bold text-amber-700 dark:text-amber-400 hover:underline tabular-nums cursor-pointer"
                   >
-                    {activitySummary.rewardMultiplier.toFixed(2)}x · {activitySummary.tierLabel}
+                    {dailyStats.todayRewardMultiplier.toFixed(2)}x · {dailyStats.todayRewardTierLabel}
                   </button>
                 </div>
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-4 rounded-xl border border-slate-200/70 dark:border-slate-800/80 bg-slate-50/60 dark:bg-[#0f141d]/80 px-4 py-3 sm:grid-cols-4">
+              <div className="mt-4 grid grid-cols-1 gap-4 rounded-xl border border-slate-200/70 dark:border-slate-800/80 bg-slate-50/60 dark:bg-[#0f141d]/80 px-4 py-3 sm:grid-cols-3">
                 <div>
-                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Lifetime Mocks Completed</div>
+                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Total Mock Completed</div>
                   <div className="mt-0.5 font-mono text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                     {lifetimeStats.mocksCompleted}{' '}
                     <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
@@ -1467,28 +1755,20 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Lifetime Qs Attempted</div>
+                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Total Question Attempted</div>
                   <div className="mt-0.5 font-mono text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">
-                    {lifetimeStats.questionsAttempted}{' '}
+                    {dailyStats.totalQuestionsAttemptedAllTime}{' '}
                     <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
                       / {lifetimeStats.questionsFaced} faced
                     </span>
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Lifetime Correct</div>
+                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Total Correct Questions</div>
                   <div className="mt-0.5 font-mono text-base font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
-                    {lifetimeStats.correctCount} Qs
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                    Lifetime Wrong (+Missed)
-                  </div>
-                  <div className="mt-0.5 font-mono text-base font-bold text-red-700 dark:text-red-400 tabular-nums">
-                    {lifetimeStats.wrongIncludingMissedCount}{' '}
+                    {dailyStats.todayCorrectQuestions}{' '}
                     <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
-                      ({lifetimeStats.wrongAttemptedCount} wrong · {lifetimeStats.missedCount} missed)
+                      / {dailyStats.todayQuestionsAttempted} Qs today
                     </span>
                   </div>
                 </div>
@@ -1508,7 +1788,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
         {activeTab === 'syllabus' && (
           <SyllabusTrackerPanel
             student={student}
-            questions={localQuestionPool}
+            questions={mergedQuestionPool}
+            dynamicQuestions={dynamicQuestions}
+            correctedOverrides={correctedOverrides}
             scoringConfig={scoringConfig}
             revisionItems={revisionItems}
             initialTopicId={pendingStudyTopicId}
@@ -1531,8 +1813,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
         {activeTab === 'groups' && (
           <GroupMockTestPanel
             student={student}
-            questions={localQuestionPool}
-            tests={tests}
+            questions={mergedQuestionPool}
+            dynamicQuestions={dynamicQuestions}
+            correctedOverrides={correctedOverrides}
+            tests={combinedAvailableTests}
             scoringConfig={scoringConfig}
             initialInviteCode={initialInviteCode}
             onLaunchGroupExam={(room) => {
@@ -1611,7 +1895,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               studentName={student.displayName}
               summary={activitySummary}
               attempts={attempts}
-              tests={tests}
+              tests={combinedAvailableTests}
               minFullMockQuestions={platformConfig.minFullMockQuestions}
               sessionLogs={sessionLogs}
               revisionItems={revisionItems}
@@ -1622,6 +1906,14 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               targetPostLabel={resolvedDreamPost.label}
               showAttendanceTable={true}
               onPrintReport={() => setShowPrintReport(true)}
+            />
+            <LeaderboardPanel
+              entries={leaderboard}
+              profiles={cohortProfiles}
+              attempts={attempts}
+              currentUid={student.uid}
+              recentLedger={xpLedger}
+              sessionLogs={sessionLogs}
             />
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800 pt-4">
               <button
@@ -1691,7 +1983,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             studentName={student.displayName}
             items={revisionItems}
             attempts={attempts}
-            tests={tests}
+            tests={combinedAvailableTests}
+            questions={mergedQuestionPool}
+            dynamicQuestions={dynamicQuestions}
+            correctedOverrides={correctedOverrides}
+            selectedTier={selectedTier}
             scoringConfig={scoringConfig}
             launchingTest={pracBusy}
             onBack={handleBackFromSubView}
@@ -1958,7 +2254,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                           onClick={async () => {
                             setPracBusy(true);
                             try {
-                              await ensureDailyAutomationSuite({ scoringConfig, revisionItems });
+                              await ensureDailyAutomationSuite({
+                                scoringConfig,
+                                revisionItems,
+                                examTier: selectedTier,
+                              });
                             } finally {
                               setPracBusy(false);
                             }
@@ -1982,10 +2282,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         <button
                           type="button"
                           aria-pressed={selectedTier === 'tier1'}
-                          onClick={() => {
-                            setSelectedTier('tier1');
-                            setTier1Error(null);
-                          }}
+                          onClick={() => handleTierChange('tier1')}
                           className={`rounded-md px-3.5 py-1.5 text-xs font-bold cursor-pointer transition-colors ${
                             selectedTier === 'tier1'
                               ? 'bg-blue-700 text-white'
@@ -1997,10 +2294,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         <button
                           type="button"
                           aria-pressed={selectedTier === 'tier2'}
-                          onClick={() => {
-                            setSelectedTier('tier2');
-                            setTier1Error(null);
-                          }}
+                          onClick={() => handleTierChange('tier2')}
                           className={`rounded-md px-3.5 py-1.5 text-xs font-bold cursor-pointer transition-colors ${
                             selectedTier === 'tier2'
                               ? 'bg-emerald-700 text-white'
@@ -2206,10 +2500,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     {smartTopicShortfall && (
                       <div className="rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30 p-3.5 text-xs space-y-2.5">
                         <div className="font-semibold text-amber-950 dark:text-amber-100">
-                          Only {smartTopicShortfall.availableCount} verified &ldquo;{smartTopicShortfall.topic}&rdquo; question(s) are currently available (requested {smartTopicShortfall.requestedCount}).
+                          {smartTopicShortfall.fallbackMessage ||
+                            `Is topic ke questions abhi generate nahi ho sakte, abhi sirf ${smartTopicShortfall.availableCount} questions available hain.`}
                         </div>
                         <p className="text-[11px] text-amber-800 dark:text-amber-200">
-                          Strict topic filter is active so unrelated topics are never mixed automatically. Choose an option below:
+                          Requested {smartTopicShortfall.requestedCount} Qs in &ldquo;{smartTopicShortfall.topic}&rdquo;. Start with the available verified questions or broaden to {SUBJECT_LABELS[smartTopicShortfall.subject].short}:
                         </p>
                         <div className="flex flex-wrap gap-2">
                           <button
@@ -2586,6 +2881,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                             const mergedStats = legacyToCanonicalStats[ch.slug];
                             const isMastered = Boolean(mergedStats?.mastered);
                             const bestPct = mergedStats?.bestAccuracy ?? entry?.bestAccuracy ?? 0;
+                            const topicAttemptsCount = mergedStats?.attemptsCount ?? entry?.attempts ?? 0;
                             return (
                               <div
                                 key={ch.slug}
@@ -2612,13 +2908,20 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                                   className="flex flex-1 min-w-0 items-center justify-between gap-1 text-left cursor-pointer"
                                 >
                                   <span className="truncate">{ch.title}</span>
-                                  {isMastered ? (
-                                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                                  ) : bestPct > 0 ? (
-                                    <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400 tabular-nums">
-                                      {Math.round(bestPct)}%
-                                    </span>
-                                  ) : null}
+                                  <span className="inline-flex items-center gap-1 shrink-0">
+                                    {topicAttemptsCount > 0 && (
+                                      <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500 tabular-nums">
+                                        {topicAttemptsCount}×
+                                      </span>
+                                    )}
+                                    {isMastered ? (
+                                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                                    ) : bestPct > 0 ? (
+                                      <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400 tabular-nums">
+                                        {Math.round(bestPct)}%
+                                      </span>
+                                    ) : null}
+                                  </span>
                                 </button>
                                 <button
                                   type="button"
@@ -2627,10 +2930,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                                     setActiveTab('syllabus');
                                   }}
                                   title={`Study ${ch.title} notes & concepts`}
-                                  aria-label={`Study ${ch.title}`}
-                                  className="rounded p-1 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer shrink-0"
+                                  aria-label={`Read ${ch.title}`}
+                                  className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer shrink-0"
                                 >
                                   <BookOpen className="h-3 w-3" aria-hidden="true" />
+                                  <span>Read</span>
                                 </button>
                               </div>
                             );
@@ -2697,7 +3001,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#141923] p-3.5 space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                           <span className="font-semibold text-slate-800 dark:text-slate-200">
-                            Qualifying Rule: Answer &gt;80% on {mProg.targetCount} unique published/daily test(s) covering{' '}
+                            Qualifying Rule: Answer &ge;60% correct on {mProg.targetCount} unique published/daily test(s) covering{' '}
                             <span className="text-blue-700 dark:text-blue-400">{subjectName}</span>
                           </span>
                           <span className="font-mono font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
@@ -2872,7 +3176,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     const statusLabel = draft
                       ? `Paused at Q${draft.currentIdx + 1}/${test.questionCount}`
                       : incompleteAttId
-                        ? 'Pending (<=80%)'
+                        ? 'Pending (<60%)'
                         : isDailyMockTest(test.id)
                           ? 'Daily Mock'
                           : isDailySectionalTest(test.id)
@@ -2920,13 +3224,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
                         <button
                           type="button"
-                          onClick={() => {
-                            if (incompleteAttId && onResumeIncompleteAttempt) {
-                              onResumeIncompleteAttempt(test, incompleteAttId);
-                            } else {
-                              onStartTest(test);
-                            }
-                          }}
+                          onClick={() => void launchMaybeLocalTest(test, incompleteAttId)}
                           className={`inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                             incompleteAttId
                               ? 'bg-amber-600 hover:bg-amber-700'
@@ -2950,7 +3248,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 </div>
               )}
 
-              {/* Attempt History */}
+              {/* Attempt History (24-Hour Window; full history remains in Revision Vault) */}
               <div className="pt-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
@@ -2964,11 +3262,18 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     <span>Open Revision Vault &amp; Review Mode</span>
                   </button>
                 </div>
-                {attempts.length === 0 ? (
-                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#faf9f6] dark:bg-[#131924] p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-                    Complete your first mock test to record live score, section timings, and XP.
-                  </div>
-                ) : (
+                {(() => {
+                  const recent24hAttempts = attempts.filter((a) => isWithinLast24h(a)).slice(0, 8);
+                  if (recent24hAttempts.length === 0) {
+                    return (
+                      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#faf9f6] dark:bg-[#131924] p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                        {attempts.length === 0
+                          ? 'Complete your first mock test to record live score, section timings, and XP.'
+                          : 'No test submissions in the last 24 hours — older tests live permanently in Revision Vault Test History.'}
+                      </div>
+                    );
+                  }
+                  return (
                   <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#faf9f6] dark:bg-[#131924]">
                     <table className="w-full text-left text-xs">
                       <thead>
@@ -2982,7 +3287,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                        {attempts.slice(0, 8).map((att) => {
+                        {recent24hAttempts.map((att) => {
                           const complete = isAttemptComplete(att);
                           const statusText = getAttemptStatusLabel(att);
                           const pct = getAttemptCompletionPercent(att);
@@ -3014,7 +3319,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                                 <div className="mt-0.5 text-[11px]">
                                   {!complete ? (
                                     <span className="font-semibold text-amber-700 dark:text-amber-400">
-                                      Pending (&le;80% · {pct}% solved · 0 XP)
+                                      Pending (&lt;60% correct · {pct}% · 0 XP)
                                     </span>
                                   ) : att.skippedCount > 0 ? (
                                     <span className="font-semibold text-amber-700 dark:text-amber-400">
@@ -3097,7 +3402,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                       </tbody>
                     </table>
                   </div>
-                )}
+                  );
+                })()}
               </div>
             </section>
 
@@ -3330,6 +3636,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
         <CustomMockBuilderModal
           uid={student.uid}
           scoringConfig={scoringConfig}
+          selectedTier={selectedTier}
+          firestoreQuestions={localQuestionPool}
+          dynamicQuestions={dynamicQuestions}
+          correctedOverrides={correctedOverrides}
           onClose={() => setShowCustomMockBuilder(false)}
           onTestCreated={(createdTest) => {
             setShowCustomMockBuilder(false);
@@ -3362,7 +3672,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
         <LastMinuteRevisionModal
           uid={student.uid}
           revisionItems={revisionItems}
-          questionsList={localQuestionPool}
+          questionsList={mergedQuestionPool}
           onClose={() => setShowLastMinuteRevision(false)}
           onOpenFormulaBooster={() => setShowFormulaBooster(true)}
           onOpenVocabCards={() => setShowVocabDeck(true)}
@@ -3410,13 +3720,14 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
       <GlobalSearchModal
         open={showGlobalSearch}
+        initialQuery={globalSearchInitialQuery}
         onClose={() => setShowGlobalSearch(false)}
-        tests={tests}
+        tests={combinedAvailableTests}
         revisionItems={revisionItems}
-        questionsList={localQuestionPool}
+        questionsList={mergedQuestionPool}
         notes={globalSearchNotes}
         groupRooms={globalSearchGroups}
-        onSelectMock={(t) => onStartTest(t)}
+        onSelectMock={(t) => void launchMaybeLocalTest(t)}
         onSelectSyllabusTopic={(subject, title, microTopicId) => {
           const found = MICRO_SYLLABUS_CHAPTERS.find(
             (c) => c.subject === subject && (c.title === title || c.slug === microTopicId)

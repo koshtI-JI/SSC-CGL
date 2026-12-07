@@ -22,6 +22,7 @@ const VALID_ASSESSMENT_KINDS: AssessmentKind[] = [
   'tier2_full_mock',
   'sectional',
   'smart_topic',
+  'topic_drill',
   'adaptive_drill',
   'focus_booster',
   'revision_test',
@@ -36,6 +37,7 @@ export const ASSESSMENT_KIND_LABELS: Record<AssessmentKind, string> = {
   tier2_full_mock: 'Full Tier-II Mock',
   sectional: 'Sectional Test',
   smart_topic: 'Smart Topic Test',
+  topic_drill: 'Topic Drill',
   adaptive_drill: 'Adaptive Drill',
   focus_booster: 'Focus Booster',
   revision_test: 'Revision Test',
@@ -240,7 +242,7 @@ export function evaluateAttemptBenchmark(params: {
           : `Focus Area (${params.accuracy}%)`;
 
     const detailMessage = !params.isComplete
-      ? `You scored ${safeScore} / ${safeMax} (${scorePercent}%) on this ${assessmentLabel.toLowerCase()}. Attempt >80% of questions to record full XP and mastery progress.`
+      ? `You scored ${safeScore} / ${safeMax} (${scorePercent}%) on this ${assessmentLabel.toLowerCase()}. Score at least 60% correct answers to mark Completed and record full XP.`
       : `You scored ${safeScore} / ${safeMax} (${scorePercent}%) with ${params.accuracy}% attempted accuracy in this ${assessmentLabel.toLowerCase()}.`;
 
     return {

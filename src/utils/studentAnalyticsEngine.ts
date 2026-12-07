@@ -555,7 +555,7 @@ export function computeAchievementBadges(params: {
     {
       id: 'first_blood',
       title: 'Arena Debut',
-      description: 'Complete at least 1 qualifying test (>80% attempted)',
+      description: 'Complete at least 1 qualifying test (≥60% correct answers)',
       category: 'milestone',
       unlocked: qualifying.length >= 1,
       progressLabel: `${Math.min(1, qualifying.length)}/1 mock`,

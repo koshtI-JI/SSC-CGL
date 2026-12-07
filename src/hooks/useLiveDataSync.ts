@@ -6,11 +6,16 @@ import {
   getNextPendingSyncDelayMs,
   getSyncHealthState,
   retryFailedSyncOps,
+  subscribeAiUsageStats,
   subscribeAllPresence,
   subscribeAttempts,
   subscribeCohortAvatarProfiles,
+  subscribeCorrectedQuestionsBank,
+  subscribeDailyStatsForStudent,
+  subscribeDynamicQuestions,
   subscribeLeaderboard,
   subscribeMockTests,
+  subscribePermanentDailyReports,
   subscribeQuestions,
   subscribeReportedQueries,
   subscribeRevisionVault,
@@ -26,10 +31,14 @@ import {
   syncPendingLocalOpsToCloud,
 } from '../lib/firestoreService';
 import type {
+  AiUsageStatDoc,
   CohortAvatarProfile,
   CohortTaskDoc,
+  CorrectedQuestionOverrideDoc,
+  DailyStatsDoc,
   LeaderboardEntry,
   MockTestDoc,
+  PermanentDailyReportDoc,
   QuestionDoc,
   ReportedQueryDoc,
   RevisionItemDoc,
@@ -59,6 +68,11 @@ export function useLiveDataSync(options: LiveDataSyncOptions) {
   const [cohortProfiles, setCohortProfiles] = useState<CohortAvatarProfile[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [questions, setQuestions] = useState<QuestionDoc[]>([]);
+  const [dynamicQuestions, setDynamicQuestions] = useState<QuestionDoc[]>([]);
+  const [correctedOverrides, setCorrectedOverrides] = useState<Record<string, CorrectedQuestionOverrideDoc>>({});
+  const [dailyStatsByDate, setDailyStatsByDate] = useState<Record<string, DailyStatsDoc>>({});
+  const [permanentDailyReports, setPermanentDailyReports] = useState<PermanentDailyReportDoc[]>([]);
+  const [aiUsageStats, setAiUsageStats] = useState<AiUsageStatDoc[]>([]);
   const [tests, setTests] = useState<MockTestDoc[]>([]);
   const [attempts, setAttempts] = useState<TestAttemptDoc[]>([]);
   const [tasks, setTasks] = useState<CohortTaskDoc[]>([]);
@@ -159,6 +173,11 @@ export function useLiveDataSync(options: LiveDataSyncOptions) {
     setCohortProfiles([]);
     setLeaderboard([]);
     setQuestions([]);
+    setDynamicQuestions([]);
+    setCorrectedOverrides({});
+    setDailyStatsByDate({});
+    setPermanentDailyReports([]);
+    setAiUsageStats([]);
     setTests([]);
     setAttempts([]);
     setTasks([]);
@@ -187,6 +206,10 @@ export function useLiveDataSync(options: LiveDataSyncOptions) {
       subscribeXpLedger(isAdmin ? null : activeUid, setXpLedger),
       subscribeSessionLogs(isAdmin && !isAdminPreview ? null : activeUid, setSessionLogs),
       subscribeSupportTickets(isAdmin ? null : activeUid, setSupportTickets),
+      subscribeDynamicQuestions(setDynamicQuestions),
+      subscribeCorrectedQuestionsBank((overridesMap) => {
+        setCorrectedOverrides(overridesMap);
+      }),
     ];
 
     if (isAdmin && !isAdminPreview) {
@@ -198,7 +221,9 @@ export function useLiveDataSync(options: LiveDataSyncOptions) {
         subscribeStudentsAdmin(setStudents),
         subscribeQuestions(setQuestions),
         subscribeAllPresence(setPresences),
-        subscribeReportedQueries(setReportedQueries)
+        subscribeReportedQueries(setReportedQueries),
+        subscribePermanentDailyReports(null, setPermanentDailyReports),
+        subscribeAiUsageStats(setAiUsageStats)
       );
     } else {
       unsubs.push(
@@ -207,7 +232,8 @@ export function useLiveDataSync(options: LiveDataSyncOptions) {
           setInvitesLoaded(true);
         }),
         subscribeRevisionVault(activeUid, setRevisionItems),
-        subscribeTestDrafts(activeUid, setTestDrafts)
+        subscribeTestDrafts(activeUid, setTestDrafts),
+        subscribeDailyStatsForStudent(activeUid, setDailyStatsByDate)
       );
     }
 
@@ -246,6 +272,11 @@ export function useLiveDataSync(options: LiveDataSyncOptions) {
     cohortProfiles,
     leaderboard,
     questions,
+    dynamicQuestions,
+    correctedOverrides,
+    dailyStatsByDate,
+    permanentDailyReports,
+    aiUsageStats,
     tests,
     attempts,
     tasks,

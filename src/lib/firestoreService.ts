@@ -14,22 +14,26 @@ import {
   writeBatch,
   type Unsubscribe,
 } from 'firebase/firestore';
-import { aiGenerateDailyPack, aiGenerateQuestions } from './aiClient';
+import { aiGenerateDailyPack, aiGenerateQuestions, registerAiUsageReporter, type AiUsageEvent } from './aiClient';
 import {
   CameraState,
   DEFAULT_SCORING_CONFIG,
   PresenceStatus,
   ProctorCandidateDoc,
   ProctorRoomDoc,
+  type AiUsageStatDoc,
   type AssessmentKind,
   type CameraPolicy,
   type CohortAvatarProfile,
   type CohortTaskDoc,
   type CorrectedQuestionOverrideDoc,
+  type DailyStatsDoc,
   type DifficultyLevel,
+  type ExamTier,
   type LanguageMode,
   type LeaderboardEntry,
   type MockTestDoc,
+  type PermanentDailyReportDoc,
   type PhysicalChecklistState,
   type ProgressBackupAttemptSummary,
   type ProgressBackupDoc,
@@ -55,6 +59,7 @@ import {
   STARTER_TASKS,
   STARTER_TESTS,
 } from '../data/sscStarterBank';
+import { loadStaticQuestionsForTier } from './questionService';
 import {
   applyActivityMultiplier,
   buildAdaptiveQuestionSelection,
@@ -65,6 +70,9 @@ import {
   DAILY_MOCK_PREFIX,
   formatDailyMockTitle,
   formatDailySectionalTitle,
+  getIstDateKey,
+  getIstDayEndMs,
+  getIstUnderscoreDateKey,
   getLocalDateKey,
   isAttemptComplete,
   isTaskExpired,
@@ -2167,6 +2175,15 @@ function buildQuestionWritePayload(
   if (includeExtendedMeta && item.shortTrick) {
     payload.shortTrick = item.shortTrick.slice(0, 1500);
   }
+  if (includeExtendedMeta) {
+    if (item.subTopicId) payload.subTopicId = String(item.subTopicId).slice(0, 160);
+    if (item.subTopicTitle) payload.subTopicTitle = String(item.subTopicTitle).slice(0, 120);
+    if (item.examTier === 'tier1' || item.examTier === 'tier2') payload.examTier = item.examTier;
+    if (item.stimulusGroupId) payload.stimulusGroupId = String(item.stimulusGroupId).slice(0, 80);
+    if (typeof item.activeBlankNumber === 'number' && Number.isFinite(item.activeBlankNumber)) {
+      payload.activeBlankNumber = Math.max(1, Math.min(50, Math.round(item.activeBlankNumber)));
+    }
+  }
   return payload;
 }
 
@@ -2622,7 +2639,7 @@ export async function fetchQuestionsByIds(ids: string[]): Promise<QuestionDoc[]>
   const missingIds: string[] = [];
 
   for (const id of ids) {
-    const localDoc = localDb.questions[id];
+    const localDoc = localDb.questions[id] ?? localDb.dynamicQuestions?.[id];
     if (localDoc) {
       resultsById.set(id, localDoc);
     } else if (staticGkById.has(id)) {
@@ -2636,7 +2653,11 @@ export async function fetchQuestionsByIds(ids: string[]): Promise<QuestionDoc[]>
     try {
       const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 10000));
       const snapsPromise = Promise.all(
-        missingIds.map((id) => getDoc(doc(db, 'questions', id)).catch(() => null))
+        missingIds.map((id) =>
+          getDoc(doc(db, 'questions', id))
+            .then((s) => (s.exists() ? s : getDoc(doc(db, 'dynamicQuestions', id)).catch(() => null)))
+            .catch(() => null)
+        )
       );
       const snaps = await Promise.race([snapsPromise, timeoutPromise]);
       if (snaps) {
@@ -2656,7 +2677,16 @@ export async function fetchQuestionsByIds(ids: string[]): Promise<QuestionDoc[]>
   const stillMissing = ids.filter((id) => !resultsById.has(id) && !getStarterFallback(id));
   if (stillMissing.length > 0) {
     try {
-      const packs = await listOfflineMockPacks();
+      const [t1Bank, t2Bank, packs] = await Promise.all([
+        loadStaticQuestionsForTier('tier1', 'all').catch(() => []),
+        loadStaticQuestionsForTier('tier2', 'all').catch(() => []),
+        listOfflineMockPacks().catch(() => []),
+      ]);
+      for (const q of [...t1Bank, ...t2Bank]) {
+        if (!resultsById.has(q.id)) {
+          resultsById.set(q.id, q);
+        }
+      }
       for (const pack of packs) {
         for (const q of pack.questions) {
           if (!resultsById.has(q.id)) {
@@ -2665,7 +2695,7 @@ export async function fetchQuestionsByIds(ids: string[]): Promise<QuestionDoc[]>
         }
       }
     } catch {
-      // Ignore IDB read failures cleanly
+      // Ignore offline/IDB read failures cleanly
     }
   }
 
@@ -2820,6 +2850,8 @@ export async function createMockTest(
       : {}),
     ...(input.assessmentType ? { assessmentType: input.assessmentType } : {}),
     ...(input.cameraPolicy ? { cameraPolicy: input.cameraPolicy } : {}),
+    ...(input.examTier ? { examTier: input.examTier } : {}),
+    ...(typeof input.expiresAtMs === 'number' ? { expiresAtMs: input.expiresAtMs } : {}),
     createdBy: input.createdBy,
     createdAt: nowMs,
     updatedAt: nowMs,
@@ -2845,6 +2877,8 @@ export async function createMockTest(
         questionCount: localDoc.questionCount,
         published: localDoc.published,
         ...(localDoc.examMode ? { examMode: localDoc.examMode } : {}),
+        ...(localDoc.examTier ? { examTier: localDoc.examTier } : {}),
+        ...(typeof localDoc.expiresAtMs === 'number' ? { expiresAtMs: localDoc.expiresAtMs } : {}),
         ...(localDoc.topicTag ? { topicTag: localDoc.topicTag } : {}),
         ...(localDoc.sectionOrder ? { sectionOrder: localDoc.sectionOrder } : {}),
         ...(typeof localDoc.sectionDurationSec === 'number'
@@ -3278,6 +3312,15 @@ export async function submitTestAttempt(params: {
     }
     const localExistingMap = new Map(Object.entries(readLocalDb().revisionVault[uid] ?? {}));
     const masteredVaultCount = applyLocalVault(localExistingMap, queueSync);
+    void recordDailyQuestionActivity({
+      uid,
+      studentName: attemptRecord.studentName,
+      attemptedCount: outcome.attemptedCount,
+      correctCount: outcome.correctCount,
+      timeSec: outcome.totalTimeSec,
+      isTestCompleted: outcome.isComplete,
+      sectionStats: outcome.sectionStats,
+    });
     return { attemptId, outcome, masteredVaultCount };
   };
 
@@ -3293,6 +3336,8 @@ export async function submitTestAttempt(params: {
       testId: attemptRecord.testId,
       testTitle: attemptRecord.testTitle,
       subjectScope: attemptRecord.subjectScope,
+      ...(attemptRecord.assessmentType ? { assessmentType: attemptRecord.assessmentType } : {}),
+      ...(attemptRecord.examTier ? { examTier: attemptRecord.examTier } : {}),
       ...(attemptRecord.topicTag ? { topicTag: attemptRecord.topicTag } : {}),
       score: attemptRecord.score,
       maxScore: attemptRecord.maxScore,
@@ -3416,6 +3461,16 @@ export async function submitTestAttempt(params: {
       draft.attemptResponses[attemptId] = responseMap;
       if (nextLbEntry) draft.leaderboard[uid] = nextLbEntry;
       if (ledgerEntry) draft.xpLedger[ledgerEntry.id] = ledgerEntry;
+    });
+
+    void recordDailyQuestionActivity({
+      uid,
+      studentName: attemptRecord.studentName,
+      attemptedCount: outcome.attemptedCount,
+      correctCount: outcome.correctCount,
+      timeSec: outcome.totalTimeSec,
+      isTestCompleted: outcome.isComplete,
+      sectionStats: outcome.sectionStats,
     });
 
     return { attemptId, outcome, masteredVaultCount };
@@ -3795,7 +3850,7 @@ export async function claimTaskBonusXp(params: {
   const prog = computeTaskProgress(task, studentAttempts);
   if (!prog.isEligible) {
     throw new DomainValidationError(
-      `Complete ${prog.targetCount} unique qualifying mock tests (>80% questions attempted) before claiming this reward.`
+      `Complete ${prog.targetCount} unique qualifying mock tests (≥60% correct answers) before claiming this reward.`
     );
   }
 
@@ -4557,6 +4612,8 @@ export async function createSmartPracticeTest(params: {
   sectionDurationsSec?: Partial<Record<SubjectKey, number>>;
   assessmentType?: AssessmentKind;
   cameraPolicy?: CameraPolicy;
+  examTier?: ExamTier;
+  expiresAtMs?: number;
   fixedId?: string;
 }): Promise<MockTestDoc> {
   const testId = (params.fixedId || makeId(`prac_${params.uid}`)).slice(0, 128);
@@ -4580,6 +4637,8 @@ export async function createSmartPracticeTest(params: {
     questionCount: cleanQIds.length,
     published: Boolean(params.published ?? false),
     ...(params.examMode ? { examMode: params.examMode } : {}),
+    ...(params.examTier ? { examTier: params.examTier } : {}),
+    ...(typeof params.expiresAtMs === 'number' ? { expiresAtMs: params.expiresAtMs } : {}),
     ...(cleanTopicTag ? { topicTag: cleanTopicTag } : {}),
     ...(params.sectionOrder ? { sectionOrder: params.sectionOrder.slice(0, 4) } : {}),
     ...(typeof params.sectionDurationSec === 'number'
@@ -4613,6 +4672,8 @@ export async function createSmartPracticeTest(params: {
         questionCount: localTest.questionCount,
         published: localTest.published,
         ...(localTest.examMode ? { examMode: localTest.examMode } : {}),
+        ...(localTest.examTier ? { examTier: localTest.examTier } : {}),
+        ...(typeof localTest.expiresAtMs === 'number' ? { expiresAtMs: localTest.expiresAtMs } : {}),
         ...(localTest.topicTag ? { topicTag: localTest.topicTag } : {}),
         ...(localTest.sectionOrder ? { sectionOrder: localTest.sectionOrder } : {}),
         ...(typeof localTest.sectionDurationSec === 'number'
@@ -5089,9 +5150,14 @@ export async function ensureDailyAutoMock(params: {
   revisionItems?: RevisionItemDoc[];
   recentQuestionIds?: string[];
   forceDateKey?: string;
+  examTier?: ExamTier;
 }): Promise<boolean> {
-  const dateKey = params.forceDateKey || getLocalDateKey();
-  const dailyTestId = `${DAILY_MOCK_PREFIX}${dateKey}`;
+  const examTier: ExamTier = params.examTier ?? 'tier1';
+  const dateKey = params.forceDateKey || getIstUnderscoreDateKey();
+  const dailyTestId =
+    examTier === 'tier2'
+      ? `${DAILY_MOCK_PREFIX}t2_${dateKey}`
+      : `${DAILY_MOCK_PREFIX}${dateKey}`;
 
   const existingLocal = readLocalDb().tests[dailyTestId];
   if (existingLocal || readLocalDb().deletedIds.tests.includes(dailyTestId)) {
@@ -5114,55 +5180,78 @@ export async function ensureDailyAutoMock(params: {
         }
       }
 
-      const bankQuestions = await fetchAllQuestionsOnce();
-      const recentTopics = Array.from(new Set(bankQuestions.slice(0, 12).map((q) => q.topic)));
-
-      let freshAiIds: string[] = [];
-      try {
-        const data = await aiGenerateDailyPack({
-          dateKey,
-          avoidTopics: recentTopics,
-          perSubject: 3,
-          timeoutMs: 12_000,
-        });
-        if (Array.isArray(data.questions) && data.questions.length > 0) {
-          const saved = await addQuestionsBatchWithIds(data.questions, 'auto_daily_engine');
-          freshAiIds = saved.ids;
-        }
-      } catch {
-        // Fallback smoothly to Question Bank + Revision Vault below
+      // Bank-FIRST policy: combine Firestore + local + static tier-strict banks before spending any AI tokens
+      const [firestoreBank, staticTierBank] = await Promise.all([
+        fetchAllQuestionsOnce(),
+        loadStaticQuestionsForTier(examTier),
+      ]);
+      const combinedMap = new Map<string, QuestionDoc>();
+      for (const q of [...staticTierBank, ...firestoreBank]) {
+        if (examTier === 'tier1' && q.examTier === 'tier2') continue;
+        combinedMap.set(q.id, q);
       }
+      const bankQuestions = Array.from(combinedMap.values());
+      const targetDailyCount = 20;
 
-      const remainingNeeded = Math.max(0, 20 - freshAiIds.length);
       const bankSelection =
-        remainingNeeded > 0 && bankQuestions.length > 0
+        bankQuestions.length > 0
           ? buildAdaptiveQuestionSelection({
               allQuestions: bankQuestions,
               revisionItems: params.revisionItems ?? [],
               recentQuestionIds: params.recentQuestionIds ?? [],
               subjectScope: 'full',
-              count: remainingNeeded,
+              count: targetDailyCount,
               includeRevisionVault: true,
               includeMasteredVault: false,
               seedKey: dailyTestId,
             }).questionIds
           : [];
 
-      const finalIds = Array.from(new Set([...freshAiIds, ...bankSelection])).slice(0, 100);
+      // Only call AI if the bank has fewer questions than needed
+      let freshAiIds: string[] = [];
+      const shortfall = Math.max(0, targetDailyCount - bankSelection.length);
+      if (shortfall > 0) {
+        try {
+          const recentTopics = Array.from(new Set(bankQuestions.slice(0, 12).map((q) => q.topic)));
+          const data = await aiGenerateDailyPack({
+            dateKey,
+            avoidTopics: recentTopics,
+            perSubject: Math.max(1, Math.ceil(shortfall / 4)),
+            timeoutMs: 12_000,
+          });
+          if (Array.isArray(data.questions) && data.questions.length > 0) {
+            const tagged = data.questions.map((q) => ({ ...q, examTier }));
+            const saved = await addQuestionsBatchWithIds(tagged, 'auto_daily_engine');
+            freshAiIds = saved.ids;
+          }
+        } catch {
+          // Bank questions remain authoritative
+        }
+      }
+
+      const finalIds = Array.from(new Set([...bankSelection, ...freshAiIds])).slice(0, 100);
       if (finalIds.length === 0) {
         return false;
       }
 
+      const tierPrefix = examTier === 'tier2' ? '[Tier-II] ' : '[Tier-I] ';
       await createSmartPracticeTest({
         fixedId: dailyTestId,
         uid: 'auto_daily_engine',
-        title: formatDailyMockTitle(dateKey),
+        title: `${tierPrefix}${formatDailyMockTitle(dateKey)}`.slice(0, 120),
         subjectScope: 'full',
         questionIds: finalIds,
         durationMinutes: Math.max(15, Math.min(60, finalIds.length)),
         scoringConfig: params.scoringConfig,
         published: true,
-        assessmentType: finalIds.length >= 90 ? 'tier1_full_mock' : 'custom_practice',
+        examTier,
+        expiresAtMs: getIstDayEndMs(),
+        assessmentType:
+          finalIds.length >= 90
+            ? examTier === 'tier2'
+              ? 'tier2_full_mock'
+              : 'tier1_full_mock'
+            : 'custom_practice',
       });
 
       return true;
@@ -5230,10 +5319,12 @@ export async function ensureDailySectionalAutoMocks(params: {
   recentQuestionIds?: string[];
   forceDateKey?: string;
   subjects?: SubjectKey[];
+  examTier?: ExamTier;
 }): Promise<number> {
-  const dateKey = params.forceDateKey || getLocalDateKey();
+  const examTier: ExamTier = params.examTier ?? 'tier1';
+  const dateKey = params.forceDateKey || getIstUnderscoreDateKey();
   const subjects: SubjectKey[] = params.subjects ?? ['quant', 'reasoning', 'english', 'ga'];
-  const lockKey = `sec_suite_${dateKey}`;
+  const lockKey = `sec_suite_${examTier}_${dateKey}`;
 
   if (dailyAutoGenerationLocks.has(lockKey)) {
     const ok = await dailyAutoGenerationLocks.get(lockKey);
@@ -5246,13 +5337,23 @@ export async function ensureDailySectionalAutoMocks(params: {
       let bankQuestions: QuestionDoc[] | null = null;
       const getBank = async () => {
         if (!bankQuestions) {
-          bankQuestions = await fetchAllQuestionsOnce();
+          const [firestoreBank, staticBank] = await Promise.all([
+            fetchAllQuestionsOnce(),
+            loadStaticQuestionsForTier(examTier),
+          ]);
+          const combined = new Map<string, QuestionDoc>();
+          for (const q of [...staticBank, ...firestoreBank]) {
+            if (examTier === 'tier1' && q.examTier === 'tier2') continue;
+            combined.set(q.id, q);
+          }
+          bankQuestions = Array.from(combined.values());
         }
         return bankQuestions;
       };
 
       for (const subject of subjects) {
-        const secTestId = buildDailySectionalTestId(subject, dateKey);
+        const baseSecId = buildDailySectionalTestId(subject, dateKey);
+        const secTestId = examTier === 'tier2' ? `${baseSecId}_t2` : baseSecId;
         const localDb = readLocalDb();
         if (localDb.tests[secTestId] || localDb.deletedIds.tests.includes(secTestId)) {
           continue;
@@ -5266,58 +5367,59 @@ export async function ensureDailySectionalAutoMocks(params: {
           }
         }
 
-        let allBank = await getBank();
-        const subjectCount = allBank.filter((q) => q.subject === subject).length;
-        let freshIds: string[] = [];
-
-        if (subjectCount < 10 && subject !== 'ga') {
-          try {
-            const data = await aiGenerateQuestions({
-              subject,
-              topic: 'SSC CGL Daily Sectional Sprint',
-              difficulty: 'medium',
-              count: 5,
-              timeoutMs: 12_000,
-            });
-            if (Array.isArray(data.questions) && data.questions.length > 0) {
-              const saved = await addQuestionsBatchWithIds(data.questions, 'auto_daily_engine');
-              freshIds = saved.ids;
-              bankQuestions = await fetchAllQuestionsOnce();
-              allBank = bankQuestions;
-            }
-          } catch {
-            // Fall back smoothly to existing bank
-          }
-        }
-
+        const allBank = await getBank();
         const targetQs = 15;
-        const needed = Math.max(0, targetQs - freshIds.length);
         const selection =
-          needed > 0 && allBank.length > 0
+          allBank.length > 0
             ? buildAdaptiveQuestionSelection({
                 allQuestions: allBank,
                 revisionItems: params.revisionItems ?? [],
                 recentQuestionIds: params.recentQuestionIds ?? [],
                 subjectScope: subject,
-                count: needed,
+                count: targetQs,
                 includeRevisionVault: true,
                 includeMasteredVault: false,
                 seedKey: secTestId,
               }).questionIds
             : [];
 
-        const finalIds = Array.from(new Set([...freshIds, ...selection])).slice(0, targetQs);
+        // Bank-FIRST: only call AI when the combined Question Bank cannot supply targetQs
+        let freshIds: string[] = [];
+        const shortfall = Math.max(0, targetQs - selection.length);
+        if (shortfall > 0 && subject !== 'ga') {
+          try {
+            const data = await aiGenerateQuestions({
+              subject,
+              topic: 'SSC CGL Daily Sectional Sprint',
+              difficulty: 'medium',
+              count: Math.min(10, shortfall),
+              timeoutMs: 12_000,
+            });
+            if (Array.isArray(data.questions) && data.questions.length > 0) {
+              const tagged = data.questions.map((q) => ({ ...q, examTier }));
+              const saved = await addQuestionsBatchWithIds(tagged, 'auto_daily_engine');
+              freshIds = saved.ids;
+            }
+          } catch {
+            // Fall back smoothly to existing bank
+          }
+        }
+
+        const finalIds = Array.from(new Set([...selection, ...freshIds])).slice(0, targetQs);
         if (finalIds.length === 0) continue;
 
+        const tierPrefix = examTier === 'tier2' ? '[Tier-II] ' : '[Tier-I] ';
         await createSmartPracticeTest({
           fixedId: secTestId,
           uid: 'auto_daily_engine',
-          title: formatDailySectionalTitle(subject, dateKey),
+          title: `${tierPrefix}${formatDailySectionalTitle(subject, dateKey)}`.slice(0, 120),
           subjectScope: subject,
           questionIds: finalIds,
           durationMinutes: Math.max(10, Math.min(30, finalIds.length)),
           scoringConfig: params.scoringConfig,
           published: true,
+          examTier,
+          expiresAtMs: getIstDayEndMs(),
           assessmentType: 'sectional',
         });
         createdCount += 1;
@@ -5340,7 +5442,7 @@ export async function ensureDailySectionalAutoMocks(params: {
 export async function ensureDailyCohortTask(params?: {
   forceDateKey?: string;
 }): Promise<boolean> {
-  const dateKey = params?.forceDateKey || getLocalDateKey();
+  const dateKey = params?.forceDateKey || getIstUnderscoreDateKey();
   const taskId = `daily_task_${dateKey}`;
   const dueDate = dateKey.replace(/_/g, '-');
 
@@ -5377,7 +5479,7 @@ export async function ensureDailyCohortTask(params?: {
         id: taskId,
         title: `Daily Consistency Sprint — ${label}`.slice(0, 120),
         description:
-          'Complete at least 1 fresh mock or sectional sprint (>80% solved) today to claim Bonus XP.',
+          'Complete at least 1 fresh mock or sectional sprint (≥60% correct answers) today to claim Bonus XP before IST midnight.',
         targetTests: 1,
         targetSubject: 'all',
         bonusXp: 40,
@@ -5429,9 +5531,11 @@ export async function ensureDailyAutomationSuite(params: {
   revisionItems?: RevisionItemDoc[];
   recentQuestionIds?: string[];
   forceDateKey?: string;
+  examTier?: ExamTier;
 }): Promise<{ dailyMockCreated: boolean; sectionalsCreated: number; dailyTaskCreated: boolean }> {
-  const dateKey = params.forceDateKey || getLocalDateKey();
-  const dailyDoneKey = `getcgl_daily_suite_done_${dateKey}`;
+  const examTier: ExamTier = params.examTier ?? 'tier1';
+  const dateKey = params.forceDateKey || getIstUnderscoreDateKey();
+  const dailyDoneKey = `getcgl_daily_suite_done_${examTier}_${dateKey}`;
   try {
     if (typeof localStorage !== 'undefined' && localStorage.getItem(dailyDoneKey) === '1') {
       return { dailyMockCreated: false, sectionalsCreated: 0, dailyTaskCreated: false };
@@ -5440,9 +5544,9 @@ export async function ensureDailyAutomationSuite(params: {
     // Ignore storage read errors
   }
 
-  const dailyMockCreated = await ensureDailyAutoMock(params);
-  const sectionalsCreated = await ensureDailySectionalAutoMocks(params);
-  const dailyTaskCreated = await ensureDailyCohortTask({ forceDateKey: params.forceDateKey });
+  const dailyMockCreated = await ensureDailyAutoMock({ ...params, examTier });
+  const sectionalsCreated = await ensureDailySectionalAutoMocks({ ...params, examTier });
+  const dailyTaskCreated = await ensureDailyCohortTask({ forceDateKey: dateKey });
 
   try {
     if (typeof localStorage !== 'undefined') {
@@ -6724,6 +6828,73 @@ export async function syncPendingLocalOpsToCloud(options?: { force?: boolean }):
           }
           break;
         }
+        case 'dynamicQuestion': {
+          const dq = dbState.dynamicQuestions?.[op.docId];
+          if (dq) {
+            const payload = buildQuestionWritePayload(dq, sanitizeFirestoreRuleId(dq.createdBy, 'dynamic_sync'), true);
+            await setDoc(doc(db, 'dynamicQuestions', op.docId), payload);
+          }
+          break;
+        }
+        case 'dailyStats': {
+          const [targetUid, targetDateKey] = op.docId.split('__');
+          const ds = targetUid && targetDateKey ? dbState.dailyStats?.[targetUid]?.[targetDateKey] : undefined;
+          if (ds && targetUid && targetUid !== ADMIN_PREVIEW_UID) {
+            await setDoc(doc(db, 'students', targetUid, 'dailyStats', targetDateKey), {
+              uid: ds.uid,
+              dateKey: ds.dateKey,
+              studyTimeSec: ds.studyTimeSec,
+              questionsAttempted: ds.questionsAttempted,
+              correctQuestions: ds.correctQuestions,
+              testsCompleted: ds.testsCompleted,
+              ...(typeof ds.rewardRatePct === 'number' ? { rewardRatePct: ds.rewardRatePct } : {}),
+              ...(ds.subjectStats ? { subjectStats: ds.subjectStats } : {}),
+              updatedAtMs: ds.updatedAtMs,
+              updatedAt: serverTimestamp(),
+            });
+          }
+          break;
+        }
+        case 'permanentDailyReport': {
+          const rep = dbState.permanentDailyReports?.[op.docId];
+          if (rep && rep.uid !== ADMIN_PREVIEW_UID) {
+            await setDoc(doc(db, 'permanentDailyReports', op.docId), {
+              id: rep.id,
+              uid: rep.uid,
+              studentName: rep.studentName,
+              dateKey: rep.dateKey,
+              totalStudyTimeSec: rep.totalStudyTimeSec,
+              totalQuestionsPracticed: rep.totalQuestionsPracticed,
+              ...(typeof rep.totalCorrectQuestions === 'number'
+                ? { totalCorrectQuestions: rep.totalCorrectQuestions }
+                : {}),
+              testsCompleted: rep.testsCompleted,
+              ...(typeof rep.accuracyPct === 'number' ? { accuracyPct: rep.accuracyPct } : {}),
+              updatedAtMs: rep.updatedAtMs,
+              updatedAt: serverTimestamp(),
+            });
+          }
+          break;
+        }
+        case 'aiUsageStat': {
+          const stat = dbState.aiUsageStats?.[op.docId];
+          if (stat) {
+            await setDoc(doc(db, 'aiUsageStats', op.docId), {
+              id: stat.id,
+              uid: stat.uid,
+              studentName: stat.studentName,
+              feature: stat.feature,
+              model: stat.model,
+              promptTokens: stat.promptTokens,
+              completionTokens: stat.completionTokens,
+              totalTokens: stat.totalTokens,
+              callsCount: stat.callsCount,
+              createdAtMs: stat.createdAtMs,
+              createdAt: serverTimestamp(),
+            });
+          }
+          break;
+        }
         case 'correctedQuestionOverride': {
           const ov = dbState.correctedQuestionsBank[op.docId];
           if (ov) {
@@ -6884,6 +7055,7 @@ export async function createCustomMockFromBlueprintPaper(params: {
   published: boolean;
   cameraPolicy?: CameraPolicy;
   assessmentType?: AssessmentKind;
+  examTier?: 'tier1' | 'tier2';
 }): Promise<MockTestDoc> {
   const cleanIds = params.questionIds.slice(0, 100);
   const resolvedAssessmentType: AssessmentKind =
@@ -6891,7 +7063,7 @@ export async function createCustomMockFromBlueprintPaper(params: {
     (params.subjectScope !== 'full'
       ? 'sectional'
       : cleanIds.length >= 90
-        ? params.positiveMarks >= 3
+        ? params.positiveMarks >= 3 || params.examTier === 'tier2'
           ? 'tier2_full_mock'
           : 'tier1_full_mock'
         : 'custom_practice');
@@ -6904,6 +7076,7 @@ export async function createCustomMockFromBlueprintPaper(params: {
     questionIds: cleanIds,
     published: params.published,
     ...(params.cameraPolicy ? { cameraPolicy: params.cameraPolicy } : {}),
+    ...(params.examTier ? { examTier: params.examTier } : {}),
     assessmentType: resolvedAssessmentType,
     createdBy: params.uid,
   });
@@ -6923,6 +7096,7 @@ export async function createCustomMockFromBlueprintPaper(params: {
     questionCount: cleanIds.length,
     published: params.published,
     ...(params.cameraPolicy ? { cameraPolicy: params.cameraPolicy } : {}),
+    ...(params.examTier ? { examTier: params.examTier } : {}),
     assessmentType: resolvedAssessmentType,
     createdBy: params.uid,
     createdAt: Date.now(),
@@ -7216,14 +7390,38 @@ export async function resolveReportedQueryWithOverride(params: {
     updatedAt: nowMs,
   };
 
+  const overrideDoc: CorrectedQuestionOverrideDoc = {
+    id: qId,
+    questionId: qId,
+    subject: canonicalQuestionLocal.subject,
+    topic: canonicalQuestionLocal.topic,
+    difficulty: canonicalQuestionLocal.difficulty,
+    questionEn: canonicalQuestionLocal.questionEn,
+    ...(cleanQHi !== undefined ? { questionHi: cleanQHi } : {}),
+    optionsEn: canonicalQuestionLocal.optionsEn,
+    ...(cleanOptsHi !== undefined ? { optionsHi: cleanOptsHi } : {}),
+    correctIndex: canonicalQuestionLocal.correctIndex,
+    ...(cleanExpEn !== undefined ? { explanationEn: cleanExpEn } : {}),
+    ...(cleanExpHi !== undefined ? { explanationHi: cleanExpHi } : {}),
+    ...(cleanTrick !== undefined ? { shortTrick: cleanTrick } : {}),
+    updatedBy: cleanUpdatedBy,
+    updatedAtMs: nowMs,
+  };
+
   let resolvedReportsCount = 0;
 
-  const applyLocal = (remoteOverrideDeleted: boolean) => {
+  const applyLocal = () => {
     mutateLocalDb((draft) => {
-      // 1. Canonical question becomes the ONLY active record in local DB
+      // 1. Update canonical question and dynamic bank copy if present
       draft.questions[qId] = canonicalQuestionLocal;
-      // 2. Physically delete obsolete override copy once canonical question is saved
-      delete draft.correctedQuestionsBank[qId];
+      if (draft.dynamicQuestions?.[qId]) {
+        draft.dynamicQuestions[qId] = {
+          ...draft.dynamicQuestions[qId],
+          ...canonicalQuestionLocal,
+        };
+      }
+      // 2. Sync globally via corrected_questions_bank so static Tier 1/2 & dynamic questions update for all students
+      draft.correctedQuestionsBank[qId] = overrideDoc;
       // 3. Move matching Pending (`open`) reports cleanly to Completed (`resolved`) in place
       for (const [rId, rep] of Object.entries(draft.reportedQueries)) {
         if (rId === params.reportId || (rep.questionId === qId && rep.status === 'open')) {
@@ -7238,9 +7436,6 @@ export async function resolveReportedQueryWithOverride(params: {
         }
       }
     });
-    if (remoteOverrideDeleted) {
-      removeLocalCorrectedOverride(qId);
-    }
   };
 
   // Invalidate any IndexedDB offline test packs containing this question so students never see the stale version
@@ -7258,11 +7453,9 @@ export async function resolveReportedQueryWithOverride(params: {
     }
   };
 
-  let obsoleteOverrideRemoved = false;
-
   await executeWriteWithLocalFallback({
     tryRemote: async () => {
-      // Step 1: Atomically update (or create/promote) the canonical `questions/{qId}` document FIRST
+      // Step 1: Update or create canonical `questions/{qId}`
       const qRef = doc(db, 'questions', qId);
       const qSnap = await getDoc(qRef).catch(() => null);
       if (qSnap && qSnap.exists()) {
@@ -7300,13 +7493,33 @@ export async function resolveReportedQueryWithOverride(params: {
         });
       }
 
-      // Step 2: ONLY AFTER canonical `questions/{qId}` is confirmed saved, physically delete any
-      // obsolete override document in `corrected_questions_bank/{qId}`!
-      await deleteDoc(doc(db, 'corrected_questions_bank', qId)).catch(() => {});
-      obsoleteOverrideRemoved = true;
+      // Step 2: Sync globally to `corrected_questions_bank/{qId}` for all students (static + dynamic banks)
+      await setDoc(doc(db, 'corrected_questions_bank', qId), {
+        ...overrideDoc,
+        updatedAt: serverTimestamp(),
+      });
 
-      // Step 3: Query Firestore for ALL open reports matching `questionId` (plus `params.reportId`)
-      // and transition them cleanly in place from Pending (`open`) to Completed (`resolved`)
+      // If this question originated in `dynamicQuestions`, update that document as well
+      const dynRef = doc(db, 'dynamicQuestions', qId);
+      const dynSnap = await getDoc(dynRef).catch(() => null);
+      if (dynSnap && dynSnap.exists()) {
+        await updateDoc(dynRef, {
+          subject: canonicalQuestionLocal.subject,
+          topic: canonicalQuestionLocal.topic,
+          difficulty: canonicalQuestionLocal.difficulty,
+          questionEn: canonicalQuestionLocal.questionEn,
+          ...(cleanQHi ? { questionHi: cleanQHi } : {}),
+          optionsEn: canonicalQuestionLocal.optionsEn,
+          ...(cleanOptsHi ? { optionsHi: cleanOptsHi } : {}),
+          correctIndex: canonicalQuestionLocal.correctIndex,
+          ...(cleanExpEn ? { explanationEn: cleanExpEn } : {}),
+          ...(cleanExpHi ? { explanationHi: cleanExpHi } : {}),
+          ...(cleanTrick ? { shortTrick: cleanTrick } : {}),
+          updatedAt: serverTimestamp(),
+        }).catch(() => {});
+      }
+
+      // Step 3: Transition matching Pending (`open`) reports to Completed (`resolved`)
       const reportIdsToResolve = new Set<string>();
       if (params.reportId) reportIdsToResolve.add(params.reportId);
       const openReportsSnap = await getDocs(
@@ -7338,10 +7551,10 @@ export async function resolveReportedQueryWithOverride(params: {
         await repBatch.commit().catch(() => {});
       }
 
-      applyLocal(true);
+      applyLocal();
     },
-    applyLocal: () => applyLocal(false),
-    op: { entity: 'question', docId: qId },
+    applyLocal,
+    op: { entity: 'correctedQuestionOverride', docId: qId },
   });
 
   await refreshAffectedOfflinePacks();
@@ -7349,11 +7562,11 @@ export async function resolveReportedQueryWithOverride(params: {
     action: params.reportId ? 'report_override' : 'question_edit',
     actor: cleanUpdatedBy,
     targetId: qId,
-    summary: `Updated canonical question${params.reportId ? ` & resolved report ${params.reportId}` : ''}`,
+    summary: `Synced global fix to corrected_questions_bank${params.reportId ? ` & resolved report ${params.reportId}` : ''}`,
   });
   return {
     canonicalUpdated: true,
-    obsoleteOverrideRemoved,
+    obsoleteOverrideRemoved: false,
     resolvedReportsCount,
   };
 }
@@ -7870,4 +8083,594 @@ export async function creditPopupQuizRewardXp(params: {
     applyLocal,
     op: { entity: 'xpLedger', docId: entryId },
   });
+}
+
+// --- Dynamic Question Bank, Daily IST Stats, Permanent Daily Reports, AI Telemetry & Account Reset ---
+
+export function subscribeDynamicQuestions(onChange: (questions: QuestionDoc[]) => void): Unsubscribe {
+  let latestRemote: QuestionDoc[] = [];
+
+  const emit = () => {
+    const localDb = readLocalDb();
+    const merged = mergeByIdWithTombstones({
+      remoteItems: latestRemote,
+      localItems: Object.values(localDb.dynamicQuestions ?? {}),
+      deletedIds: localDb.deletedIds.questions,
+      getId: (q) => q.id,
+    });
+    onChange(merged);
+  };
+
+  emit();
+  const unsubLocal = subscribeLocalDb(emit);
+  const q = query(
+    collection(db, 'dynamicQuestions'),
+    where('subject', 'in', ['quant', 'reasoning', 'english', 'ga'])
+  );
+  const unsubRemote = onSnapshot(
+    q,
+    (snap) => {
+      latestRemote = mapNormalizedQuestions(
+        snap.docs.map((d) => ({ id: d.id, raw: d.data() as Record<string, unknown> }))
+      );
+      emit();
+    },
+    () => {
+      emit();
+    }
+  );
+
+  return () => {
+    unsubRemote();
+    unsubLocal();
+  };
+}
+
+export async function saveDynamicQuestionsBatch(
+  inputs: QuestionInput[],
+  createdBy: string
+): Promise<QuestionDoc[]> {
+  if (!inputs || inputs.length === 0) return [];
+  const safeActor = sanitizeFirestoreRuleId(createdBy, 'ai_dynamic');
+  const nowMs = Date.now();
+  const docsToSave: QuestionDoc[] = inputs.map((item) => {
+    const id = makeId('dq');
+    return {
+      ...item,
+      id,
+      topic: (item.topic || 'General').slice(0, 80),
+      source: (item.source || 'AI Generated').slice(0, 64),
+      questionEn: item.questionEn.slice(0, 2000),
+      optionsEn: item.optionsEn.map((o) => o.slice(0, 500)) as [string, string, string, string],
+      createdBy: safeActor,
+      createdAt: nowMs,
+      updatedAt: nowMs,
+    };
+  });
+
+  const applyLocal = (queueSync: boolean) => {
+    mutateLocalDb((draft) => {
+      if (!draft.dynamicQuestions) draft.dynamicQuestions = {};
+      for (const qDoc of docsToSave) {
+        draft.dynamicQuestions[qDoc.id] = qDoc;
+        if (queueSync) {
+          queuePendingSyncOp(draft, { entity: 'dynamicQuestion', docId: qDoc.id });
+        }
+      }
+    });
+    return docsToSave;
+  };
+
+  if (isFirestoreQuotaExceeded() || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    return applyLocal(true);
+  }
+
+  try {
+    for (let i = 0; i < docsToSave.length; i += 400) {
+      const slice = docsToSave.slice(i, i + 400);
+      const batch = writeBatch(db);
+      for (const qDoc of slice) {
+        batch.set(doc(db, 'dynamicQuestions', qDoc.id), buildQuestionWritePayload(qDoc, safeActor, true));
+      }
+      await raceWithWriteTimeout(batch.commit(), 8000);
+    }
+    return applyLocal(false);
+  } catch (err) {
+    if (isQuotaExceededError(err) || shouldFallbackToLocalOnError(err)) {
+      if (isQuotaExceededError(err)) markFirestoreQuotaExceeded(err);
+      return applyLocal(true);
+    }
+    return applyLocal(true);
+  }
+}
+
+export async function recordDailyQuestionActivity(params: {
+  uid: string;
+  studentName: string;
+  subject?: SubjectKey;
+  attemptedCount: number;
+  correctCount: number;
+  timeSec?: number;
+  isTestCompleted?: boolean;
+  sectionStats?: Partial<Record<SubjectKey, { correct: number; wrong: number; skipped: number; timeSec: number }>>;
+}): Promise<void> {
+  const { uid, studentName, subject, attemptedCount, correctCount, timeSec = 0, isTestCompleted = false, sectionStats } = params;
+  if (!uid || uid === ADMIN_PREVIEW_UID) return;
+  const safeAttempted = Math.max(0, Math.round(attemptedCount));
+  const safeCorrect = Math.max(0, Math.min(safeAttempted || Math.round(correctCount), Math.round(correctCount)));
+  const safeTime = Math.max(0, Math.round(timeSec));
+  if (safeAttempted === 0 && safeTime === 0 && !isTestCompleted) return;
+
+  const dateKey = getIstDateKey();
+  const nowMs = Date.now();
+  const reportId = `${uid}_${dateKey}`.replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 128);
+  const localDb = readLocalDb();
+  const prevDaily = localDb.dailyStats?.[uid]?.[dateKey];
+  const prevSubjectStats: Partial<Record<SubjectKey, { attempted: number; correct: number }>> = {
+    ...(prevDaily?.subjectStats ?? {}),
+  };
+
+  if (sectionStats) {
+    (['quant', 'reasoning', 'english', 'ga'] as const).forEach((sec) => {
+      const s = sectionStats[sec];
+      if (!s) return;
+      const att = Math.max(0, Math.round((s.correct ?? 0) + (s.wrong ?? 0)));
+      const cor = Math.max(0, Math.round(s.correct ?? 0));
+      if (att > 0) {
+        const cur = prevSubjectStats[sec] ?? { attempted: 0, correct: 0 };
+        prevSubjectStats[sec] = {
+          attempted: cur.attempted + att,
+          correct: cur.correct + cor,
+        };
+      }
+    });
+  } else if (subject) {
+    const cur = prevSubjectStats[subject] ?? { attempted: 0, correct: 0 };
+    prevSubjectStats[subject] = {
+      attempted: cur.attempted + safeAttempted,
+      correct: cur.correct + safeCorrect,
+    };
+  }
+
+  const nextAttempted = Math.min(5000, (prevDaily?.questionsAttempted ?? 0) + safeAttempted);
+  const nextCorrect = Math.min(5000, (prevDaily?.correctQuestions ?? 0) + safeCorrect);
+  const nextStudyTimeSec = Math.min(86400, (prevDaily?.studyTimeSec ?? 0) + safeTime);
+  const nextTestsCompleted = Math.min(500, (prevDaily?.testsCompleted ?? 0) + (isTestCompleted ? 1 : 0));
+
+  const nextDailyDoc: DailyStatsDoc = {
+    uid,
+    dateKey,
+    studyTimeSec: nextStudyTimeSec,
+    questionsAttempted: nextAttempted,
+    correctQuestions: nextCorrect,
+    testsCompleted: nextTestsCompleted,
+    subjectStats: prevSubjectStats,
+    updatedAtMs: nowMs,
+  };
+
+  const prevPermanent = localDb.permanentDailyReports?.[reportId];
+  const permStudyTime = Math.min(86400, Math.max(nextStudyTimeSec, (prevPermanent?.totalStudyTimeSec ?? 0) + safeTime));
+  const permAttempted = Math.min(5000, Math.max(nextAttempted, (prevPermanent?.totalQuestionsPracticed ?? 0) + safeAttempted));
+  const permCorrect = Math.min(5000, Math.max(nextCorrect, (prevPermanent?.totalCorrectQuestions ?? 0) + safeCorrect));
+  const permCompleted = Math.min(500, Math.max(nextTestsCompleted, (prevPermanent?.testsCompleted ?? 0) + (isTestCompleted ? 1 : 0)));
+  const permAccuracy = permAttempted > 0 ? Math.round((permCorrect / permAttempted) * 1000) / 10 : 0;
+
+  const nextPermanentDoc: PermanentDailyReportDoc = {
+    id: reportId,
+    uid,
+    studentName: (studentName || 'Student').slice(0, 80),
+    dateKey,
+    totalStudyTimeSec: permStudyTime,
+    totalQuestionsPracticed: permAttempted,
+    totalCorrectQuestions: permCorrect,
+    testsCompleted: permCompleted,
+    accuracyPct: permAccuracy,
+    updatedAtMs: nowMs,
+  };
+
+  const applyLocal = (queueSync: boolean) => {
+    mutateLocalDb((draft) => {
+      if (!draft.dailyStats) draft.dailyStats = {};
+      if (!draft.dailyStats[uid]) draft.dailyStats[uid] = {};
+      draft.dailyStats[uid][dateKey] = nextDailyDoc;
+      if (!draft.permanentDailyReports) draft.permanentDailyReports = {};
+      draft.permanentDailyReports[reportId] = nextPermanentDoc;
+      if (queueSync) {
+        queuePendingSyncOp(draft, { entity: 'dailyStats', uid, docId: `${uid}__${dateKey}` });
+        queuePendingSyncOp(draft, { entity: 'permanentDailyReport', uid, docId: reportId });
+      }
+    });
+  };
+
+  if (isFirestoreQuotaExceeded() || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    applyLocal(true);
+    return;
+  }
+
+  try {
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'students', uid, 'dailyStats', dateKey), {
+      uid: nextDailyDoc.uid,
+      dateKey: nextDailyDoc.dateKey,
+      studyTimeSec: nextDailyDoc.studyTimeSec,
+      questionsAttempted: nextDailyDoc.questionsAttempted,
+      correctQuestions: nextDailyDoc.correctQuestions,
+      testsCompleted: nextDailyDoc.testsCompleted,
+      subjectStats: nextDailyDoc.subjectStats ?? {},
+      updatedAtMs: nextDailyDoc.updatedAtMs,
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(doc(db, 'permanentDailyReports', reportId), {
+      id: nextPermanentDoc.id,
+      uid: nextPermanentDoc.uid,
+      studentName: nextPermanentDoc.studentName,
+      dateKey: nextPermanentDoc.dateKey,
+      totalStudyTimeSec: nextPermanentDoc.totalStudyTimeSec,
+      totalQuestionsPracticed: nextPermanentDoc.totalQuestionsPracticed,
+      totalCorrectQuestions: nextPermanentDoc.totalCorrectQuestions ?? 0,
+      testsCompleted: nextPermanentDoc.testsCompleted,
+      accuracyPct: nextPermanentDoc.accuracyPct ?? 0,
+      updatedAtMs: nextPermanentDoc.updatedAtMs,
+      updatedAt: serverTimestamp(),
+    });
+    await raceWithWriteTimeout(batch.commit(), 6000);
+    applyLocal(false);
+  } catch (err) {
+    if (isQuotaExceededError(err)) markFirestoreQuotaExceeded(err);
+    applyLocal(true);
+  }
+}
+
+export function subscribeDailyStatsForStudent(
+  uid: string,
+  onChange: (statsByDate: Record<string, DailyStatsDoc>) => void
+): Unsubscribe {
+  const cleanUid = uid.trim();
+  let latestRemote: Record<string, DailyStatsDoc> = {};
+
+  const emit = () => {
+    const localMap = readLocalDb().dailyStats?.[cleanUid] ?? {};
+    const combined: Record<string, DailyStatsDoc> = { ...latestRemote };
+    for (const [k, localItem] of Object.entries(localMap)) {
+      const remoteItem = combined[k];
+      if (!remoteItem || (localItem.updatedAtMs ?? 0) >= (remoteItem.updatedAtMs ?? 0)) {
+        combined[k] = localItem;
+      }
+    }
+    onChange(combined);
+  };
+
+  emit();
+  const unsubLocal = subscribeLocalDb(emit);
+  const unsubRemote =
+    cleanUid && cleanUid !== ADMIN_PREVIEW_UID
+      ? onSnapshot(
+          collection(db, 'students', cleanUid, 'dailyStats'),
+          (snap) => {
+            const next: Record<string, DailyStatsDoc> = {};
+            for (const d of snap.docs) {
+              next[d.id] = { ...(d.data() as DailyStatsDoc), dateKey: d.id };
+            }
+            latestRemote = next;
+            emit();
+          },
+          () => {
+            emit();
+          }
+        )
+      : () => {};
+
+  return () => {
+    unsubRemote();
+    unsubLocal();
+  };
+}
+
+export function subscribePermanentDailyReports(
+  uid: string | null,
+  onChange: (reports: PermanentDailyReportDoc[]) => void
+): Unsubscribe {
+  let latestRemote: PermanentDailyReportDoc[] = [];
+
+  const emit = () => {
+    const localList = Object.values(readLocalDb().permanentDailyReports ?? {}).filter((r) =>
+      uid ? r.uid === uid : true
+    );
+    const merged = mergeByIdWithTombstones({
+      remoteItems: latestRemote,
+      localItems: localList,
+      getId: (r) => r.id,
+    }).sort((a, b) => b.dateKey.localeCompare(a.dateKey) || b.updatedAtMs - a.updatedAtMs);
+    onChange(merged);
+  };
+
+  emit();
+  const unsubLocal = subscribeLocalDb(emit);
+  const q = uid
+    ? query(collection(db, 'permanentDailyReports'), where('uid', '==', uid))
+    : collection(db, 'permanentDailyReports');
+  const unsubRemote = onSnapshot(
+    q,
+    (snap) => {
+      latestRemote = snap.docs.map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<PermanentDailyReportDoc, 'id'>),
+      }));
+      emit();
+    },
+    () => {
+      emit();
+    }
+  );
+
+  return () => {
+    unsubRemote();
+    unsubLocal();
+  };
+}
+
+export async function updateStudentTierAndGoal(
+  uid: string,
+  patch: {
+    selectedTier?: ExamTier;
+    dailyQuestionTarget?: number;
+  }
+): Promise<void> {
+  if (!uid) return;
+  const clampedGoal =
+    typeof patch.dailyQuestionTarget === 'number'
+      ? Math.max(100, Math.min(1000, Math.round(patch.dailyQuestionTarget)))
+      : undefined;
+  const nextTier = patch.selectedTier === 'tier1' || patch.selectedTier === 'tier2' ? patch.selectedTier : undefined;
+  const nowMs = Date.now();
+
+  const applyLocal = () => {
+    mutateLocalDb((draft) => {
+      const existing = draft.students[uid];
+      if (existing) {
+        draft.students[uid] = {
+          ...existing,
+          ...(nextTier ? { selectedTier: nextTier } : {}),
+          ...(clampedGoal !== undefined ? { dailyQuestionTarget: clampedGoal } : {}),
+          updatedAt: nowMs,
+        };
+      }
+    });
+  };
+
+  if (uid === ADMIN_PREVIEW_UID) {
+    applyLocal();
+    return;
+  }
+
+  await executeWriteWithLocalFallback({
+    tryRemote: async () => {
+      const updatePayload: Record<string, unknown> = { updatedAt: serverTimestamp() };
+      if (nextTier) updatePayload.selectedTier = nextTier;
+      if (clampedGoal !== undefined) updatePayload.dailyQuestionTarget = clampedGoal;
+      await updateDoc(doc(db, 'students', uid), updatePayload);
+      applyLocal();
+    },
+    applyLocal,
+    op: { entity: 'student', docId: uid },
+  });
+}
+
+export async function recordAiUsageStat(
+  event: AiUsageEvent,
+  actor?: { uid?: string; studentName?: string }
+): Promise<void> {
+  const id = makeId('aiuse');
+  const nowMs = Date.now();
+  const stat: AiUsageStatDoc = {
+    id,
+    uid: sanitizeFirestoreRuleId(actor?.uid, 'system'),
+    studentName: (actor?.studentName || 'Cohort User').slice(0, 80),
+    feature: (event.feature || 'ai_chat').slice(0, 64),
+    model: (event.model || 'gemini').slice(0, 80),
+    promptTokens: Math.max(0, Math.min(500000, Math.round(event.promptTokens || 0))),
+    completionTokens: Math.max(0, Math.min(500000, Math.round(event.completionTokens || 0))),
+    totalTokens: Math.max(0, Math.min(1000000, Math.round(event.totalTokens || 0))),
+    callsCount: 1,
+    createdAtMs: nowMs,
+  };
+
+  const applyLocal = (queueSync: boolean) => {
+    mutateLocalDb((draft) => {
+      if (!draft.aiUsageStats) draft.aiUsageStats = {};
+      draft.aiUsageStats[id] = stat;
+      if (queueSync) {
+        queuePendingSyncOp(draft, { entity: 'aiUsageStat', docId: id });
+      }
+    });
+  };
+
+  if (isFirestoreQuotaExceeded() || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    applyLocal(true);
+    return;
+  }
+
+  try {
+    await raceWithWriteTimeout(
+      setDoc(doc(db, 'aiUsageStats', id), {
+        ...stat,
+        createdAt: serverTimestamp(),
+      }),
+      5000
+    );
+    applyLocal(false);
+  } catch (err) {
+    if (isQuotaExceededError(err)) markFirestoreQuotaExceeded(err);
+    applyLocal(true);
+  }
+}
+
+export function subscribeAiUsageStats(onChange: (stats: AiUsageStatDoc[]) => void): Unsubscribe {
+  let latestRemote: AiUsageStatDoc[] = [];
+
+  const emit = () => {
+    const localList = Object.values(readLocalDb().aiUsageStats ?? {});
+    const merged = mergeByIdWithTombstones({
+      remoteItems: latestRemote,
+      localItems: localList,
+      getId: (s) => s.id,
+    }).sort((a, b) => b.createdAtMs - a.createdAtMs);
+    onChange(merged);
+  };
+
+  emit();
+  const unsubLocal = subscribeLocalDb(emit);
+  const unsubRemote = onSnapshot(
+    collection(db, 'aiUsageStats'),
+    (snap) => {
+      latestRemote = snap.docs.map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<AiUsageStatDoc, 'id'>),
+      }));
+      emit();
+    },
+    () => {
+      emit();
+    }
+  );
+
+  return () => {
+    unsubRemote();
+    unsubLocal();
+  };
+}
+
+export function initializeAiUsageTelemetryPersistence(getActor: () => { uid?: string; studentName?: string }): () => void {
+  registerAiUsageReporter((event) => {
+    void recordAiUsageStat(event, getActor());
+  });
+  return () => registerAiUsageReporter(null);
+}
+
+/**
+ * Resets a student's transient learning state (attempts, XP ledger, dailyStats, revisionVault, testDrafts, leaderboard counters)
+ * while strictly preserving permanentDailyReports for immutable administrative history.
+ */
+export async function adminResetStudentAccount(
+  uid: string,
+  adminActor: string = 'admin'
+): Promise<{ clearedAttempts: number; clearedVault: number }> {
+  const cleanUid = uid.trim();
+  if (!cleanUid || cleanUid === ADMIN_PREVIEW_UID) {
+    throw new DomainValidationError('Invalid student UID for reset.');
+  }
+
+  const nowMs = Date.now();
+  let clearedAttempts = 0;
+  let clearedVault = 0;
+
+  mutateLocalDb((draft) => {
+    for (const [attId, att] of Object.entries(draft.attempts)) {
+      if (att.uid === cleanUid) {
+        delete draft.attempts[attId];
+        delete draft.attemptResponses[attId];
+        clearedAttempts += 1;
+      }
+    }
+    for (const [xpId, xp] of Object.entries(draft.xpLedger)) {
+      if (xp.uid === cleanUid) {
+        delete draft.xpLedger[xpId];
+      }
+    }
+    if (draft.revisionVault[cleanUid]) {
+      clearedVault = Object.keys(draft.revisionVault[cleanUid]).length;
+      delete draft.revisionVault[cleanUid];
+    }
+    if (draft.dailyStats?.[cleanUid]) {
+      delete draft.dailyStats[cleanUid];
+    }
+    if (draft.leaderboard[cleanUid]) {
+      draft.leaderboard[cleanUid] = {
+        ...draft.leaderboard[cleanUid],
+        totalXp: 0,
+        testsAttempted: 0,
+        bestScore: 0,
+        avgAccuracy: 0,
+        totalTimeSec: 0,
+        accuracyCorrectTotal: 0,
+        accuracyAttemptedTotal: 0,
+        bestScorePercent: 0,
+        bestScoreMax: 0,
+        updatedAt: nowMs,
+      };
+    }
+    if (draft.students[cleanUid]) {
+      draft.students[cleanUid] = {
+        ...draft.students[cleanUid],
+        syllabusMastery: {},
+        lastResetAtMs: nowMs,
+        updatedAt: nowMs,
+      };
+    }
+  });
+
+  if (!isFirestoreQuotaExceeded() && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+    try {
+      const [attSnap, xpSnap, revSnap, dsSnap, draftsSnap] = await Promise.all([
+        getDocs(query(collection(db, 'attempts'), where('uid', '==', cleanUid))),
+        getDocs(query(collection(db, 'xpLedger'), where('uid', '==', cleanUid))),
+        getDocs(collection(db, 'students', cleanUid, 'revisionVault')),
+        getDocs(collection(db, 'students', cleanUid, 'dailyStats')),
+        getDocs(collection(db, 'students', cleanUid, 'testDrafts')),
+      ]);
+
+      const refsToDelete = [
+        ...attSnap.docs.map((d) => d.ref),
+        ...xpSnap.docs.map((d) => d.ref),
+        ...revSnap.docs.map((d) => d.ref),
+        ...dsSnap.docs.map((d) => d.ref),
+        ...draftsSnap.docs.map((d) => d.ref),
+      ];
+      clearedAttempts = Math.max(clearedAttempts, attSnap.size);
+      clearedVault = Math.max(clearedVault, revSnap.size);
+
+      for (let i = 0; i < refsToDelete.length; i += 400) {
+        const slice = refsToDelete.slice(i, i + 400);
+        const batch = writeBatch(db);
+        for (const ref of slice) batch.delete(ref);
+        await batch.commit();
+      }
+
+      const lbSnap = await getDoc(doc(db, 'leaderboard', cleanUid));
+      if (lbSnap.exists()) {
+        await updateDoc(doc(db, 'leaderboard', cleanUid), {
+          totalXp: 0,
+          testsAttempted: 0,
+          bestScore: 0,
+          avgAccuracy: 0,
+          totalTimeSec: 0,
+          accuracyCorrectTotal: 0,
+          accuracyAttemptedTotal: 0,
+          bestScorePercent: 0,
+          bestScoreMax: 0,
+          updatedAt: serverTimestamp(),
+        });
+      }
+
+      const stSnap = await getDoc(doc(db, 'students', cleanUid));
+      if (stSnap.exists()) {
+        await updateDoc(doc(db, 'students', cleanUid), {
+          syllabusMastery: {},
+          lastResetAtMs: nowMs,
+          updatedAt: serverTimestamp(),
+        });
+      }
+    } catch (err) {
+      if (isQuotaExceededError(err)) markFirestoreQuotaExceeded(err);
+    }
+  }
+
+  recordAdminAuditEntry({
+    action: 'student_account_reset',
+    actor: adminActor,
+    targetId: cleanUid,
+    summary: `Reset student account (attempts=${clearedAttempts}, vault=${clearedVault}); permanentDailyReports preserved.`,
+  });
+
+  return { clearedAttempts, clearedVault };
 }

@@ -86,7 +86,7 @@ export const CameraRulesModal: React.FC<CameraRulesModalProps> = ({
           <li className="flex items-start gap-2">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-blue-700 dark:text-blue-400" aria-hidden="true" />
             <span>
-              <strong>&gt;80% Attempt Rule for XP:</strong> Attempt strictly more than 80% of questions to earn XP and appear on the cohort leaderboard. Skipped questions auto-save to Pending &amp; Revision Vault.
+              <strong>&ge;60% Correct Completion Rule:</strong> Score at least 60% correct answers to mark the test Completed, earn XP, and appear on the cohort leaderboard. Wrong/skipped items auto-save to Pending &amp; Revision Vault.
             </span>
           </li>
         </ul>

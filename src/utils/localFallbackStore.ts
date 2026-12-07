@@ -1,8 +1,11 @@
 import type {
+  AiUsageStatDoc,
   CohortTaskDoc,
   CorrectedQuestionOverrideDoc,
+  DailyStatsDoc,
   LeaderboardEntry,
   MockTestDoc,
+  PermanentDailyReportDoc,
   QuestionDoc,
   ReportedQueryDoc,
   RevisionItemDoc,
@@ -64,7 +67,11 @@ export type PendingSyncEntity =
   | 'xpLedger'
   | 'supportTicket'
   | 'reportedQuery'
-  | 'correctedQuestionOverride';
+  | 'correctedQuestionOverride'
+  | 'dynamicQuestion'
+  | 'dailyStats'
+  | 'permanentDailyReport'
+  | 'aiUsageStat';
 
 export interface PendingSyncOp {
   key: string;
@@ -103,11 +110,15 @@ export interface LocalFallbackDatabase {
   students: Record<string, StudentProfile>;
   leaderboard: Record<string, LeaderboardEntry>;
   questions: Record<string, QuestionDoc>;
+  dynamicQuestions: Record<string, QuestionDoc>;
   tests: Record<string, MockTestDoc>;
   attempts: Record<string, TestAttemptDoc>;
   attemptResponses: Record<string, Record<string, LocalSavedAttemptResponse>>;
   tasks: Record<string, CohortTaskDoc>;
   revisionVault: Record<string, Record<string, RevisionItemDoc>>;
+  dailyStats: Record<string, Record<string, DailyStatsDoc>>;
+  permanentDailyReports: Record<string, PermanentDailyReportDoc>;
+  aiUsageStats: Record<string, AiUsageStatDoc>;
   xpLedger: Record<string, XpLedgerEntryDoc>;
   supportTickets: Record<string, SupportTicketDoc>;
   reportedQueries: Record<string, ReportedQueryDoc>;
@@ -129,11 +140,15 @@ export function createEmptyLocalDb(): LocalFallbackDatabase {
     students: {},
     leaderboard: {},
     questions: {},
+    dynamicQuestions: {},
     tests: {},
     attempts: {},
     attemptResponses: {},
     tasks: {},
     revisionVault: {},
+    dailyStats: {},
+    permanentDailyReports: {},
+    aiUsageStats: {},
     xpLedger: {},
     supportTickets: {},
     reportedQueries: {},
@@ -184,12 +199,21 @@ function sanitizeDbShape(raw: unknown): LocalFallbackDatabase {
     students: r.students && typeof r.students === 'object' ? r.students : {},
     leaderboard: r.leaderboard && typeof r.leaderboard === 'object' ? r.leaderboard : {},
     questions: r.questions && typeof r.questions === 'object' ? r.questions : {},
+    dynamicQuestions:
+      r.dynamicQuestions && typeof r.dynamicQuestions === 'object' ? r.dynamicQuestions : {},
     tests: r.tests && typeof r.tests === 'object' ? r.tests : {},
     attempts: r.attempts && typeof r.attempts === 'object' ? r.attempts : {},
     attemptResponses:
       r.attemptResponses && typeof r.attemptResponses === 'object' ? r.attemptResponses : {},
     tasks: r.tasks && typeof r.tasks === 'object' ? r.tasks : {},
     revisionVault: r.revisionVault && typeof r.revisionVault === 'object' ? r.revisionVault : {},
+    dailyStats: r.dailyStats && typeof r.dailyStats === 'object' ? r.dailyStats : {},
+    permanentDailyReports:
+      r.permanentDailyReports && typeof r.permanentDailyReports === 'object'
+        ? r.permanentDailyReports
+        : {},
+    aiUsageStats:
+      r.aiUsageStats && typeof r.aiUsageStats === 'object' ? r.aiUsageStats : {},
     xpLedger: r.xpLedger && typeof r.xpLedger === 'object' ? r.xpLedger : {},
     supportTickets:
       r.supportTickets && typeof r.supportTickets === 'object' ? r.supportTickets : {},
@@ -766,9 +790,12 @@ export function importLocalCohortSnapshot(
     mergeRecord(draft.students, candidateDb.students);
     mergeRecord(draft.leaderboard, candidateDb.leaderboard);
     mergeRecord(draft.questions, candidateDb.questions);
+    mergeRecord(draft.dynamicQuestions, candidateDb.dynamicQuestions ?? {});
     mergeRecord(draft.tests, candidateDb.tests);
     mergeRecord(draft.attempts, candidateDb.attempts);
     mergeRecord(draft.tasks, candidateDb.tasks);
+    mergeRecord(draft.permanentDailyReports, candidateDb.permanentDailyReports ?? {});
+    mergeRecord(draft.aiUsageStats, candidateDb.aiUsageStats ?? {});
     mergeRecord(draft.xpLedger, candidateDb.xpLedger);
     mergeRecord(draft.supportTickets, candidateDb.supportTickets);
     mergeRecord(draft.reportedQueries, candidateDb.reportedQueries);
@@ -787,6 +814,13 @@ export function importLocalCohortSnapshot(
         ...vaultMap,
       };
       count += Object.keys(vaultMap).length;
+    }
+    for (const [uid, dailyMap] of Object.entries(candidateDb.dailyStats ?? {})) {
+      draft.dailyStats[uid] = {
+        ...(draft.dailyStats[uid] ?? {}),
+        ...dailyMap,
+      };
+      count += Object.keys(dailyMap).length;
     }
   }, storage);
 

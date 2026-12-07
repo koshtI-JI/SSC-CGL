@@ -15,7 +15,19 @@ import {
   WifiOff,
   XCircle,
 } from 'lucide-react';
-import type { MockTestDoc, QuestionDoc, ScoringConfig, StudentProfile, SubjectKey } from '../types/exam';
+import type {
+  CorrectedQuestionOverrideDoc,
+  MockTestDoc,
+  QuestionDoc,
+  ScoringConfig,
+  StudentProfile,
+  SubjectKey,
+} from '../types/exam';
+import { getHybridQuestions, loadStaticQuestionsForTier } from '../lib/questionService';
+import { saveDynamicQuestionsBatch } from '../lib/firestoreService';
+import { applyCorrectedQuestionOverrides } from '../utils/sessionAndOverrides';
+import { isCoreExamPoolQuestion } from '../utils/sscExamIntelligence';
+import { extractMicroTopicSubTopics, matchesSubTopicQuestion } from '../utils/syllabusSubTopics';
 import {
   buildFullGroupStandings,
   buildGroupInviteUrl,
@@ -31,14 +43,22 @@ import {
   connectGroupRoomWebSocket,
   createGroupRoomRemote,
   fetchGroupRoomRemote,
+  isGatewayFallbackStatus,
   joinGroupRoomByCodeRemote,
   listMyGroupRooms,
   setGroupReadyRemote,
   startGroupRoomRemote,
 } from '../storage/groupTestClient';
 import {
+  cancelGroupRoomInFirestore,
+  createGroupRoomInFirestore,
+  fetchGroupRoomFromFirestore,
   hardDeleteGroupRoomFromFirestore,
+  joinGroupRoomByCodeInFirestore,
+  listMyGroupRoomsFromFirestore,
   mergeFirestoreRoomSnapshot,
+  setGroupReadyInFirestore,
+  startGroupRoomInFirestore,
   subscribeGroupRoomFirestore,
   syncGroupRoomToFirestore,
   syncParticipantToFirestore,
@@ -49,6 +69,8 @@ import { matchesExactMicroTopic } from '../utils/microTopicFilter';
 interface GroupMockTestPanelProps {
   student: StudentProfile;
   questions: QuestionDoc[];
+  dynamicQuestions?: QuestionDoc[];
+  correctedOverrides?: Record<string, CorrectedQuestionOverrideDoc>;
   tests: MockTestDoc[];
   scoringConfig: ScoringConfig;
   initialInviteCode?: string | null;
@@ -60,10 +82,14 @@ type GroupViewTab = 'rooms' | 'create' | 'join' | 'results';
 export const GroupMockTestPanel: React.FC<GroupMockTestPanelProps> = ({
   student,
   questions,
+  dynamicQuestions = [],
+  correctedOverrides,
   scoringConfig,
   initialInviteCode,
   onLaunchGroupExam,
 }) => {
+  const activeTier = student.selectedTier === 'tier2' ? 'tier2' : 'tier1';
+  const [staticTierQuestions, setStaticTierQuestions] = useState<QuestionDoc[]>([]);
   const [tab, setTab] = useState<GroupViewTab>(initialInviteCode ? 'join' : 'rooms');
   const [rooms, setRooms] = useState<GroupRoomDoc[]>([]);
   const [activeRoom, setActiveRoom] = useState<GroupRoomDoc | null>(null);
@@ -83,26 +109,79 @@ export const GroupMockTestPanel: React.FC<GroupMockTestPanelProps> = ({
   const [scope, setScope] = useState<GroupRoomScope>('sectional');
   const [subjectScope, setSubjectScope] = useState<'full' | SubjectKey>('full');
   const [microTopicId, setMicroTopicId] = useState('ga_history__ancient__indus_valley');
+  const [subTopicId, setSubTopicId] = useState<string>('all');
   const [questionCount, setQuestionCount] = useState(10);
   const [durationMinutes, setDurationMinutes] = useState(10);
   const [maxParticipants, setMaxParticipants] = useState(5);
   const [revealAfter, setRevealAfter] = useState(true);
-  const [challengeHours, setChallengeHours] = useState(24);
+  const [challengeMinutes, setChallengeMinutes] = useState(60);
 
   // Join form state
   const [joinCode, setJoinCode] = useState(initialInviteCode || '');
 
   const flatTopics = useMemo(() => flattenSyllabusCatalog(DEFAULT_SYLLABUS_CATALOG), []);
+  const selectedMicroTopicObj = useMemo(
+    () => flatTopics.find((t) => t.microTopicId === microTopicId) ?? null,
+    [flatTopics, microTopicId]
+  );
+  const availableSubTopics = useMemo(
+    () => (selectedMicroTopicObj ? extractMicroTopicSubTopics(selectedMicroTopicObj) : []),
+    [selectedMicroTopicObj]
+  );
+
+  useEffect(() => {
+    setSubTopicId('all');
+  }, [microTopicId]);
+
+  useEffect(() => {
+    let alive = true;
+    void loadStaticQuestionsForTier(activeTier, 'all', correctedOverrides)
+      .then((qs) => {
+        if (alive) setStaticTierQuestions(qs);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [activeTier, correctedOverrides]);
+
+  const mergedQuestions = useMemo(() => {
+    const byId = new Map<string, QuestionDoc>();
+    for (const q of staticTierQuestions) byId.set(q.id, q);
+    for (const q of questions) byId.set(q.id, q);
+    for (const q of dynamicQuestions) byId.set(q.id, q);
+    const list = correctedOverrides
+      ? applyCorrectedQuestionOverrides(Array.from(byId.values()), correctedOverrides)
+      : Array.from(byId.values());
+    return activeTier === 'tier1'
+      ? list.filter((q) => q.examTier !== 'tier2' && isCoreExamPoolQuestion(q, 'tier1'))
+      : list;
+  }, [staticTierQuestions, questions, dynamicQuestions, correctedOverrides, activeTier]);
 
   const refreshRooms = async () => {
     setLoading(true);
     try {
-      const res = await listMyGroupRooms();
-      if (res.ok) {
-        setRooms(res.rooms);
-        setServerOffsetMs(res.serverNowMs - Date.now());
-      } else if (res.error) {
-        setBanner({ type: 'err', text: res.error });
+      const [remoteRes, fsRooms] = await Promise.all([
+        listMyGroupRooms(),
+        listMyGroupRoomsFromFirestore(student.uid, mergedQuestions).catch(() => [] as GroupRoomDoc[]),
+      ]);
+      const mergedMap = new Map<string, GroupRoomDoc>();
+      for (const r of fsRooms) {
+        mergedMap.set(r.roomId, r);
+      }
+      if (remoteRes.ok) {
+        setServerOffsetMs(remoteRes.serverNowMs - Date.now());
+        for (const r of remoteRes.rooms) {
+          const prev = mergedMap.get(r.roomId);
+          if (!prev || r.updatedAtMs >= prev.updatedAtMs) {
+            mergedMap.set(r.roomId, r);
+          }
+        }
+      }
+      const combined = Array.from(mergedMap.values()).sort((a, b) => b.createdAtMs - a.createdAtMs);
+      setRooms(combined);
+      if (!remoteRes.ok && fsRooms.length === 0 && !isGatewayFallbackStatus(remoteRes.statusCode) && remoteRes.error) {
+        setBanner({ type: 'err', text: remoteRes.error });
       }
     } finally {
       setLoading(false);
@@ -187,72 +266,160 @@ export const GroupMockTestPanel: React.FC<GroupMockTestPanelProps> = ({
   }, [activeRoom, student.uid, onLaunchGroupExam]);
 
   const previewQuestions = useMemo(() => {
-    const eligible = questions.filter((q) => q.verificationStatus !== 'rejected');
+    const eligible = mergedQuestions.filter((q) => q.verificationStatus !== 'rejected');
     if (scope === 'micro_topic') {
-      const topic = flatTopics.find((t) => t.microTopicId === microTopicId);
+      const topic = selectedMicroTopicObj;
       if (!topic) return [];
-      return eligible
-        .filter((q) =>
-          matchesExactMicroTopic(q, {
-            subjectId: topic.subjectId,
-            subSectionId: topic.subSectionId,
-            microTopicId: topic.microTopicId,
-          })
-        )
-        .slice(0, questionCount);
+      const parentKey = {
+        subjectId: topic.subjectId,
+        subSectionId: topic.subSectionId,
+        microTopicId: topic.microTopicId,
+      };
+      const topicMatches = eligible.filter((q) => matchesExactMicroTopic(q, parentKey));
+      if (subTopicId !== 'all') {
+        const chosenSub = availableSubTopics.find((st) => st.subTopicId === subTopicId);
+        if (chosenSub) {
+          return topicMatches
+            .filter((q) => matchesSubTopicQuestion(q, parentKey, chosenSub))
+            .slice(0, questionCount);
+        }
+      }
+      return topicMatches.slice(0, questionCount);
     }
     if (scope === 'sectional' && subjectScope !== 'full') {
       return eligible.filter((q) => q.subject === subjectScope).slice(0, questionCount);
     }
     return eligible.slice(0, questionCount);
-  }, [questions, scope, subjectScope, microTopicId, questionCount, flatTopics]);
+  }, [
+    mergedQuestions,
+    scope,
+    subjectScope,
+    selectedMicroTopicObj,
+    subTopicId,
+    availableSubTopics,
+    questionCount,
+  ]);
 
   const handleCreateRoom = async () => {
-    if (previewQuestions.length === 0) {
-      setBanner({
-        type: 'err',
-        text: 'No eligible questions found for the selected scope. Choose a different scope or add questions.',
-      });
-      return;
-    }
     setLoading(true);
     setBanner(null);
     try {
-      const selectedTopic = flatTopics.find((t) => t.microTopicId === microTopicId);
+      let lockedPool = previewQuestions;
+      let shortfallNotice: string | null = null;
+      const chosenSub =
+        scope === 'micro_topic' && subTopicId !== 'all'
+          ? availableSubTopics.find((st) => st.subTopicId === subTopicId) ?? null
+          : null;
+
+      if (lockedPool.length < questionCount) {
+        const targetSub: SubjectKey =
+          scope === 'micro_topic'
+            ? selectedMicroTopicObj?.examSubjectKey ?? 'ga'
+            : subjectScope === 'full'
+              ? 'quant'
+              : subjectScope;
+        const hybrid = await getHybridQuestions({
+          tier: activeTier,
+          subject: targetSub,
+          topic: scope === 'micro_topic' ? selectedMicroTopicObj?.titleEn : undefined,
+          microTopicId: scope === 'micro_topic' ? selectedMicroTopicObj?.microTopicId : undefined,
+          subTopicId: chosenSub?.subTopicId,
+          subTopicTitle: chosenSub?.titleEn,
+          count: questionCount,
+          allowAi: true,
+          firestoreQuestions: questions,
+          dynamicQuestions,
+          overrides: correctedOverrides,
+          onSaveDynamicQuestions: (inputs) => saveDynamicQuestionsBatch(inputs, student.uid),
+        });
+        const mergedById = new Map<string, QuestionDoc>();
+        for (const q of lockedPool) mergedById.set(q.id, q);
+        for (const q of hybrid.questions) {
+          if (mergedById.size >= questionCount) break;
+          mergedById.set(q.id, q);
+        }
+        lockedPool = Array.from(mergedById.values()).slice(0, questionCount);
+        if (hybrid.fallbackMessage && lockedPool.length < questionCount) {
+          shortfallNotice = hybrid.fallbackMessage;
+        }
+      }
+
+      if (lockedPool.length === 0) {
+        setBanner({
+          type: 'err',
+          text:
+            shortfallNotice ||
+            'No eligible questions found for the selected scope. Choose a different scope or add questions.',
+        });
+        return;
+      }
+
+      const selectedTopic = selectedMicroTopicObj;
+      const roomConfig = {
+        title: title.trim() || 'Friends Group Mock',
+        mode,
+        scope,
+        subjectScope: (scope === 'micro_topic' ? (selectedTopic?.examSubjectKey ?? 'ga') : subjectScope) as 'full' | SubjectKey,
+        subjectId: scope === 'micro_topic' ? selectedTopic?.subjectId : undefined,
+        subSectionId: scope === 'micro_topic' ? selectedTopic?.subSectionId : undefined,
+        microTopicId: scope === 'micro_topic' ? selectedTopic?.microTopicId : undefined,
+        microTopicTitle:
+          scope === 'micro_topic'
+            ? chosenSub
+              ? `${selectedTopic?.titleEn} — ${chosenSub.titleEn}`
+              : selectedTopic?.titleEn
+            : undefined,
+        questionIds: lockedPool.map((q) => q.id),
+        questionCount: lockedPool.length,
+        durationMinutes,
+        positiveMarks: scoringConfig.pointsPerCorrect,
+        negativeMarks: scoringConfig.negativeMarks,
+        maxParticipants,
+        revealExplanationsAfterCompletion: revealAfter,
+        challengeDeadlineAtMs:
+          mode === 'challenge' ? Date.now() + challengeMinutes * 60 * 1000 : undefined,
+      };
+
       const res = await createGroupRoomRemote({
-        config: {
-          title: title.trim() || 'Friends Group Mock',
-          mode,
-          scope,
-          subjectScope: scope === 'micro_topic' ? (selectedTopic?.examSubjectKey ?? 'ga') : subjectScope,
-          subjectId: scope === 'micro_topic' ? selectedTopic?.subjectId : undefined,
-          subSectionId: scope === 'micro_topic' ? selectedTopic?.subSectionId : undefined,
-          microTopicId: scope === 'micro_topic' ? selectedTopic?.microTopicId : undefined,
-          microTopicTitle: scope === 'micro_topic' ? selectedTopic?.titleEn : undefined,
-          questionIds: previewQuestions.map((q) => q.id),
-          questionCount: previewQuestions.length,
-          durationMinutes,
-          positiveMarks: scoringConfig.pointsPerCorrect,
-          negativeMarks: scoringConfig.negativeMarks,
-          maxParticipants,
-          revealExplanationsAfterCompletion: revealAfter,
-          challengeDeadlineAtMs:
-            mode === 'challenge' ? Date.now() + challengeHours * 60 * 60 * 1000 : undefined,
-        },
-        lockedQuestions: previewQuestions,
+        config: roomConfig,
+        lockedQuestions: lockedPool,
       });
 
-      if (!res.ok || !res.room) {
+      let createdRoom = res.ok ? res.room : undefined;
+      let createdViaFirestore = false;
+
+      if (!createdRoom && isGatewayFallbackStatus(res.statusCode)) {
+        const fsRes = await createGroupRoomInFirestore({
+          hostUid: student.uid,
+          hostName: student.displayName,
+          config: roomConfig,
+          lockedQuestions: lockedPool,
+        });
+        if (fsRes.ok && fsRes.room) {
+          createdRoom = fsRes.room;
+          createdViaFirestore = true;
+        } else {
+          setBanner({ type: 'err', text: fsRes.error || res.error || 'Could not create group room.' });
+          return;
+        }
+      }
+
+      if (!createdRoom) {
         setBanner({ type: 'err', text: res.error || 'Could not create group room.' });
         return;
       }
-      setActiveRoom(res.room);
-      setRooms((prev) => [res.room!, ...prev]);
+
+      setActiveRoom(createdRoom);
+      setRooms((prev) => [createdRoom!, ...prev.filter((r) => r.roomId !== createdRoom!.roomId)]);
       setTab('rooms');
-      void syncGroupRoomToFirestore(res.room, { isCreate: true, actorUid: student.uid });
+      if (!createdViaFirestore) {
+        void syncGroupRoomToFirestore(createdRoom, { isCreate: true, actorUid: student.uid });
+      }
       setBanner({
         type: 'ok',
-        text: `Room ${res.room.roomCode} created. Share the room code or invite link — guests can join with just their Display Name.`,
+        text: shortfallNotice
+          ? `Room ${createdRoom.roomCode} created with ${lockedPool.length} questions. ${shortfallNotice}`
+          : `Room ${createdRoom.roomCode} created. Share the room code or invite link — guests can join with just their Display Name.`,
       });
     } finally {
       setLoading(false);
@@ -269,22 +436,42 @@ export const GroupMockTestPanel: React.FC<GroupMockTestPanelProps> = ({
     setBanner(null);
     try {
       const res = await joinGroupRoomByCodeRemote(clean);
-      if (!res.ok || !res.room) {
+      let joinedRoom = res.ok ? res.room : undefined;
+      let joinedViaFirestore = false;
+      if (!joinedRoom && isGatewayFallbackStatus(res.statusCode)) {
+        const fsJoin = await joinGroupRoomByCodeInFirestore({
+          roomCode: clean,
+          actorUid: student.uid,
+          displayName: student.displayName,
+          isGuest: false,
+          localPool: mergedQuestions,
+        });
+        if (fsJoin.ok && fsJoin.room) {
+          joinedRoom = fsJoin.room;
+          joinedViaFirestore = true;
+        } else {
+          setBanner({ type: 'err', text: fsJoin.error || res.error || 'Unable to join room.' });
+          return;
+        }
+      }
+      if (!joinedRoom) {
         setBanner({ type: 'err', text: res.error || 'Unable to join room.' });
         return;
       }
-      setActiveRoom(res.room);
+      setActiveRoom(joinedRoom);
       setRooms((prev) =>
-        prev.some((r) => r.roomId === res.room!.roomId)
-          ? prev.map((r) => (r.roomId === res.room!.roomId ? res.room! : r))
-          : [res.room!, ...prev]
+        prev.some((r) => r.roomId === joinedRoom!.roomId)
+          ? prev.map((r) => (r.roomId === joinedRoom!.roomId ? joinedRoom! : r))
+          : [joinedRoom!, ...prev]
       );
-      const joinedMe = res.room.participants.find((p) => p.uid === student.uid);
-      if (joinedMe) {
-        void syncParticipantToFirestore(res.room.roomId, joinedMe);
+      if (!joinedViaFirestore) {
+        const joinedMe = joinedRoom.participants.find((p) => p.uid === student.uid);
+        if (joinedMe) {
+          void syncParticipantToFirestore(joinedRoom.roomId, joinedMe);
+        }
       }
       setTab('rooms');
-      setBanner({ type: 'ok', text: `Joined room "${res.room.config.title}" (${res.room.roomCode}).` });
+      setBanner({ type: 'ok', text: `Joined room "${joinedRoom.config.title}" (${joinedRoom.roomCode}).` });
     } finally {
       setLoading(false);
     }
@@ -458,22 +645,43 @@ export const GroupMockTestPanel: React.FC<GroupMockTestPanelProps> = ({
             )}
 
             {scope === 'micro_topic' && (
-              <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Exact Micro-Topic
-                </label>
-                <select
-                  value={microTopicId}
-                  onChange={(e) => setMicroTopicId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1020] px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
-                >
-                  {flatTopics.map((t) => (
-                    <option key={t.microTopicId} value={t.microTopicId}>
-                      {t.subjectTitleEn} / {t.subSectionTitleEn} / {t.titleEn}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <>
+                <div>
+                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Exact Micro-Topic
+                  </label>
+                  <select
+                    value={microTopicId}
+                    onChange={(e) => setMicroTopicId(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1020] px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
+                  >
+                    {flatTopics.map((t) => (
+                      <option key={t.microTopicId} value={t.microTopicId}>
+                        {t.subjectTitleEn} / {t.subSectionTitleEn} / {t.titleEn}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {availableSubTopics.length > 0 && (
+                  <div>
+                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                      Subtopic (Optional)
+                    </label>
+                    <select
+                      value={subTopicId}
+                      onChange={(e) => setSubTopicId(e.target.value)}
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1020] px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
+                    >
+                      <option value="all">All Subtopics ({availableSubTopics.length})</option>
+                      {availableSubTopics.map((st) => (
+                        <option key={st.subTopicId} value={st.subTopicId}>
+                          {st.titleEn}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </>
             )}
 
             <div className="grid grid-cols-3 gap-2">
@@ -521,14 +729,14 @@ export const GroupMockTestPanel: React.FC<GroupMockTestPanelProps> = ({
             {mode === 'challenge' && (
               <div>
                 <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Challenge Deadline (Hours from now)
+                  Challenge Deadline (Minutes from now)
                 </label>
                 <input
                   type="number"
-                  min={1}
-                  max={168}
-                  value={challengeHours}
-                  onChange={(e) => setChallengeHours(Math.max(1, Number(e.target.value) || 24))}
+                  min={5}
+                  max={10080}
+                  value={challengeMinutes}
+                  onChange={(e) => setChallengeMinutes(Math.max(5, Math.min(10080, Number(e.target.value) || 60)))}
                   className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1020] px-3 py-2 text-xs tabular-nums text-slate-900 dark:text-slate-100"
                 />
               </div>
@@ -549,20 +757,20 @@ export const GroupMockTestPanel: React.FC<GroupMockTestPanelProps> = ({
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1020] p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div>
               <div className="font-semibold text-slate-900 dark:text-slate-100">
-                Room Paper Preview: {previewQuestions.length} locked question(s)
+                Room Paper Preview: {previewQuestions.length} bank question(s) ready{previewQuestions.length < questionCount ? ` (+ AI shortfall fill to ${questionCount})` : ''}
               </div>
               <div className="text-slate-500 dark:text-slate-400">
-                Mode: {mode === 'live' ? 'Simultaneous Live Room' : `Async Challenge Mode (${challengeHours}h window)`} · Scoring: +{scoringConfig.pointsPerCorrect} / -{scoringConfig.negativeMarks}
+                Mode: {mode === 'live' ? 'Simultaneous Live Room' : `Async Challenge Mode (${challengeMinutes}m window)`} · Scoring: +{scoringConfig.pointsPerCorrect} / -{scoringConfig.negativeMarks}
               </div>
             </div>
             <button
               type="button"
-              disabled={loading || previewQuestions.length === 0}
+              disabled={loading}
               onClick={() => void handleCreateRoom()}
               className="inline-flex items-center gap-2 rounded-lg bg-blue-700 hover:bg-blue-800 px-5 py-2.5 text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
-              <span>Create Private Room</span>
+              <span>{loading ? 'Preparing Room...' : 'Create Private Room'}</span>
             </button>
           </div>
         </section>
@@ -610,7 +818,18 @@ export const GroupMockTestPanel: React.FC<GroupMockTestPanelProps> = ({
                   type="button"
                   onClick={async () => {
                     const fresh = await fetchGroupRoomRemote(room.roomId);
-                    setActiveRoom(fresh.ok && fresh.room ? fresh.room : room);
+                    if (fresh.ok && fresh.room) {
+                      setActiveRoom(fresh.room);
+                      return;
+                    }
+                    if (isGatewayFallbackStatus(fresh.statusCode)) {
+                      const fsFresh = await fetchGroupRoomFromFirestore(room.roomId, mergedQuestions);
+                      if (fsFresh.ok && fsFresh.room) {
+                        setActiveRoom(fsFresh.room);
+                        return;
+                      }
+                    }
+                    setActiveRoom(room);
                   }}
                   className={`w-full text-left rounded-xl border p-4 transition-colors cursor-pointer ${
                     activeRoom?.roomId === room.roomId
@@ -764,12 +983,30 @@ export const GroupMockTestPanel: React.FC<GroupMockTestPanelProps> = ({
                       onClick={async () => {
                         setReadyBusy(true);
                         try {
-                          const res = await setGroupReadyRemote(activeRoom.roomId, !myParticipant.ready);
-                          if (res.ok && res.room) {
-                            setActiveRoom(res.room);
-                            const updatedMe = res.room.participants.find((p) => p.uid === student.uid);
-                            if (updatedMe) {
-                              void syncParticipantToFirestore(res.room.roomId, updatedMe);
+                          const nextReady = !myParticipant.ready;
+                          const res = await setGroupReadyRemote(activeRoom.roomId, nextReady);
+                          let updatedRoom = res.ok ? res.room : undefined;
+                          let updatedViaFirestore = false;
+                          if (!updatedRoom && isGatewayFallbackStatus(res.statusCode)) {
+                            const fsReady = await setGroupReadyInFirestore({
+                              room: activeRoom,
+                              uid: student.uid,
+                              ready: nextReady,
+                            });
+                            if (fsReady.ok && fsReady.room) {
+                              updatedRoom = fsReady.room;
+                              updatedViaFirestore = true;
+                            } else if (fsReady.error) {
+                              setBanner({ type: 'err', text: fsReady.error });
+                            }
+                          }
+                          if (updatedRoom) {
+                            setActiveRoom(updatedRoom);
+                            if (!updatedViaFirestore) {
+                              const updatedMe = updatedRoom.participants.find((p) => p.uid === student.uid);
+                              if (updatedMe) {
+                                void syncParticipantToFirestore(updatedRoom.roomId, updatedMe);
+                              }
                             }
                           }
                         } finally {
@@ -802,11 +1039,28 @@ export const GroupMockTestPanel: React.FC<GroupMockTestPanelProps> = ({
                         setBanner(null);
                         try {
                           const res = await startGroupRoomRemote(activeRoom.roomId);
-                          if (res.ok && res.room) {
-                            setActiveRoom(res.room);
-                            void syncGroupRoomToFirestore(res.room, { isCreate: false, actorUid: student.uid });
-                            autoLaunchedRoomIdRef.current = res.room.roomId;
-                            onLaunchGroupExam(res.room);
+                          let startedRoom = res.ok ? res.room : undefined;
+                          let startedViaFirestore = false;
+                          if (!startedRoom && isGatewayFallbackStatus(res.statusCode)) {
+                            const fsStart = await startGroupRoomInFirestore({
+                              room: activeRoom,
+                              actorUid: student.uid,
+                            });
+                            if (fsStart.ok && fsStart.room) {
+                              startedRoom = fsStart.room;
+                              startedViaFirestore = true;
+                            } else {
+                              setBanner({ type: 'err', text: fsStart.error || res.error || 'Could not start room.' });
+                              return;
+                            }
+                          }
+                          if (startedRoom) {
+                            setActiveRoom(startedRoom);
+                            if (!startedViaFirestore) {
+                              void syncGroupRoomToFirestore(startedRoom, { isCreate: false, actorUid: student.uid });
+                            }
+                            autoLaunchedRoomIdRef.current = startedRoom.roomId;
+                            onLaunchGroupExam(startedRoom);
                           } else if (res.error) {
                             setBanner({ type: 'err', text: res.error });
                           }
@@ -852,9 +1106,23 @@ export const GroupMockTestPanel: React.FC<GroupMockTestPanelProps> = ({
                         const targetRoomId = activeRoom.roomId;
                         const hasFinalizedResults = Object.keys(activeRoom.results || {}).length > 0;
                         const res = await cancelGroupRoomRemote(targetRoomId);
-                        if (res.ok && res.room) {
-                          if (!hasFinalizedResults && Object.keys(res.room.results || {}).length === 0) {
-                            await hardDeleteGroupRoomFromFirestore(targetRoomId);
+                        let cancelledRoom = res.ok ? res.room : undefined;
+                        let cancelledViaFirestore = false;
+                        if (!cancelledRoom && isGatewayFallbackStatus(res.statusCode)) {
+                          const fsCancel = await cancelGroupRoomInFirestore(activeRoom, student.uid);
+                          if (fsCancel.ok && fsCancel.room) {
+                            cancelledRoom = fsCancel.room;
+                            cancelledViaFirestore = true;
+                          } else {
+                            setBanner({ type: 'err', text: fsCancel.error || res.error || 'Could not cancel room.' });
+                            return;
+                          }
+                        }
+                        if (cancelledRoom) {
+                          if (!hasFinalizedResults && Object.keys(cancelledRoom.results || {}).length === 0) {
+                            if (!cancelledViaFirestore) {
+                              await hardDeleteGroupRoomFromFirestore(targetRoomId);
+                            }
                             setRooms((prev) => prev.filter((r) => r.roomId !== targetRoomId));
                             setActiveRoom(null);
                             setBanner({
@@ -862,11 +1130,13 @@ export const GroupMockTestPanel: React.FC<GroupMockTestPanelProps> = ({
                               text: 'Temporary room cancelled and permanently removed from active storage.',
                             });
                           } else {
-                            setActiveRoom(res.room);
+                            setActiveRoom(cancelledRoom);
                             setRooms((prev) =>
-                              prev.map((r) => (r.roomId === targetRoomId ? res.room! : r))
+                              prev.map((r) => (r.roomId === targetRoomId ? cancelledRoom! : r))
                             );
-                            void syncGroupRoomToFirestore(res.room, { isCreate: false, actorUid: student.uid });
+                            if (!cancelledViaFirestore) {
+                              void syncGroupRoomToFirestore(cancelledRoom, { isCreate: false, actorUid: student.uid });
+                            }
                             setBanner({
                               type: 'ok',
                               text: 'Room cancelled. Existing finalized participant results have been preserved.',

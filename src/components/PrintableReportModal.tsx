@@ -1,6 +1,8 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { Printer, X } from 'lucide-react';
+import { Download, Printer, X } from 'lucide-react';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import {
   SUBJECT_LABELS,
   type StudentActivitySummary,
@@ -50,6 +52,78 @@ export const PrintableReportModal: React.FC<PrintableReportModalProps> = ({
   const weekly = computeWeeklyActivitySeries(attempts, sessionLogs);
   const completedCount = attempts.filter(isAttemptComplete).length;
 
+  const handleDownloadPdf = () => {
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    doc.setFontSize(10);
+    doc.setTextColor(29, 78, 216);
+    doc.text('Path to CGL · Student Progress Report', 14, 15);
+    doc.setFontSize(16);
+    doc.setTextColor(15, 23, 42);
+    doc.text(studentName, 14, 22);
+    doc.setFontSize(9);
+    doc.setTextColor(71, 85, 105);
+    doc.text(
+      `${loginId ? `ID: ${loginId} · ` : ''}${slotNumber ? `Slot #${slotNumber} · ` : ''}Target: ${targetPost} · Generated: ${new Date().toLocaleDateString('en-IN')}`,
+      14,
+      28
+    );
+
+    autoTable(doc, {
+      startY: 33,
+      head: [['Cohort Rank', 'Total XP', 'Tests Completed', 'Avg Accuracy', 'Study Time']],
+      body: [[
+        rank ? `#${rank} / ${totalCohortSize}` : '—',
+        `${totalXp} XP`,
+        String(completedCount),
+        `${avgAccuracy}%`,
+        formatSeconds(summary.totalStudySec),
+      ]],
+      styles: { fontSize: 9 },
+      headStyles: { fillColor: [29, 78, 216] },
+    });
+
+    autoTable(doc, {
+      startY: (doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable?.finalY
+        ? ((doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8)
+        : 55,
+      head: [['Subject', 'Attempted', 'Correct', 'Wrong', 'Skipped', 'Accuracy', 'Time']],
+      body: subjects.map((sub) => {
+        const b = summary.subjectBreakdown[sub];
+        return [
+          SUBJECT_LABELS[sub].en,
+          String(b.attemptedQuestions),
+          String(b.correctCount),
+          String(b.wrongCount),
+          String(b.skippedCount),
+          b.attemptedQuestions > 0 ? `${b.accuracy}%` : '—',
+          formatSeconds(b.timeSec),
+        ];
+      }),
+      styles: { fontSize: 8.5 },
+      headStyles: { fillColor: [15, 23, 42] },
+    });
+
+    autoTable(doc, {
+      startY: (doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable?.finalY
+        ? ((doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8)
+        : 110,
+      head: [['Recent Test', 'Score', 'Accuracy', 'Time', 'XP', 'Status']],
+      body: attempts.slice(0, 20).map((a) => [
+        a.testTitle,
+        `${a.score}/${a.maxScore}`,
+        `${a.accuracy}%`,
+        formatSeconds(a.totalTimeSec),
+        `+${a.xpEarned}`,
+        getAttemptStatusLabel(a),
+      ]),
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [30, 64, 175] },
+    });
+
+    const safeName = studentName.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 32) || 'student';
+    doc.save(`path_to_cgl_${safeName}_report.pdf`);
+  };
+
   const modalContent = (
     <div
       id="getcgl-print-portal"
@@ -66,17 +140,25 @@ export const PrintableReportModal: React.FC<PrintableReportModalProps> = ({
               Print / Save PDF Progress Report
             </h2>
             <p className="text-xs text-slate-500">
-              Click Print / Save PDF below and choose &ldquo;Save as PDF&rdquo; in your browser print dialog.
+              Download PDF directly or open your browser print preview.
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Download PDF</span>
+            </button>
             <button
               type="button"
               onClick={() => window.print()}
               className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 cursor-pointer"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Print / Save as PDF</span>
+              <span>Print</span>
             </button>
             <button
               type="button"

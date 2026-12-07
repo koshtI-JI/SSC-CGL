@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { RefreshCw, Search, Trophy, Users } from 'lucide-react';
+import { listAllGroupRoomsFromFirestore } from '../lib/groupRoomFirestore';
 import { listAdminGroupRoomsRemote } from '../storage/groupTestClient';
 import type { GroupRoomDoc, GroupRoomStatus } from '../utils/groupTestEngine';
 import { formatDateTimeShort } from '../utils/examEngine';
@@ -25,13 +26,38 @@ export const AdminGroupExamHistoryPanel: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await listAdminGroupRoomsRemote();
-      if (!res.ok) {
-        setError(res.error || 'Could not load Group Exam History (Admin session required).');
-        setRooms([]);
-        return;
+      const [remoteSettled, firestoreSettled] = await Promise.allSettled([
+        listAdminGroupRoomsRemote(),
+        listAllGroupRoomsFromFirestore(),
+      ]);
+
+      const byId = new Map<string, GroupRoomDoc>();
+      const fsRooms = firestoreSettled.status === 'fulfilled' ? firestoreSettled.value : [];
+      for (const room of fsRooms) {
+        byId.set(room.roomId, room);
       }
-      setRooms(res.rooms);
+
+      const remoteRes =
+        remoteSettled.status === 'fulfilled'
+          ? remoteSettled.value
+          : { ok: false, rooms: [] as GroupRoomDoc[], error: 'Gateway unavailable' };
+
+      if (remoteRes.ok && Array.isArray(remoteRes.rooms)) {
+        for (const room of remoteRes.rooms) {
+          const existing = byId.get(room.roomId);
+          if (!existing || room.updatedAtMs >= existing.updatedAtMs) {
+            byId.set(room.roomId, room);
+          }
+        }
+      }
+
+      const merged = Array.from(byId.values()).sort((a, b) => b.createdAtMs - a.createdAtMs);
+      setRooms(merged);
+
+      // Only show a non-blocking notice if remote failed AND Firestore had zero rooms AND error wasn't routine offline
+      if (!remoteRes.ok && merged.length === 0 && firestoreSettled.status === 'rejected') {
+        setError(remoteRes.error || 'Could not load Group Exam History.');
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch Group Exam History.');
     } finally {

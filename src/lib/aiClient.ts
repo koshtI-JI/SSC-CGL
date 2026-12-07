@@ -29,6 +29,21 @@ export interface AiSessionTelemetry {
   lastCallAtMs: number | null;
 }
 
+export interface AiUsageEvent {
+  feature: string;
+  model: string;
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+}
+
+type AiUsageReporter = (event: AiUsageEvent) => void;
+let registeredAiUsageReporter: AiUsageReporter | null = null;
+
+export function registerAiUsageReporter(reporter: AiUsageReporter | null): void {
+  registeredAiUsageReporter = reporter;
+}
+
 const aiSessionTelemetry: AiSessionTelemetry = {
   callsCount: 0,
   estimatedPromptChars: 0,
@@ -752,16 +767,55 @@ async function tryServerAiProxy(params: {
       notifyAiStatusListeners();
       return { content: null, error: msg };
     }
-    const data = (await res.json()) as { ok?: boolean; content?: string; model?: string };
+    const data = (await res.json()) as {
+      ok?: boolean;
+      content?: string;
+      model?: string;
+      usage?: { promptTokens?: number; completionTokens?: number; totalTokens?: number };
+    };
     if (data?.ok && typeof data.content === 'string' && data.content.trim()) {
+      const trimmedContent = data.content.trim();
       serverProxyConfigured = true;
+      const usedModel = data.model || serverProxyModel || 'server-proxy';
       if (data.model) {
         lastUsedAiModel = data.model;
         serverProxyModel = data.model;
       }
+      const promptChars = params.messages.reduce((s, m) => s + (m.content?.length ?? 0), 0);
+      const promptTokens =
+        typeof data.usage?.promptTokens === 'number' && data.usage.promptTokens > 0
+          ? data.usage.promptTokens
+          : Math.max(1, Math.ceil(promptChars / 4));
+      const completionTokens =
+        typeof data.usage?.completionTokens === 'number' && data.usage.completionTokens > 0
+          ? data.usage.completionTokens
+          : Math.max(1, Math.ceil(trimmedContent.length / 4));
+      const totalTokens =
+        typeof data.usage?.totalTokens === 'number' && data.usage.totalTokens > 0
+          ? data.usage.totalTokens
+          : promptTokens + completionTokens;
+
+      aiSessionTelemetry.callsCount += 1;
+      aiSessionTelemetry.estimatedPromptChars += promptChars;
+      aiSessionTelemetry.estimatedCompletionChars += trimmedContent.length;
+      aiSessionTelemetry.reportedTotalTokens += totalTokens;
+      aiSessionTelemetry.lastCallAtMs = Date.now();
+      if (registeredAiUsageReporter) {
+        try {
+          registeredAiUsageReporter({
+            feature: 'ai_proxy_call',
+            model: usedModel,
+            promptTokens,
+            completionTokens,
+            totalTokens,
+          });
+        } catch {
+          // Ignore telemetry hook errors
+        }
+      }
       lastAiErrorMessage = null;
       notifyAiStatusListeners();
-      return { content: data.content.trim() };
+      return { content: trimmedContent };
     }
     return { content: null, error: 'Server .env AI proxy returned an empty completion.' };
   } catch {
@@ -774,6 +828,7 @@ async function callGroqChat(params: {
   jsonMode?: boolean;
   temperature?: number;
   maxTokens?: number;
+  featureTag?: string;
   env?: AiClientEnvLike;
   overrideApiKey?: string;
   overrideBaseUrl?: string;
@@ -909,16 +964,41 @@ async function callGroqChat(params: {
       failures.push(`${model}: empty completion content`);
       continue;
     }
-    aiSessionTelemetry.callsCount += 1;
-    aiSessionTelemetry.estimatedPromptChars += params.messages.reduce(
+    const promptChars = params.messages.reduce(
       (sum, m) => sum + (m.content?.length ?? 0),
       0
     );
+    const promptTok =
+      typeof data?.usage?.prompt_tokens === 'number' && Number.isFinite(data.usage.prompt_tokens)
+        ? data.usage.prompt_tokens
+        : Math.max(1, Math.ceil(promptChars / 4));
+    const compTok =
+      typeof data?.usage?.completion_tokens === 'number' && Number.isFinite(data.usage.completion_tokens)
+        ? data.usage.completion_tokens
+        : Math.max(1, Math.ceil(trimmed.length / 4));
+    const totalTok =
+      typeof data?.usage?.total_tokens === 'number' && Number.isFinite(data.usage.total_tokens)
+        ? data.usage.total_tokens
+        : promptTok + compTok;
+
+    aiSessionTelemetry.callsCount += 1;
+    aiSessionTelemetry.estimatedPromptChars += promptChars;
     aiSessionTelemetry.estimatedCompletionChars += trimmed.length;
-    if (typeof data?.usage?.total_tokens === 'number' && Number.isFinite(data.usage.total_tokens)) {
-      aiSessionTelemetry.reportedTotalTokens += data.usage.total_tokens;
-    }
+    aiSessionTelemetry.reportedTotalTokens += totalTok;
     aiSessionTelemetry.lastCallAtMs = Date.now();
+    if (registeredAiUsageReporter) {
+      try {
+        registeredAiUsageReporter({
+          feature: params.featureTag || 'ai_direct_call',
+          model,
+          promptTokens: promptTok,
+          completionTokens: compTok,
+          totalTokens: totalTok,
+        });
+      } catch {
+        // Ignore telemetry hook errors
+      }
+    }
     lastUsedAiModel = model;
     lastAiErrorMessage = null;
     globalRateLimitedUntilMs = null;
@@ -1379,7 +1459,7 @@ function buildOfflineMentorFallback(params: {
   const lower = params.message.toLowerCase();
   const target = params.targetPost || 'SSC CGL Officer';
   if (/xp|rule|80%|pending|leaderboard|rank/.test(lower)) {
-    return `Platform Rules (${target}): Complete >80% of questions in a live mock to qualify for XP and Leaderboard rank. Tests submitted under 80% save into your Pending Folder (0 XP) so you can resume or retry without losing progress. Wrong and skipped items auto-sync into Smart Revision Vault 2.0.`;
+    return `Platform Rules (${target}): Score at least 60% correct answers in a test to mark it Completed and unlock XP/Leaderboard credit. Submissions below 60% correct remain viewable with full answer keys and auto-expire from Recent Submissions after 24 hours. Wrong and skipped items auto-sync into Revision Vault.`;
   }
   if (/quant|math|trig|algebra|geom|percent/.test(lower)) {
     return `Quant Strategy (${target}): Aim for <45s per Quant question. Lock core identities (sin²θ+cos²θ=1, a³+b³=(a+b)(a²−ab+b²), Net %=a+b+ab/100) and clear your Quant micro-topic clusters in Revision Vault 2.0 before your next Tier-I/II mock.`;
@@ -2820,5 +2900,99 @@ Return STRICT JSON ONLY:
     };
   }
 }
+
+export async function aiGenerateCustomTopicQuestions(params: {
+  tier: 'tier1' | 'tier2';
+  subject: SubjectKey;
+  topic: string;
+  subTopicTitle?: string;
+  count: number;
+  existingStems?: string[];
+  env?: AiClientEnvLike;
+}): Promise<{ ok: boolean; questions: QuestionInput[]; error?: string }> {
+  if (!canAttemptAiCall(params.env)) {
+    return { ok: false, questions: [], error: 'AI service unavailable.' };
+  }
+  const safeCount = Math.max(1, Math.min(20, Math.floor(params.count)));
+  const cleanTopic = (params.subTopicTitle || params.topic || 'General').trim();
+  const tierLabel = params.tier === 'tier2' ? 'SSC CGL Tier-II' : 'SSC CGL Tier-I';
+  try {
+    const syllabusCtx = buildSscSyllabusPromptContext({
+      subject: params.subject,
+      topic: cleanTopic,
+      tier: params.tier,
+      subTopicTitle: params.subTopicTitle,
+    });
+    const prompt = [
+      `Generate ${safeCount} authentic, exam-accurate bilingual (English + Hindi) 4-option MCQs strictly calibrated for ${tierLabel}.`,
+      `Subject: ${params.subject} | Topic: ${params.topic}${params.subTopicTitle ? ` | Subtopic: ${params.subTopicTitle}` : ''}`,
+      params.tier === 'tier1'
+        ? 'Strictly keep within Tier-I pattern (10th-level Quant & Reasoning, crisp Prelims English/GA). Do NOT include Tier-II JSO Statistics or AAO Finance/Computer Module questions.'
+        : 'Calibrate to Tier-II Paper-I analytical depth (+3/-1 standard) or specified Tier-II module scope.',
+      'Provide thorough, clear step-by-step explanationEn and explanationHi so beginners can understand easily.',
+      'Respond STRICT JSON ONLY: {"questions":[{"questionEn":"...","questionHi":"...","optionsEn":["A","B","C","D"],"optionsHi":["क","ख","ग","घ"],"correctIndex":0,"difficulty":"medium","explanationEn":"...","explanationHi":"...","shortTrick":"..."}]}',
+    ].join('\n');
+
+    const raw = await callGroqChat({
+      messages: [
+        { role: 'system', content: syllabusCtx },
+        { role: 'user', content: prompt },
+      ],
+      jsonMode: true,
+      maxTokens: 6000,
+      temperature: 0.3,
+      featureTag: 'hybrid_question_shortfall',
+      env: params.env,
+    });
+    const parsed = coerceJsonArray(raw, ['questions']) as Array<Record<string, unknown>>;
+    const seen = new Set(
+      (params.existingStems || []).map((s) => s.trim().toLowerCase().replace(/\s+/g, ' '))
+    );
+    const candidates: QuestionInput[] = [];
+    for (const item of parsed) {
+      if (!item || typeof item.questionEn !== 'string' || !Array.isArray(item.optionsEn) || item.optionsEn.length !== 4) {
+        continue;
+      }
+      const qEn = item.questionEn.trim().slice(0, 2000);
+      const norm = qEn.toLowerCase().replace(/\s+/g, ' ');
+      if (qEn.length < 10 || seen.has(norm)) continue;
+      seen.add(norm);
+      const optsEn = item.optionsEn.map((o) => String(o ?? '').trim().slice(0, 500));
+      if (optsEn.some((o) => !o) || new Set(optsEn.map((o) => o.toLowerCase())).size !== 4) continue;
+      const idx = Number(item.correctIndex);
+      if (!Number.isInteger(idx) || idx < 0 || idx > 3) continue;
+      const optsHiRaw = Array.isArray(item.optionsHi) ? item.optionsHi.map((o) => String(o ?? '').trim().slice(0, 500)) : [];
+      const optsHi = optsHiRaw.length === 4 && optsHiRaw.every(Boolean) ? (optsHiRaw as [string, string, string, string]) : undefined;
+      candidates.push({
+        subject: params.subject,
+        topic: cleanTopic.slice(0, 80),
+        ...(params.subTopicTitle ? { subTopicTitle: params.subTopicTitle.slice(0, 120) } : {}),
+        examTier: params.tier,
+        difficulty: item.difficulty === 'easy' || item.difficulty === 'hard' ? item.difficulty : 'medium',
+        language: optsHi ? 'bilingual' : 'en',
+        source: 'AI Practice Generator',
+        verificationStatus: 'ai_generated_unverified',
+        schemaVersion: 2,
+        questionEn: qEn,
+        ...(typeof item.questionHi === 'string' && item.questionHi.trim() ? { questionHi: item.questionHi.trim().slice(0, 2000) } : {}),
+        optionsEn: optsEn as [string, string, string, string],
+        ...(optsHi ? { optionsHi: optsHi } : {}),
+        correctIndex: idx as 0 | 1 | 2 | 3,
+        ...(typeof item.explanationEn === 'string' && item.explanationEn.trim() ? { explanationEn: item.explanationEn.trim().slice(0, 3000) } : {}),
+        ...(typeof item.explanationHi === 'string' && item.explanationHi.trim() ? { explanationHi: item.explanationHi.trim().slice(0, 3000) } : {}),
+        ...(typeof item.shortTrick === 'string' && item.shortTrick.trim() ? { shortTrick: item.shortTrick.trim().slice(0, 1500) } : {}),
+      });
+    }
+    const { accepted } = validateQuestionBatch(candidates, params.existingStems || []);
+    return { ok: accepted.length > 0, questions: accepted };
+  } catch (err) {
+    return {
+      ok: false,
+      questions: [],
+      error: err instanceof Error ? err.message : 'AI generation failed.',
+    };
+  }
+}
+
 
 

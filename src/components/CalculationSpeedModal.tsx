@@ -10,6 +10,7 @@ import {
   type CalcDrillStats,
 } from '../utils/calculationDrill';
 import { formatSeconds } from '../utils/examEngine';
+import { recordDailyQuestionActivity } from '../lib/firestoreService';
 
 interface CalculationSpeedModalProps {
   uid: string;
@@ -66,12 +67,23 @@ export const CalculationSpeedModal: React.FC<CalculationSpeedModalProps> = ({
   }, [onClose]);
 
   const finishSession = (finalCorrect: number, finalAttempted: number, elapsedSec: number, topStreak: number) => {
+    const safeElapsed = Math.max(15, elapsedSec);
     const updated = recordCalcDrillResult(uid, {
       correctCount: finalCorrect,
       totalCount: finalAttempted,
-      durationSec: Math.max(15, elapsedSec),
+      durationSec: safeElapsed,
       sessionBestStreak: topStreak,
     });
+    if (finalAttempted > 0) {
+      void recordDailyQuestionActivity({
+        uid,
+        studentName: 'Aspirant',
+        subject: 'quant',
+        attemptedCount: finalAttempted,
+        correctCount: finalCorrect,
+        timeSec: safeElapsed,
+      });
+    }
     setStats(updated);
     onStatsUpdated?.(updated);
     setPhase('done');

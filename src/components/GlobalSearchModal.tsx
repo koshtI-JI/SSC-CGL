@@ -22,6 +22,7 @@ import {
 
 interface GlobalSearchModalProps {
   open: boolean;
+  initialQuery?: string;
   onClose: () => void;
   tests: MockTestDoc[];
   revisionItems: RevisionItemDoc[];
@@ -49,6 +50,7 @@ const CATEGORY_TABS: Array<{ id: GlobalSearchCategory; label: string }> = [
 
 export function GlobalSearchModal({
   open,
+  initialQuery = '',
   onClose,
   tests,
   revisionItems,
@@ -62,7 +64,7 @@ export function GlobalSearchModal({
   onOpenFormulaSheet,
   onOpenGroupExams,
 }: GlobalSearchModalProps) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const [categoryFilter, setCategoryFilter] = useState<GlobalSearchCategory>('all');
   const [tierFilter, setTierFilter] = useState<GlobalSearchTierFilter>('all');
   const [subjectFilter, setSubjectFilter] = useState<'all' | SubjectKey>('all');
@@ -75,6 +77,9 @@ export function GlobalSearchModal({
       setTierFilter('all');
       setSubjectFilter('all');
       return;
+    }
+    if (initialQuery) {
+      setQuery(initialQuery);
     }
     const timer = window.setTimeout(() => {
       inputRef.current?.focus();
@@ -90,7 +95,7 @@ export function GlobalSearchModal({
       window.clearTimeout(timer);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [open, onClose]);
+  }, [open, initialQuery, onClose]);
 
   const matches = useMemo(
     () =>

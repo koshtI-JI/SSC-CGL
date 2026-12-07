@@ -152,10 +152,11 @@ export class GroupRoomHub {
       return { ok: false, error: 'Cannot create a group test with zero questions.' };
     }
     const now = Date.now();
-    const roomId = `grp_${now.toString(36)}_${crypto.randomBytes(4).toString('hex')}`;
     let roomCode = generateSecureRoomCode(8);
-    while (this.roomIdByCode.has(roomCode)) {
+    let roomId = `grp_${roomCode.replace(/-/g, '')}`;
+    while (this.roomIdByCode.has(roomCode) || this.roomsById.has(roomId)) {
       roomCode = generateSecureRoomCode(8);
+      roomId = `grp_${roomCode.replace(/-/g, '')}`;
     }
 
     const expiryMs = Math.max(15, Math.min(7 * 24 * 60, params.expiryMinutes ?? 180)) * 60 * 1000;

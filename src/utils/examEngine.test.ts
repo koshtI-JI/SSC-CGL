@@ -169,7 +169,7 @@ test('calculateTestOutcome applies +2/-0.5 marking, strict >80% XP formula, sect
   assert.equal(outcome.correctCount, 7);
   assert.equal(outcome.wrongCount, 2);
   assert.equal(outcome.skippedCount, 1);
-  assert.equal(outcome.completionPercent, 90);
+  assert.equal(outcome.completionPercent, 70);
   assert.equal(outcome.isComplete, true);
   assert.equal(outcome.score, 13); // 7*2 - 2*0.5
   assert.equal(outcome.maxScore, 20);
@@ -182,18 +182,19 @@ test('calculateTestOutcome applies +2/-0.5 marking, strict >80% XP formula, sect
   assert.equal(outcome.skippedItems[0].questionId, 'qt_10');
   assert.equal(outcome.skippedItems[0].lastSelectedIndex, -1);
 
-  // Exactly 80% attempted (8/10) must NOT award XP under strict >80% rule
-  const exactlyEightyResponses = { ...responses };
-  exactlyEightyResponses.qt_9 = { questionId: 'qt_9', visited: true, selectedIndex: -1, markedForReview: false, timeSpentSec: 5 };
-  const eightyOutcome = calculateTestOutcome(
+  // Below 60% correct (5/10 correct = 50%) must NOT award XP or mark completed
+  const belowSixtyResponses = { ...responses };
+  belowSixtyResponses.qt_6 = { questionId: 'qt_6', visited: true, selectedIndex: 0, markedForReview: false, timeSpentSec: 5 };
+  belowSixtyResponses.qt_7 = { questionId: 'qt_7', visited: true, selectedIndex: -1, markedForReview: false, timeSpentSec: 5 };
+  const fiftyOutcome = calculateTestOutcome(
     tenQuestions,
-    exactlyEightyResponses,
+    belowSixtyResponses,
     { positiveMarks: 2, negativeMarks: 0.5 },
     DEFAULT_SCORING_CONFIG
   );
-  assert.equal(eightyOutcome.completionPercent, 80);
-  assert.equal(eightyOutcome.isComplete, false);
-  assert.equal(eightyOutcome.xpEarned, 0);
+  assert.equal(fiftyOutcome.completionPercent, 50);
+  assert.equal(fiftyOutcome.isComplete, false);
+  assert.equal(fiftyOutcome.xpEarned, 0);
 });
 
 test('calculateTestOutcome awards accuracy bonus when threshold met', () => {
@@ -648,8 +649,8 @@ test('computeTaskProgress deduplicates testId, rejects <80% & prac_ drills, resp
     makeAttempt('a3', 'mock_01', 10, 0, new Date(2026, 10, 11, 14, 0)),
     // Ephemeral smart practice drill -> ignored
     makeAttempt('a4', 'prac_12345', 10, 0, new Date(2026, 10, 11, 15, 0)),
-    // Incomplete (<=80% solved: 8/10 = 80% is NOT >80%) -> ignored
-    makeAttempt('a5', 'mock_02', 8, 2, new Date(2026, 10, 12, 10, 0)),
+    // Incomplete (<60% correct: 5/10 = 50%) -> ignored
+    makeAttempt('a5', 'mock_02', 5, 5, new Date(2026, 10, 12, 10, 0)),
     // Predates task creation -> ignored
     makeAttempt('a6', 'mock_03', 10, 0, new Date(2026, 10, 1, 10, 0)),
     // Valid second unique mock (9/10 = 90% > 80%)
@@ -884,7 +885,8 @@ test('daily sectional helpers, completed tests revision builder, and 1-file-per-
   const completed = summarizeCompletedTests([att1, att2], [test1, test2]);
   assert.equal(completed.length, 1);
   assert.equal(completed[0].testId, 'mock_01');
-  assert.equal(completed[0].attemptCount, 2);
+  // att1 (1/2 = 50% correct < 60%) is excluded; only qualifying att2 counts as completed
+  assert.equal(completed[0].attemptCount, 1);
   assert.equal(completed[0].bestScore, 4);
   assert.equal(completed[0].bestAccuracy, 100);
 
@@ -1140,25 +1142,25 @@ test('groupSessionLogsByDate aggregates daily active study time & supports click
   assert.equal(byStudent[1].displayName, 'Aarav');
 });
 
-test('strict >80% threshold, partial status labels (never 100% Complete when skipped), Pending folder & welcome title', () => {
+test('60% correct threshold, partial status labels (never 100% Complete when skipped/wrong), Pending folder & welcome title', () => {
   assert.equal(formatWelcomeTitle('ASO', 'Om'), 'Welcome back, ASO Om');
   assert.equal(formatWelcomeTitle('', 'Damini'), 'Welcome back, Damini');
 
-  assert.equal(getMinQuestionsForXp(10), 9);
-  assert.equal(getMinQuestionsForXp(25), 21);
-  assert.equal(getMinQuestionsForXp(100), 81);
+  assert.equal(getMinQuestionsForXp(10), 6);
+  assert.equal(getMinQuestionsForXp(25), 15);
+  assert.equal(getMinQuestionsForXp(100), 60);
 
-  const eightOfTen = { correctCount: 7, wrongCount: 1, skippedCount: 2 };
-  const nineOfTen = { correctCount: 8, wrongCount: 1, skippedCount: 1 };
-  const tenOfTen = { correctCount: 9, wrongCount: 1, skippedCount: 0 };
+  const fiveOfTen = { correctCount: 5, wrongCount: 3, skippedCount: 2 };
+  const sixOfTen = { correctCount: 6, wrongCount: 1, skippedCount: 3 };
+  const tenOfTen = { correctCount: 10, wrongCount: 0, skippedCount: 0 };
 
-  assert.equal(isAttemptComplete(eightOfTen), false);
-  assert.equal(getAttemptCompletionPercent(eightOfTen), 80);
-  assert.equal(getAttemptStatusLabel(eightOfTen), 'Pending (<=80%)');
+  assert.equal(isAttemptComplete(fiveOfTen), false);
+  assert.equal(getAttemptCompletionPercent(fiveOfTen), 50);
+  assert.equal(getAttemptStatusLabel(fiveOfTen), 'Incomplete (<60%)');
 
-  assert.equal(isAttemptComplete(nineOfTen), true);
-  assert.equal(getAttemptCompletionPercent(nineOfTen), 90);
-  assert.equal(getAttemptStatusLabel(nineOfTen), 'Completed · Partial');
+  assert.equal(isAttemptComplete(sixOfTen), true);
+  assert.equal(getAttemptCompletionPercent(sixOfTen), 60);
+  assert.equal(getAttemptStatusLabel(sixOfTen), 'Completed · Partial');
 
   assert.equal(isAttemptComplete(tenOfTen), true);
   assert.equal(getAttemptCompletionPercent(tenOfTen), 100);

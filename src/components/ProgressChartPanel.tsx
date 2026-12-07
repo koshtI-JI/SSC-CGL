@@ -1,5 +1,19 @@
 import React, { useState } from 'react';
 import {
+  Area,
+  AreaChart,
+  Bar,
+  CartesianGrid,
+  ComposedChart,
+  Legend,
+  Line,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import {
   Award,
   BookOpen,
   CalendarClock,
@@ -126,7 +140,10 @@ export const ProgressChartPanel: React.FC<ProgressChartPanelProps> = ({
   const unlockedBadgesCount = badges.filter((b) => b.unlocked).length;
   const groupedDays = groupSessionLogsByDate(sessionLogs, { liveOverride: liveSessionOverride });
   const completedAttemptsCount = attempts.filter(isAttemptComplete).length;
-  const maxStudyMins = Math.max(20, ...weekly.map((d) => d.studyMinutes));
+  const weeklyChartData = weekly.map((d) => ({
+    ...d,
+    shortLabel: d.label.split(' ')[0] || d.label,
+  }));
   const tierStyle = TIER_STYLES[summary.tierLabel];
   const subjects: SubjectKey[] = ['quant', 'reasoning', 'english', 'ga'];
 
@@ -191,7 +208,7 @@ export const ProgressChartPanel: React.FC<ProgressChartPanelProps> = ({
 
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#faf9f6] dark:bg-[#181d27] p-4">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>Tests Completed (&gt;80%)</span>
+            <span>Tests Completed (&ge;60% correct)</span>
             <TrendingUp className="h-4 w-4 text-blue-700 dark:text-blue-400" aria-hidden="true" />
           </div>
           <div className="mt-1 font-mono text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
@@ -267,31 +284,60 @@ export const ProgressChartPanel: React.FC<ProgressChartPanelProps> = ({
                   : `${(avg200 - cutoff).toFixed(1)} to target`}
               </span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2.5 pt-1">
-              {normalizedScores.map((pt, i) => {
-                const hit = pt.scaled200 >= cutoff;
-                const hPct = Math.max(8, Math.min(100, Math.round((pt.scaled200 / 200) * 100)));
-                return (
-                  <div
-                    key={pt.id}
-                    className="flex flex-col items-center justify-end gap-1 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#131720] p-2.5 text-center"
-                    title={`${pt.title}: ${pt.scaled200}/200 (${pt.accuracy}% accuracy)`}
-                  >
-                    <span className="font-mono text-[11px] font-bold text-slate-900 dark:text-slate-100 tabular-nums">
-                      {pt.scaled200}
-                    </span>
-                    <div className="w-6 h-16 rounded-t bg-slate-100 dark:bg-slate-800 flex items-end overflow-hidden">
-                      <div
-                        className={`w-full ${hit ? 'bg-emerald-600' : 'bg-blue-700'}`}
-                        style={{ height: `${hPct}%` }}
-                      />
-                    </div>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                      Test {i + 1}
-                    </span>
-                  </div>
-                );
-              })}
+            <div className="h-64 w-full pt-1">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  data={normalizedScores.map((pt, idx) => ({
+                    ...pt,
+                    label: `Test ${idx + 1}`,
+                  }))}
+                  margin={{ top: 10, right: 16, left: -12, bottom: 0 }}
+                >
+                  <defs>
+                    <linearGradient id="scoreTrajectoryFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#1d4ed8" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#1d4ed8" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.22} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748b' }} />
+                  <YAxis domain={[0, 200]} tick={{ fontSize: 11, fill: '#64748b' }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#0f172a',
+                      borderColor: '#334155',
+                      borderRadius: '0.75rem',
+                      fontSize: '12px',
+                      color: '#f8fafc',
+                    }}
+                    formatter={(val: unknown, _name: unknown, props: { payload?: { title?: string; accuracy?: number } }) => [
+                      `${val}/200 (${props?.payload?.accuracy ?? 0}% acc)`,
+                      props?.payload?.title ?? 'Score',
+                    ]}
+                  />
+                  <ReferenceLine
+                    y={cutoff}
+                    stroke="#dc2626"
+                    strokeDasharray="4 4"
+                    label={{
+                      value: `Cutoff ${cutoff}`,
+                      position: 'insideTopRight',
+                      fill: '#dc2626',
+                      fontSize: 11,
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="scaled200"
+                    stroke="#1d4ed8"
+                    strokeWidth={2.5}
+                    fillOpacity={1}
+                    fill="url(#scoreTrajectoryFill)"
+                    dot={{ r: 4, fill: '#1d4ed8', strokeWidth: 2, stroke: '#ffffff' }}
+                    activeDot={{ r: 6 }}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
           </section>
         );
@@ -307,69 +353,47 @@ export const ProgressChartPanel: React.FC<ProgressChartPanelProps> = ({
                 7-Day Study Time &amp; Accuracy Chart ({studentName})
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Daily active study minutes alongside mock accuracy &amp; score percentage
+                Daily active study minutes alongside mock accuracy &amp; questions solved
               </p>
-            </div>
-            <div className="flex items-center gap-3 text-[11px] font-medium text-slate-600 dark:text-slate-400">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="inline-block h-2.5 w-2.5 rounded-xs bg-blue-700" />
-                Accuracy %
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="inline-block h-2.5 w-2.5 rounded-xs bg-emerald-600" />
-                Study Mins
-              </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-7 gap-2 items-end h-52 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-[#131720] px-3 pt-5 pb-3">
-            {weekly.map((day) => {
-              const accHeight = day.attempts > 0 ? Math.max(8, Math.min(100, day.avgAccuracy)) : 0;
-              const minHeight =
-                day.studyMinutes > 0
-                  ? Math.max(8, Math.min(100, Math.round((day.studyMinutes / maxStudyMins) * 100)))
-                  : 0;
-
-              return (
-                <div
-                  key={day.dateKey}
-                  className="flex h-full flex-col items-center justify-end gap-1.5"
-                >
-                  <div className="text-center font-mono text-[10px] leading-tight text-slate-600 dark:text-slate-400 tabular-nums">
-                    <div>{day.attempts > 0 ? `${day.avgAccuracy}%` : '—'}</div>
-                    <div className="text-emerald-700 dark:text-emerald-400">
-                      {day.studyMinutes > 0 ? `${day.studyMinutes}m` : '0m'}
-                    </div>
-                  </div>
-
-                  <div className="flex h-28 w-full max-w-[44px] items-end justify-center gap-1">
-                    <div className="flex h-full w-4 items-end overflow-hidden rounded-t bg-slate-200 dark:bg-slate-800">
-                      <div
-                        className="w-full bg-blue-700 dark:bg-blue-500 transition-all"
-                        style={{ height: `${accHeight}%` }}
-                        title={`${day.label}: ${day.avgAccuracy}% accuracy (${day.attempts} tests)`}
-                      />
-                    </div>
-                    <div className="flex h-full w-4 items-end overflow-hidden rounded-t bg-slate-200 dark:bg-slate-800">
-                      <div
-                        className="w-full bg-emerald-600 dark:bg-emerald-500 transition-all"
-                        style={{ height: `${minHeight}%` }}
-                        title={`${day.label}: ${day.studyMinutes}m studied`}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="text-center">
-                    <div className="text-[10px] font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                      {day.label.split(' ')[0]}
-                    </div>
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-                      {day.attempts}T · {day.questionsSolved}Q
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="h-64 w-full rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-[#131720] p-2">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={weeklyChartData} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.2} />
+                <XAxis dataKey="shortLabel" tick={{ fontSize: 11, fill: '#64748b' }} />
+                <YAxis yAxisId="left" domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748b' }} />
+                <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: '#64748b' }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#0f172a',
+                    borderColor: '#334155',
+                    borderRadius: '0.75rem',
+                    fontSize: '12px',
+                    color: '#f8fafc',
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: '11px' }} />
+                <Bar
+                  yAxisId="right"
+                  dataKey="studyMinutes"
+                  name="Study Mins"
+                  fill="#059669"
+                  radius={[4, 4, 0, 0]}
+                  barSize={20}
+                />
+                <Line
+                  yAxisId="left"
+                  type="monotone"
+                  dataKey="avgAccuracy"
+                  name="Accuracy %"
+                  stroke="#1d4ed8"
+                  strokeWidth={2.5}
+                  dot={{ r: 4, fill: '#1d4ed8' }}
+                />
+              </ComposedChart>
+            </ResponsiveContainer>
           </div>
 
           <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#131720] px-3.5 py-2.5 text-xs text-slate-700 dark:text-slate-300 flex flex-wrap items-center justify-between gap-2">

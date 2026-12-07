@@ -428,7 +428,7 @@ export const StudentProfilePanel: React.FC<StudentProfilePanelProps> = ({
                 </dd>
               </div>
               <div className="flex items-center justify-between px-3.5 py-2.5">
-                <dt className="text-slate-500 dark:text-slate-400">Backed Up Mocks (&gt;80%)</dt>
+                <dt className="text-slate-500 dark:text-slate-400">Backed Up Mocks (&ge;60%)</dt>
                 <dd className="font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                   {backupDoc?.testsCompleted ?? 0}
                 </dd>

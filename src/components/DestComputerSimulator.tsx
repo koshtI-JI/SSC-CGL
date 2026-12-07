@@ -7,17 +7,27 @@ import {
   MonitorCheck,
   RotateCcw,
   ShieldCheck,
+  Shuffle,
   XCircle,
 } from 'lucide-react';
+import { recordDailyQuestionActivity } from '../lib/firestoreService';
+import {
+  loadComputerLessonsData,
+  type ComputerLessonCard,
+  type ComputerMcqItem,
+} from '../lib/questionService';
 import type { StudentProfile } from '../types/exam';
 import {
   COMPUTER_KNOWLEDGE_QUESTIONS,
+  COMPUTER_QUIZ_COUNT,
   COMPUTER_QUIZ_DURATION_SECONDS,
   computeDestTypingMetrics,
-  DEST_DURATION_SECONDS,
+  DEST_DEFAULT_MINUTES,
+  DEST_DURATION_OPTIONS_MINUTES,
   DEST_PASSAGES,
-  DEST_TARGET_KEYSTROKES,
+  getDestTargetKeystrokesForMinutes,
   scoreComputerQuiz,
+  type ComputerQuizQuestion,
 } from '../utils/destSimulator';
 import {
   loadDestSimulatorHistory,
@@ -34,12 +44,7 @@ interface DestComputerSimulatorProps {
 
 type SimulatorTab = 'typing' | 'computer';
 
-const COMPUTER_TOPIC_LESSONS: Array<{
-  id: string;
-  title: string;
-  summary: string;
-  bullets: string[];
-}> = [
+const DEFAULT_COMPUTER_LESSONS: ComputerLessonCard[] = [
   {
     id: 'arch_cpu',
     title: '1. Computer Architecture & CPU',
@@ -88,17 +93,58 @@ const COMPUTER_TOPIC_LESSONS: Array<{
   },
 ];
 
+function drawQuizSlice(
+  pool: ComputerQuizQuestion[],
+  topicFilter: string,
+  count: number
+): ComputerQuizQuestion[] {
+  const filtered =
+    topicFilter === 'all'
+      ? pool
+      : pool.filter((q) => q.topic.toLowerCase() === topicFilter.toLowerCase());
+  const source = filtered.length > 0 ? filtered : pool;
+  const copy = [...source];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy.slice(0, Math.min(count, copy.length));
+}
+
 export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
   student,
   onBack,
 }) => {
-  const [activeTab, setActiveTab] = useState<SimulatorTab>('typing');
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+  const [activeTab, setActiveTab] = useState<SimulatorTab>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 768 ? 'computer' : 'typing'
+  );
 
-  // --- Module A: DEST Typing Test State ---
+  useEffect(() => {
+    const onResize = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobileViewport(mobile);
+      if (mobile) {
+        setActiveTab('computer');
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // --- Module A: DEST Typing Test State (Strictly 1–5 Minutes) ---
+  const [destDurationMin, setDestDurationMin] = useState<number>(DEST_DEFAULT_MINUTES);
+  const totalDestSeconds = destDurationMin * 60;
+  const targetKeystrokes = getDestTargetKeystrokesForMinutes(destDurationMin);
+
   const [selectedPassageId, setSelectedPassageId] = useState<string>(DEST_PASSAGES[0].id);
   const [typedText, setTypedText] = useState('');
   const [typingRunning, setTypingRunning] = useState(false);
-  const [typingSecondsLeft, setTypingSecondsLeft] = useState(DEST_DURATION_SECONDS);
+  const [typingSecondsLeft, setTypingSecondsLeft] = useState(DEST_DEFAULT_MINUTES * 60);
   const [typingSubmitted, setTypingSubmitted] = useState(false);
   const [pasteBlockedNotice, setPasteBlockedNotice] = useState(false);
   const [backspaceCount, setBackspaceCount] = useState(0);
@@ -109,22 +155,91 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
   const [savedHistory, setSavedHistory] = useState<DestSimulatorHistoryRecord[]>(() =>
     loadDestSimulatorHistory(student.uid)
   );
+
+  // --- Module B: 200-Question Inbuilt Computer Knowledge Bank ---
+  const [lessons, setLessons] = useState<ComputerLessonCard[]>(DEFAULT_COMPUTER_LESSONS);
+  const [fullComputerBank, setFullComputerBank] = useState<ComputerQuizQuestion[]>(
+    COMPUTER_KNOWLEDGE_QUESTIONS
+  );
+  const [topicFilter, setTopicFilter] = useState<string>('all');
   const [showComputerLessons, setShowComputerLessons] = useState(true);
-  const [activeLessonId, setActiveLessonId] = useState<string>(COMPUTER_TOPIC_LESSONS[0].id);
+  const [activeLessonId, setActiveLessonId] = useState<string>(DEFAULT_COMPUTER_LESSONS[0].id);
+
+  const [activeQuizQuestions, setActiveQuizQuestions] = useState<ComputerQuizQuestion[]>(
+    COMPUTER_KNOWLEDGE_QUESTIONS
+  );
+  const [quizStarted, setQuizStarted] = useState(false);
+  const [quizSecondsLeft, setQuizSecondsLeft] = useState(COMPUTER_QUIZ_DURATION_SECONDS);
+  const [quizCurrentIdx, setQuizCurrentIdx] = useState(0);
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
+  const [quizMarked, setQuizMarked] = useState<Record<string, boolean>>({});
+  const [quizVisited, setQuizVisited] = useState<Record<string, boolean>>({
+    [COMPUTER_KNOWLEDGE_QUESTIONS[0].id]: true,
+  });
+  const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const quizDeadlineRef = useRef<number | null>(null);
 
   useEffect(() => {
     setSavedHistory(loadDestSimulatorHistory(student.uid));
   }, [student.uid]);
+
+  useEffect(() => {
+    let mounted = true;
+    void loadComputerLessonsData().then((dataset) => {
+      if (!mounted) return;
+      if (dataset.lessons.length > 0) {
+        setLessons(dataset.lessons);
+        setActiveLessonId(dataset.lessons[0].id);
+      }
+      if (dataset.questions.length > 0) {
+        const normalizedPool: ComputerQuizQuestion[] = dataset.questions.map((item: ComputerMcqItem) => ({
+          id: item.id,
+          topic: item.topic,
+          question: item.question,
+          options: item.options,
+          correctIndex: item.correctIndex,
+          explanation: item.explanation,
+        }));
+        setFullComputerBank(normalizedPool);
+        if (!quizStarted && !quizSubmitted && Object.keys(quizAnswers).length === 0) {
+          const initialSet = drawQuizSlice(normalizedPool, 'all', COMPUTER_QUIZ_COUNT);
+          setActiveQuizQuestions(initialSet);
+          if (initialSet[0]) {
+            setQuizVisited({ [initialSet[0].id]: true });
+          }
+        }
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const computerTopics = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const q of fullComputerBank) {
+      counts.set(q.topic, (counts.get(q.topic) ?? 0) + 1);
+    }
+    return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+  }, [fullComputerBank]);
 
   const activePassage = useMemo(
     () => DEST_PASSAGES.find((p) => p.id === selectedPassageId) ?? DEST_PASSAGES[0],
     [selectedPassageId]
   );
 
-  const typingElapsedSec = Math.max(1, DEST_DURATION_SECONDS - typingSecondsLeft);
+  const typingElapsedSec = Math.max(1, totalDestSeconds - typingSecondsLeft);
   const typingMetrics = useMemo(
-    () => computeDestTypingMetrics(activePassage.text, typedText, typingElapsedSec, backspaceCount),
-    [activePassage.text, typedText, typingElapsedSec, backspaceCount]
+    () =>
+      computeDestTypingMetrics(
+        activePassage.text,
+        typedText,
+        typingElapsedSec,
+        backspaceCount,
+        targetKeystrokes
+      ),
+    [activePassage.text, typedText, typingElapsedSec, backspaceCount, targetKeystrokes]
   );
 
   useEffect(() => {
@@ -146,7 +261,6 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
     };
     const timer = window.setInterval(syncTypingClock, 500);
     return () => window.clearInterval(timer);
-    // Intentionally omit typingSecondsLeft so deadline remains anchored across ticks
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [typingRunning, typingSubmitted]);
 
@@ -158,7 +272,7 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
       uid: student.uid,
       kind: 'dest',
       passageId: activePassage.id,
-      passageTitle: activePassage.title,
+      passageTitle: `${activePassage.title} (${destDurationMin}m)`,
       keyDepressions: typingMetrics.keyDepressions,
       correctChars: typingMetrics.correctChars,
       errorCount: typingMetrics.errorCount,
@@ -171,23 +285,35 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
       completedAtMs: Date.now(),
     });
     setSavedHistory(next);
+    void recordDailyQuestionActivity({
+      uid: student.uid,
+      studentName: student.displayName,
+      attemptedCount: 0,
+      correctCount: 0,
+      timeSec: typingElapsedSec,
+      isTestCompleted: true,
+    });
   }, [
     typingSubmitted,
     typedText.length,
     student.uid,
+    student.displayName,
     activePassage.id,
     activePassage.title,
+    destDurationMin,
     typingMetrics,
     typingElapsedSec,
   ]);
 
-  const handleResetTyping = (nextPassageId?: string) => {
+  const handleResetTyping = (nextPassageId?: string, nextDurationMin?: number) => {
     if (nextPassageId) setSelectedPassageId(nextPassageId);
+    const effectiveMin = nextDurationMin ?? destDurationMin;
+    if (nextDurationMin) setDestDurationMin(nextDurationMin);
     typingDeadlineRef.current = null;
     typingSavedRef.current = false;
     setTypedText('');
     setTypingRunning(false);
-    setTypingSecondsLeft(DEST_DURATION_SECONDS);
+    setTypingSecondsLeft(effectiveMin * 60);
     setTypingSubmitted(false);
     setPasteBlockedNotice(false);
     setBackspaceCount(0);
@@ -199,22 +325,10 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
       typingDeadlineRef.current = Date.now() + typingSecondsLeft * 1000;
       setTypingRunning(true);
     }
-    const maxLen = Math.max(DEST_TARGET_KEYSTROKES + 100, activePassage.text.length + 50);
+    const maxLen = Math.max(targetKeystrokes + 150, activePassage.text.length + 50);
     const capped = nextValue.slice(0, maxLen);
     setTypedText(capped);
   };
-
-  // --- Module B: Computer Knowledge Quiz State ---
-  const [quizStarted, setQuizStarted] = useState(false);
-  const [quizSecondsLeft, setQuizSecondsLeft] = useState(COMPUTER_QUIZ_DURATION_SECONDS);
-  const [quizCurrentIdx, setQuizCurrentIdx] = useState(0);
-  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
-  const [quizMarked, setQuizMarked] = useState<Record<string, boolean>>({});
-  const [quizVisited, setQuizVisited] = useState<Record<string, boolean>>({
-    [COMPUTER_KNOWLEDGE_QUESTIONS[0].id]: true,
-  });
-  const [quizSubmitted, setQuizSubmitted] = useState(false);
-  const quizDeadlineRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!quizStarted || quizSubmitted) {
@@ -234,13 +348,12 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
     };
     const timer = window.setInterval(syncQuizClock, 500);
     return () => window.clearInterval(timer);
-    // Intentionally omit quizSecondsLeft so deadline remains anchored across ticks
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quizStarted, quizSubmitted]);
 
   const quizOutcome = useMemo(
-    () => (quizSubmitted ? scoreComputerQuiz(COMPUTER_KNOWLEDGE_QUESTIONS, quizAnswers) : null),
-    [quizSubmitted, quizAnswers]
+    () => (quizSubmitted ? scoreComputerQuiz(activeQuizQuestions, quizAnswers) : null),
+    [quizSubmitted, activeQuizQuestions, quizAnswers]
   );
 
   const quizElapsedSec = Math.max(1, COMPUTER_QUIZ_DURATION_SECONDS - quizSecondsLeft);
@@ -262,7 +375,17 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
       completedAtMs: Date.now(),
     });
     setSavedHistory(next);
-  }, [quizSubmitted, quizOutcome, student.uid, quizElapsedSec]);
+    const attemptedTotal = quizOutcome.correctCount + quizOutcome.wrongCount;
+    void recordDailyQuestionActivity({
+      uid: student.uid,
+      studentName: student.displayName,
+      subject: 'ga',
+      attemptedCount: attemptedTotal,
+      correctCount: quizOutcome.correctCount,
+      timeSec: quizElapsedSec,
+      isTestCompleted: true,
+    });
+  }, [quizSubmitted, quizOutcome, student.uid, student.displayName, quizElapsedSec]);
 
   const destHistoryItems = useMemo(
     () => savedHistory.filter((item) => item.kind === 'dest'),
@@ -273,9 +396,13 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
     [savedHistory]
   );
 
-  const activeQuizQuestion = COMPUTER_KNOWLEDGE_QUESTIONS[quizCurrentIdx];
+  const activeQuizQuestion = activeQuizQuestions[quizCurrentIdx] ?? activeQuizQuestions[0];
 
-  const handleResetQuiz = () => {
+  const handleResetQuiz = (nextTopic?: string) => {
+    const chosenTopic = nextTopic ?? topicFilter;
+    if (nextTopic !== undefined) setTopicFilter(nextTopic);
+    const nextSlice = drawQuizSlice(fullComputerBank, chosenTopic, COMPUTER_QUIZ_COUNT);
+    setActiveQuizQuestions(nextSlice);
     quizDeadlineRef.current = null;
     quizSavedRef.current = false;
     setQuizStarted(false);
@@ -283,20 +410,20 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
     setQuizCurrentIdx(0);
     setQuizAnswers({});
     setQuizMarked({});
-    setQuizVisited({ [COMPUTER_KNOWLEDGE_QUESTIONS[0].id]: true });
+    setQuizVisited(nextSlice[0] ? { [nextSlice[0].id]: true } : {});
     setQuizSubmitted(false);
   };
 
   const navigateQuizQuestion = (idx: number) => {
-    if (idx < 0 || idx >= COMPUTER_KNOWLEDGE_QUESTIONS.length) return;
-    const target = COMPUTER_KNOWLEDGE_QUESTIONS[idx];
+    if (idx < 0 || idx >= activeQuizQuestions.length) return;
+    const target = activeQuizQuestions[idx];
     setQuizVisited((prev) => ({ ...prev, [target.id]: true }));
     setQuizCurrentIdx(idx);
     if (!quizStarted) setQuizStarted(true);
   };
 
   const selectQuizOption = (optIndex: number) => {
-    if (quizSubmitted) return;
+    if (quizSubmitted || !activeQuizQuestion) return;
     if (!quizStarted) setQuizStarted(true);
     setQuizVisited((prev) => ({ ...prev, [activeQuizQuestion.id]: true }));
     setQuizAnswers((prev) => ({ ...prev, [activeQuizQuestion.id]: optIndex }));
@@ -339,10 +466,12 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
     );
   };
 
+  const effectiveTab: SimulatorTab = isMobileViewport ? 'computer' : activeTab;
+
   return (
-    <div className="min-h-screen bg-[#f4f6f9] dark:bg-[#0B1020] text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="min-h-screen bg-[#f5f7fb] dark:bg-[#070b14] text-slate-900 dark:text-slate-100 transition-colors">
       {/* Top Bar */}
-      <header className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E]">
+      <header className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f1625]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <button
@@ -355,10 +484,12 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
             </button>
             <div>
               <h1 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                DEST &amp; Computer Knowledge Simulator
+                {isMobileViewport
+                  ? 'Computer Knowledge Simulator'
+                  : 'DEST & Computer Knowledge Simulator'}
               </h1>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                {student.displayName} · Target: {student.targetPost} · SSC CGL Tier-II Qualifying Skill Suite
+                {student.displayName} · Target: {student.targetPost} · {fullComputerBank.length} Inbuilt Computer MCQs
               </p>
             </div>
           </div>
@@ -368,47 +499,50 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
             aria-label="DEST and Computer Modules"
             className="flex flex-wrap max-w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-[#0B1020] p-1 gap-1"
           >
+            {/* Hide DEST Typing option completely on mobile viewports */}
+            {!isMobileViewport && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={effectiveTab === 'typing'}
+                onClick={() => setActiveTab('typing')}
+                className={`hidden md:inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
+                  effectiveTab === 'typing'
+                    ? 'bg-blue-700 text-white shadow-xs'
+                    : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Keyboard className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>DEST Typing (1–5 Min · {targetKeystrokes} Keys)</span>
+              </button>
+            )}
             <button
               type="button"
               role="tab"
-              aria-selected={activeTab === 'typing'}
-              onClick={() => setActiveTab('typing')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
-                activeTab === 'typing'
-                  ? 'bg-blue-700 text-white shadow-xs'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <Keyboard className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>DEST Typing (15m · 2000 Keys)</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'computer'}
+              aria-selected={effectiveTab === 'computer'}
               onClick={() => setActiveTab('computer')}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
-                activeTab === 'computer'
+                effectiveTab === 'computer'
                   ? 'bg-blue-700 text-white shadow-xs'
                   : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <MonitorCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Computer Knowledge (20 Qs · 15m)</span>
+              <span>Computer Knowledge ({fullComputerBank.length} Bank · {activeQuizQuestions.length} Q Quiz)</span>
             </button>
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        {activeTab === 'typing' ? (
+        {effectiveTab === 'typing' ? (
           <section className="space-y-5">
             {/* Controls & Passage Selector */}
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-5 space-y-4">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f1625] p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <label htmlFor="dest-passage-select" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Official Passage:
+                    Passage:
                   </label>
                   <select
                     id="dest-passage-select"
@@ -419,10 +553,32 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                   >
                     {DEST_PASSAGES.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.title} ({p.difficulty} · {p.text.length} chars)
+                        {p.title} ({p.difficulty})
                       </option>
                     ))}
                   </select>
+
+                  {/* Strictly 1–5 Minute Duration Selector */}
+                  <div className="flex items-center gap-1.5" role="group" aria-label="DEST Test Duration (1 to 5 Minutes)">
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                      Timer:
+                    </span>
+                    {DEST_DURATION_OPTIONS_MINUTES.map((mins) => (
+                      <button
+                        key={mins}
+                        type="button"
+                        disabled={typingRunning && !typingSubmitted}
+                        onClick={() => handleResetTyping(undefined, mins)}
+                        className={`rounded-md px-2.5 py-1 font-mono text-xs font-bold cursor-pointer disabled:opacity-50 ${
+                          destDurationMin === mins
+                            ? 'bg-blue-700 text-white'
+                            : 'border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1020] text-slate-700 dark:text-slate-300'
+                        }`}
+                      >
+                        {mins}m
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -436,7 +592,7 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                       className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
                     >
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Start 15-Min DEST Timer</span>
+                      <span>Start {destDurationMin}-Min Sprint</span>
                     </button>
                   )}
                   <button
@@ -470,7 +626,7 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">Time Remaining</div>
                   <div
                     className={`mt-0.5 font-mono text-lg font-bold tabular-nums ${
-                      typingSecondsLeft <= 60 ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-white'
+                      typingSecondsLeft <= 30 ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-white'
                     }`}
                   >
                     {formatSeconds(typingSecondsLeft)}
@@ -479,7 +635,7 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                 <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1020] px-3.5 py-2.5">
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">Key Depressions</div>
                   <div className="mt-0.5 font-mono text-lg font-bold text-blue-700 dark:text-blue-400 tabular-nums">
-                    {typingMetrics.keyDepressions} / {DEST_TARGET_KEYSTROKES}
+                    {typingMetrics.keyDepressions} / {targetKeystrokes}
                   </div>
                 </div>
                 <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1020] px-3.5 py-2.5">
@@ -505,7 +661,7 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
               {/* Progress bar */}
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                  <span>2000 Key Depressions Progress</span>
+                  <span>{destDurationMin}-Min Benchmark Target ({targetKeystrokes} Key Depressions)</span>
                   <span className="font-mono tabular-nums">{typingMetrics.progressPercent}%</span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
@@ -537,8 +693,8 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                     />
                     <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
                       {typingMetrics.qualified
-                        ? 'DEST Qualifying Standard Met (2000+ Keys · <=5% Error)'
-                        : 'DEST Practice Assessment Completed'}
+                        ? `DEST ${destDurationMin}-Min Qualifying Pace Met (${targetKeystrokes}+ Keys · <=5% Error)`
+                        : 'DEST Typing Sprint Completed'}
                     </h2>
                   </div>
                   <button
@@ -550,7 +706,7 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                   </button>
                 </div>
                 <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4 font-mono tabular-nums">
-                  <div>Keystrokes: <strong>{typingMetrics.keyDepressions} / 2000</strong></div>
+                  <div>Keystrokes: <strong>{typingMetrics.keyDepressions} / {targetKeystrokes}</strong></div>
                   <div>Correct Chars: <strong>{typingMetrics.correctChars}</strong></div>
                   <div>Errors: <strong>{typingMetrics.errorCount} ({typingMetrics.errorPercentage}%)</strong></div>
                   <div>Gross / Net WPM: <strong>{typingMetrics.grossWpm} / {typingMetrics.netWpm}</strong></div>
@@ -563,7 +719,7 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
             )}
 
             {/* Passage + Typing Area */}
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-5 space-y-4">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f1625] p-5 space-y-4">
               {renderPassagePreview()}
 
               <div className="space-y-1.5">
@@ -600,19 +756,19 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                   placeholder="Begin typing the reference passage above accurately to count key depressions..."
                   className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1020] p-4 font-mono text-sm leading-6 text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none disabled:opacity-65"
                 />
-                {!typingSubmitted && typedText.length >= DEST_TARGET_KEYSTROKES && (
+                {!typingSubmitted && typedText.length >= targetKeystrokes && (
                   <div
                     role="status"
                     className="rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/30 px-3.5 py-2 text-xs font-medium text-emerald-900 dark:text-emerald-200"
                   >
-                    2,000+ keystrokes reached. You may continue finishing/editing with Backspace or click &ldquo;Submit Typing Test&rdquo; whenever ready.
+                    {targetKeystrokes}+ keystrokes reached. Review spacing/punctuation or click &ldquo;Submit Typing Test&rdquo;.
                   </div>
                 )}
               </div>
             </div>
 
             {destHistoryItems.length > 0 && (
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-5 space-y-3">
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f1625] p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="font-display text-sm font-bold text-slate-900 dark:text-white">
                     Saved DEST Typing Attempts ({destHistoryItems.length})
@@ -657,15 +813,15 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
           </section>
         ) : (
           <section className="space-y-5">
-            {/* Topic-Wise Computer Knowledge Quick Lessons */}
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-5 space-y-3">
+            {/* Topic-Wise Computer Knowledge Quick Lessons + 200-Q Practice Filter */}
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f1625] p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                    Tier-II Computer Knowledge Topic Lessons
+                    Tier-II Computer Knowledge Topic Lessons &amp; {fullComputerBank.length}-MCQ Bank
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Revise core Hardware, OS, MS Office, Networking, and Cybersecurity modules before starting your +3 / -1 qualifying test
+                    Revise core modules or filter fresh 20-question +3/-1 drills from our {fullComputerBank.length}-question SSC inbuilt bank
                   </p>
                 </div>
                 <button
@@ -673,17 +829,17 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                   onClick={() => setShowComputerLessons((v) => !v)}
                   className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
                 >
-                  {showComputerLessons ? 'Collapse Lessons' : 'Show Lessons (5 Modules)'}
+                  {showComputerLessons ? 'Collapse Lessons' : `Show Lessons (${lessons.length} Modules)`}
                 </button>
               </div>
 
               {showComputerLessons && (() => {
                 const activeLesson =
-                  COMPUTER_TOPIC_LESSONS.find((l) => l.id === activeLessonId) ?? COMPUTER_TOPIC_LESSONS[0];
+                  lessons.find((l) => l.id === activeLessonId) ?? lessons[0];
                 return (
                   <div className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-3">
                     <div className="flex flex-wrap gap-1.5">
-                      {COMPUTER_TOPIC_LESSONS.map((lesson) => (
+                      {lessons.map((lesson) => (
                         <button
                           key={lesson.id}
                           type="button"
@@ -710,11 +866,44 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                   </div>
                 );
               })()}
+
+              {/* Topic Quiz Filter & Shuffle Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800 pt-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <label htmlFor="computer-topic-filter" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Quiz Topic:
+                  </label>
+                  <select
+                    id="computer-topic-filter"
+                    value={topicFilter}
+                    onChange={(e) => handleResetQuiz(e.target.value)}
+                    className="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1020] px-2.5 py-1.5 text-xs font-semibold text-slate-900 dark:text-slate-100"
+                  >
+                    <option value="all">
+                      All Computer Topics Mixed ({fullComputerBank.length} Qs)
+                    </option>
+                    {computerTopics.map(([topicName, count]) => (
+                      <option key={topicName} value={topicName}>
+                        {topicName} ({count} Qs)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleResetQuiz(topicFilter)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/30 px-3 py-1.5 text-xs font-semibold text-blue-800 dark:text-blue-200 hover:bg-blue-100 cursor-pointer"
+                >
+                  <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Draw Fresh {COMPUTER_QUIZ_COUNT}-Q Set</span>
+                </button>
+              </div>
             </div>
 
             {quizSubmitted && quizOutcome ? (
               <div className="space-y-5">
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 space-y-4">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f1625] p-6 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-400">
@@ -729,17 +918,17 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                               : 'text-red-700 dark:text-red-400'
                           }`}
                         >
-                          ({quizOutcome.qualifyingPassed ? 'UR Qualifying >=18 Passed' : 'Below UR Qualifying (18/60)'})
+                          ({quizOutcome.qualifyingPassed ? 'UR Qualifying >=30% Passed' : 'Below Qualifying Threshold'})
                         </span>
                       </h2>
                     </div>
                     <button
                       type="button"
-                      onClick={handleResetQuiz}
+                      onClick={() => handleResetQuiz(topicFilter)}
                       className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Retake Computer Quiz</span>
+                      <span>New Random Computer Quiz</span>
                     </button>
                   </div>
 
@@ -760,12 +949,12 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                 </div>
 
                 {/* Detailed Review */}
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 space-y-4">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f1625] p-6 space-y-4">
                   <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                    Solution &amp; Concept Review (All 20 Questions)
+                    Solution &amp; Concept Review (All {activeQuizQuestions.length} Questions)
                   </h3>
                   <div className="space-y-3">
-                    {COMPUTER_KNOWLEDGE_QUESTIONS.map((q, idx) => {
+                    {activeQuizQuestions.map((q, idx) => {
                       const picked = quizAnswers[q.id];
                       const isCorrect = picked === q.correctIndex;
                       const isSkipped = picked === undefined;
@@ -812,17 +1001,17 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                   </div>
                 </div>
               </div>
-            ) : (
+            ) : activeQuizQuestion ? (
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 {/* Active Question Panel */}
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 space-y-5 lg:col-span-8">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f1625] p-6 space-y-5 lg:col-span-8">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
                     <div>
                       <span className="text-xs font-semibold text-blue-700 dark:text-blue-400">
                         {activeQuizQuestion.topic}
                       </span>
                       <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                        Question {quizCurrentIdx + 1} of {COMPUTER_KNOWLEDGE_QUESTIONS.length}
+                        Question {quizCurrentIdx + 1} of {activeQuizQuestions.length}
                       </h2>
                     </div>
                     <div className="flex items-center gap-3">
@@ -851,7 +1040,7 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                       const picked = quizAnswers[activeQuizQuestion.id] === optIdx;
                       return (
                         <button
-                          key={opt}
+                          key={`${activeQuizQuestion.id}_${optIdx}`}
                           type="button"
                           onClick={() => selectQuizOption(optIdx)}
                           className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition-colors cursor-pointer ${
@@ -897,7 +1086,7 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                             ...prev,
                             [activeQuizQuestion.id]: !prev[activeQuizQuestion.id],
                           }));
-                          if (quizCurrentIdx + 1 < COMPUTER_KNOWLEDGE_QUESTIONS.length) {
+                          if (quizCurrentIdx + 1 < activeQuizQuestions.length) {
                             navigateQuizQuestion(quizCurrentIdx + 1);
                           }
                         }}
@@ -916,7 +1105,7 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                       >
                         Previous
                       </button>
-                      {quizCurrentIdx + 1 < COMPUTER_KNOWLEDGE_QUESTIONS.length ? (
+                      {quizCurrentIdx + 1 < activeQuizQuestions.length ? (
                         <button
                           type="button"
                           onClick={() => navigateQuizQuestion(quizCurrentIdx + 1)}
@@ -938,18 +1127,18 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                 </div>
 
                 {/* Palette Sidebar */}
-                <aside className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-5 space-y-4 lg:col-span-4">
+                <aside className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f1625] p-5 space-y-4 lg:col-span-4">
                   <div className="flex items-center justify-between">
                     <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">
-                      Question Palette (1–20)
+                      Question Palette (1–{activeQuizQuestions.length})
                     </h3>
                     <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                      {Object.keys(quizAnswers).length}/20 answered
+                      {Object.keys(quizAnswers).length}/{activeQuizQuestions.length} answered
                     </span>
                   </div>
 
                   <div className="grid grid-cols-5 gap-2">
-                    {COMPUTER_KNOWLEDGE_QUESTIONS.map((q, idx) => {
+                    {activeQuizQuestions.map((q, idx) => {
                       const isAns = quizAnswers[q.id] !== undefined;
                       const isMark = Boolean(quizMarked[q.id]);
                       const isVis = Boolean(quizVisited[q.id]);
@@ -988,10 +1177,10 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                   </button>
                 </aside>
               </div>
-            )}
+            ) : null}
 
             {computerHistoryItems.length > 0 && (
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-5 space-y-3">
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f1625] p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="font-display text-sm font-bold text-slate-900 dark:text-white">
                     Saved Computer Knowledge Attempts ({computerHistoryItems.length})
@@ -1021,7 +1210,7 @@ export const DestComputerSimulator: React.FC<DestComputerSimulatorProps> = ({
                               : 'text-red-600 dark:text-red-400'
                           }`}
                         >
-                          {item.qualifyingPassed ? 'UR Qualified' : 'Below 18/60'}
+                          {item.qualifyingPassed ? 'Qualified' : 'Below Threshold'}
                         </span>
                       </div>
                     </div>

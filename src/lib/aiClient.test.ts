@@ -451,7 +451,7 @@ test('runtime UI Groq API key overrides missing .env seamlessly and clears clean
     studentName: 'Damini',
     targetPost: 'ASO in MEA',
   });
-  assert.ok(offlineChat.reply.includes('>80%'));
+  assert.ok(offlineChat.reply.includes('60%'));
 
   const offlineTr = await aiTranslateBatch({
     questions: [{ subject: 'quant', questionEn: 'Solve x+2=5', optionsEn: ['1', '2', '3', '4'] }],

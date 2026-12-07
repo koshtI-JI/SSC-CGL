@@ -67,7 +67,7 @@ export const PendingTestsPanel: React.FC<PendingTestsPanelProps> = ({
     [activeDraftRows]
   );
 
-  // Incomplete (<80%) submitted tests that do not currently have a live draft
+  // Incomplete (<60% correct) submitted tests that do not currently have a live draft
   const incompleteGroups = useMemo(
     () =>
       summarizePendingTests({ tests, attempts, drafts: [] }).filter(
@@ -96,8 +96,8 @@ export const PendingTestsPanel: React.FC<PendingTestsPanelProps> = ({
         </div>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
           Paused exams resume at your exact question and clock. Submitted tests with{' '}
-          <strong>&le;80% questions attempted</strong> stay here with <strong>0 XP</strong> until you
-          attempt more than 80% of the paper. Skipped questions also route automatically to your Revision Vault.
+          <strong>&lt;60% correct answers</strong> remain uncompleted with <strong>0 XP</strong> until you
+          achieve at least 60% correct. Skipped and wrong questions also route automatically to your Revision Vault.
         </p>
       </section>
 
@@ -164,11 +164,11 @@ export const PendingTestsPanel: React.FC<PendingTestsPanelProps> = ({
         </section>
       )}
 
-      {/* Incomplete (<80%) Submitted Attempts */}
+      {/* Incomplete (<60% correct) Submitted Attempts */}
       {incompleteGroups.length > 0 && (
         <section className="space-y-3">
           <h3 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
-            Incomplete Submissions (&le;80% Attempted · 0 XP) ({incompleteGroups.length})
+            Incomplete Submissions (&lt;60% Correct · 0 XP) ({incompleteGroups.length})
           </h3>
           <div className="space-y-3">
             {incompleteGroups.map((grp) => {
@@ -189,7 +189,7 @@ export const PendingTestsPanel: React.FC<PendingTestsPanelProps> = ({
                       <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
                         <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{grp.completionPercent}% Attempted (Need &gt;80% for XP)</span>
+                        <span>{grp.completionPercent}% Solved (Need &ge;60% correct to complete)</span>
                       </span>
                     </div>
                     <h4 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
@@ -197,7 +197,7 @@ export const PendingTestsPanel: React.FC<PendingTestsPanelProps> = ({
                     </h4>
                     <p className="text-xs font-mono text-slate-600 dark:text-slate-300 tabular-nums">
                       Answered <strong>{grp.answeredCount}/{grp.totalQuestions}</strong> ({grp.skippedCount} skipped) ·
-                      Answer at least <strong>{needOver80}</strong> Qs (&gt;80%) to unlock XP &amp; mark complete
+                      Get at least <strong>{needOver80}</strong> correct answers (&ge;60%) to unlock XP &amp; mark Completed
                     </p>
                     <div className="h-1.5 w-full max-w-md overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
                       <div
@@ -231,8 +231,8 @@ export const PendingTestsPanel: React.FC<PendingTestsPanelProps> = ({
             No paused or incomplete tests right now.
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            If you exit mid-test or submit with &le;80% questions attempted, the test is saved
-            automatically here so you can finish it anytime.
+            If you exit mid-test or score below 60% correct, the test stays saved here so you can
+            re-attempt and pass anytime.
           </p>
         </div>
       )}

@@ -34,6 +34,9 @@ import {
 import {
   DEFAULT_SCORING_CONFIG,
   SUBJECT_LABELS,
+  type CorrectedQuestionOverrideDoc,
+  type DifficultyLevel,
+  type ExamTier,
   type LanguageMode,
   type MockTestDoc,
   type QuestionDoc,
@@ -42,6 +45,9 @@ import {
   type SubjectKey,
   type TestAttemptDoc,
 } from '../types/exam';
+import { loadStaticQuestionsForTier } from '../lib/questionService';
+import { applyCorrectedQuestionOverrides } from '../utils/sessionAndOverrides';
+import { isCoreExamPoolQuestion } from '../utils/sscExamIntelligence';
 import { formatSeconds } from '../utils/examEngine';
 import { formatMetadataBadge } from '../utils/questionSchema';
 import {
@@ -81,6 +87,10 @@ interface RevisionVaultProps {
   items: RevisionItemDoc[];
   attempts?: TestAttemptDoc[];
   tests?: MockTestDoc[];
+  questions?: QuestionDoc[];
+  dynamicQuestions?: QuestionDoc[];
+  correctedOverrides?: Record<string, CorrectedQuestionOverrideDoc>;
+  selectedTier?: ExamTier;
   scoringConfig?: ScoringConfig;
   launchingTest?: boolean;
   onBack?: () => void;
@@ -98,13 +108,17 @@ export const RevisionVault: React.FC<RevisionVaultProps> = ({
   items,
   attempts = [],
   tests = [],
+  questions: propQuestions = [],
+  dynamicQuestions = [],
+  correctedOverrides,
+  selectedTier = 'tier1',
   scoringConfig = DEFAULT_SCORING_CONFIG,
   launchingTest = false,
   onBack,
   onLaunchVaultTest,
   onLaunchAdaptiveMiniMock,
 }) => {
-  const [vaultSection, setVaultSection] = useState<'history' | 'mistakes'>('history');
+  const [vaultSection, setVaultSection] = useState<'history' | 'mistakes' | 'explorer'>('history');
 
   // --- Test History & Review Mode State ---
   const [historyCategory, setHistoryCategory] = useState<TestHistoryCategoryFilter>('all');
@@ -196,6 +210,102 @@ export const RevisionVault: React.FC<RevisionVaultProps> = ({
         questionsMap,
       }),
     [items, questionsMap]
+  );
+
+  // --- Question Bank Explorer State ---
+  const [explorerTierFilter, setExplorerTierFilter] = useState<'all' | ExamTier>(selectedTier);
+  const [explorerSubjectFilter, setExplorerSubjectFilter] = useState<'all' | SubjectKey>('all');
+  const [explorerTopicFilter, setExplorerTopicFilter] = useState<string>('all');
+  const [explorerDifficultyFilter, setExplorerDifficultyFilter] = useState<'all' | DifficultyLevel>('all');
+  const [explorerSearch, setExplorerSearch] = useState('');
+  const [explorerPage, setExplorerPage] = useState(1);
+  const [explorerRevealed, setExplorerRevealed] = useState<Record<string, boolean>>({});
+  const [explorerStaticQs, setExplorerStaticQs] = useState<QuestionDoc[]>([]);
+  const [explorerLoading, setExplorerLoading] = useState(false);
+
+  useEffect(() => {
+    if (vaultSection !== 'explorer') return;
+    let alive = true;
+    setExplorerLoading(true);
+    const loadPromise =
+      selectedTier === 'tier1'
+        ? loadStaticQuestionsForTier('tier1', 'all', correctedOverrides)
+        : Promise.all([
+            loadStaticQuestionsForTier('tier1', 'all', correctedOverrides),
+            loadStaticQuestionsForTier('tier2', 'all', correctedOverrides),
+          ]).then(([t1, t2]) => [...t1, ...t2]);
+
+    void loadPromise
+      .then((qs) => {
+        if (alive) setExplorerStaticQs(qs);
+      })
+      .finally(() => {
+        if (alive) setExplorerLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [vaultSection, selectedTier, correctedOverrides]);
+
+  const explorerAllQuestions = useMemo(() => {
+    const byId = new Map<string, QuestionDoc>();
+    for (const q of explorerStaticQs) byId.set(q.id, q);
+    for (const q of propQuestions) byId.set(q.id, q);
+    for (const q of dynamicQuestions) byId.set(q.id, q);
+    const merged = correctedOverrides
+      ? applyCorrectedQuestionOverrides(Array.from(byId.values()), correctedOverrides)
+      : Array.from(byId.values());
+    return merged.filter((q) => {
+      if (q.verificationStatus === 'rejected') return false;
+      if (selectedTier === 'tier1') {
+        return q.examTier !== 'tier2' && isCoreExamPoolQuestion(q, 'tier1');
+      }
+      return true;
+    });
+  }, [explorerStaticQs, propQuestions, dynamicQuestions, correctedOverrides, selectedTier]);
+
+  const explorerTopics = useMemo(() => {
+    const set = new Set<string>();
+    for (const q of explorerAllQuestions) {
+      if (explorerSubjectFilter !== 'all' && q.subject !== explorerSubjectFilter) continue;
+      if (q.topic) set.add(q.topic);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [explorerAllQuestions, explorerSubjectFilter]);
+
+  const filteredExplorerQuestions = useMemo(() => {
+    const needle = explorerSearch.trim().toLowerCase();
+    return explorerAllQuestions.filter((q) => {
+      if (explorerTierFilter === 'tier1' && q.examTier === 'tier2') return false;
+      if (explorerTierFilter === 'tier2' && q.examTier !== 'tier2') return false;
+      if (explorerSubjectFilter !== 'all' && q.subject !== explorerSubjectFilter) return false;
+      if (explorerTopicFilter !== 'all' && q.topic !== explorerTopicFilter) return false;
+      if (explorerDifficultyFilter !== 'all' && q.difficulty !== explorerDifficultyFilter) return false;
+      if (needle) {
+        const hay = `${q.questionEn} ${q.questionHi || ''} ${q.topic} ${q.subTopicTitle || ''} ${q.yearTag || ''}`.toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
+      return true;
+    });
+  }, [
+    explorerAllQuestions,
+    explorerTierFilter,
+    explorerSubjectFilter,
+    explorerTopicFilter,
+    explorerDifficultyFilter,
+    explorerSearch,
+  ]);
+
+  useEffect(() => {
+    setExplorerPage(1);
+  }, [explorerTierFilter, explorerSubjectFilter, explorerTopicFilter, explorerDifficultyFilter, explorerSearch]);
+
+  const EXPLORER_PAGE_SIZE = 20;
+  const explorerTotalPages = Math.max(1, Math.ceil(filteredExplorerQuestions.length / EXPLORER_PAGE_SIZE));
+  const safeExplorerPage = Math.min(explorerPage, explorerTotalPages);
+  const paginatedExplorerQuestions = filteredExplorerQuestions.slice(
+    (safeExplorerPage - 1) * EXPLORER_PAGE_SIZE,
+    safeExplorerPage * EXPLORER_PAGE_SIZE
   );
 
   const handleLaunchClusterMiniMock = async (clusterMicroTopic?: string) => {
@@ -906,7 +1016,7 @@ export const RevisionVault: React.FC<RevisionVaultProps> = ({
         <div
           role="tablist"
           aria-label="Revision Vault Views"
-          className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-[#11151d] p-1 self-start sm:self-center"
+          className="inline-flex flex-wrap rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-[#11151d] p-1 self-start sm:self-center"
         >
           <button
             type="button"
@@ -935,6 +1045,20 @@ export const RevisionVault: React.FC<RevisionVaultProps> = ({
           >
             <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Mistake Questions ({items.filter((i) => !i.mastered).length})</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={vaultSection === 'explorer'}
+            onClick={() => setVaultSection('explorer')}
+            className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              vaultSection === 'explorer'
+                ? 'bg-blue-700 text-white'
+                : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Question Bank Explorer</span>
           </button>
         </div>
       </div>
@@ -1684,6 +1808,243 @@ export const RevisionVault: React.FC<RevisionVaultProps> = ({
                       type="button"
                       disabled={safeVaultPage >= totalVaultPages}
                       onClick={() => setVaultPage((p) => Math.min(totalVaultPages, p + 1))}
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1 font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* SECTION 3: Question Bank Explorer */}
+      {vaultSection === 'explorer' && (
+        <div className="space-y-4">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#faf9f6] dark:bg-[#181d27] p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-display text-sm font-bold text-slate-900 dark:text-slate-100">
+                  Question Bank Explorer ({filteredExplorerQuestions.length.toLocaleString()} matching Qs)
+                </h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Browse offline &amp; AI-generated practice questions filtered to your exam tier, toggle answers/tricks, or flag any error.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#1e2431] px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 cursor-pointer"
+              >
+                <Languages className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" aria-hidden="true" />
+                <span>{lang === 'en' ? 'EN → हिं' : 'हिं → EN'}</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5 text-xs">
+              <div className="relative lg:col-span-2">
+                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={explorerSearch}
+                  onChange={(e) => setExplorerSearch(e.target.value)}
+                  placeholder="Search question, topic, year..."
+                  aria-label="Search Question Bank Explorer"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#11151d] py-2 pl-8 pr-3 text-xs text-slate-900 dark:text-slate-100"
+                />
+              </div>
+
+              <select
+                aria-label="Filter Explorer by Tier"
+                value={explorerTierFilter}
+                onChange={(e) => setExplorerTierFilter(e.target.value as 'all' | ExamTier)}
+                disabled={selectedTier === 'tier1'}
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#11151d] px-2.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 disabled:opacity-70"
+              >
+                {selectedTier === 'tier1' ? (
+                  <option value="tier1">Tier 1 Only</option>
+                ) : (
+                  <>
+                    <option value="all">All Tiers</option>
+                    <option value="tier1">Tier 1</option>
+                    <option value="tier2">Tier 2</option>
+                  </>
+                )}
+              </select>
+
+              <select
+                aria-label="Filter Explorer by Subject"
+                value={explorerSubjectFilter}
+                onChange={(e) => {
+                  setExplorerSubjectFilter(e.target.value as 'all' | SubjectKey);
+                  setExplorerTopicFilter('all');
+                }}
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#11151d] px-2.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100"
+              >
+                <option value="all">All Subjects</option>
+                <option value="quant">Quantitative Aptitude</option>
+                <option value="reasoning">Reasoning</option>
+                <option value="english">English</option>
+                <option value="ga">General Awareness</option>
+              </select>
+
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  aria-label="Filter Explorer by Topic"
+                  value={explorerTopicFilter}
+                  onChange={(e) => setExplorerTopicFilter(e.target.value)}
+                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#11151d] px-2 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100"
+                >
+                  <option value="all">All Topics</option>
+                  {explorerTopics.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Filter Explorer by Difficulty"
+                  value={explorerDifficultyFilter}
+                  onChange={(e) => setExplorerDifficultyFilter(e.target.value as 'all' | DifficultyLevel)}
+                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#11151d] px-2 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100"
+                >
+                  <option value="all">Any Level</option>
+                  <option value="easy">Easy</option>
+                  <option value="medium">Medium</option>
+                  <option value="hard">Hard</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {explorerLoading && paginatedExplorerQuestions.length === 0 ? (
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#faf9f6] dark:bg-[#181d27] p-8 text-center text-xs text-slate-500 dark:text-slate-400">
+              Loading offline Question Bank...
+            </div>
+          ) : paginatedExplorerQuestions.length === 0 ? (
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#faf9f6] dark:bg-[#181d27] p-8 text-center text-xs text-slate-500 dark:text-slate-400">
+              No questions matched your filters. Try clearing search or switching topics.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {paginatedExplorerQuestions.map((q) => {
+                const view = resolveBilingualQuestionView(q, lang, liveTranslations[q.id]);
+                const shown = Boolean(explorerRevealed[q.id]);
+                const badge = formatMetadataBadge(q);
+                return (
+                  <article
+                    key={q.id}
+                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#faf9f6] dark:bg-[#181d27] p-4 sm:p-5 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="flex flex-wrap items-center gap-2 text-slate-500 dark:text-slate-400">
+                        <span className="font-bold text-slate-900 dark:text-slate-100">
+                          {SUBJECT_LABELS[q.subject].short}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{q.topic}</span>
+                        <span className="rounded border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 font-mono text-[10px] font-semibold text-blue-800 dark:text-blue-300">
+                          {badge}
+                        </span>
+                        <span className="uppercase font-mono text-[10px] font-semibold">
+                          {q.examTier === 'tier2' ? 'Tier-2' : 'Tier-1'} · {q.difficulty}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setReportTarget({
+                            q,
+                            sourceContext: `Question Bank Explorer: ${q.topic}`,
+                          })
+                        }
+                        className="inline-flex items-center gap-1 rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/35 px-2.5 py-1 text-[11px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 cursor-pointer"
+                      >
+                        <Flag className="h-3 w-3" aria-hidden="true" />
+                        <span>Report Error</span>
+                      </button>
+                    </div>
+
+                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100 leading-relaxed">
+                      {view.stem}
+                    </p>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                      {view.options.map((opt, idx) => {
+                        const isAns = shown && idx === q.correctIndex;
+                        return (
+                          <div
+                            key={idx}
+                            className={`flex items-start gap-2 rounded-lg border px-3 py-2 ${
+                              isAns
+                                ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-200 font-semibold'
+                                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131720] text-slate-700 dark:text-slate-300'
+                            }`}
+                          >
+                            <span className="font-mono font-bold">{letters[idx]}.</span>
+                            <span>{opt}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExplorerRevealed((prev) => ({ ...prev, [q.id]: !shown }))
+                        }
+                        className="rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 px-3 py-1.5 text-xs font-semibold text-blue-800 dark:text-blue-300 hover:bg-blue-100 cursor-pointer"
+                      >
+                        {shown ? 'Hide Answer & Trick' : 'Show Answer & Explanation'}
+                      </button>
+                    </div>
+
+                    {shown && (
+                      <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131720] p-3 text-xs text-slate-700 dark:text-slate-300 space-y-1.5">
+                        <div>
+                          <strong className="text-emerald-700 dark:text-emerald-400">
+                            Answer: {letters[q.correctIndex]} ({view.options[q.correctIndex]})
+                          </strong>
+                        </div>
+                        {view.explanation && <p className="leading-relaxed">{view.explanation}</p>}
+                        {q.shortTrick && (
+                          <div className="rounded border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30 px-2.5 py-1 text-emerald-900 dark:text-emerald-200">
+                            <strong>Short Trick: </strong>
+                            {q.shortTrick}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+
+              {explorerTotalPages > 1 && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-[#faf9f6] dark:bg-[#181d27] px-4 py-3 text-xs">
+                  <span className="font-mono text-slate-600 dark:text-slate-400 tabular-nums">
+                    Showing {(safeExplorerPage - 1) * EXPLORER_PAGE_SIZE + 1}–
+                    {Math.min(filteredExplorerQuestions.length, safeExplorerPage * EXPLORER_PAGE_SIZE)} of{' '}
+                    {filteredExplorerQuestions.length} questions
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={safeExplorerPage <= 1}
+                      onClick={() => setExplorerPage((p) => Math.max(1, p - 1))}
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1 font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
+                    >
+                      Previous
+                    </button>
+                    <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                      Page {safeExplorerPage} / {explorerTotalPages}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={safeExplorerPage >= explorerTotalPages}
+                      onClick={() => setExplorerPage((p) => Math.min(explorerTotalPages, p + 1))}
                       className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1 font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer"
                     >
                       Next

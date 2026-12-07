@@ -197,7 +197,7 @@ export const SyllabusTopicDropdown: React.FC<SyllabusTopicDropdownProps> = ({
                           <span className="truncate">{ch.title}</span>
                           <span className="flex shrink-0 items-center gap-1.5">
                             {isMastered && (
-                              <span title="Mastered (>80%)" className="inline-flex items-center">
+                              <span title="Mastered (>=60% correct)" className="inline-flex items-center">
                                 <CheckCircle2
                                   className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
                                   aria-hidden="true"

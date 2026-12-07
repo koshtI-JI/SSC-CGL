@@ -10,6 +10,7 @@ import {
 } from '../src/storage/repositorySchemas';
 import { verifyPasswordHash } from '../src/utils/passwordHash';
 import { resolveAuthenticatedAppIdentity } from '../src/utils/authIdentityMapper';
+import { loginIdToKey } from '../src/utils/examEngine';
 
 interface StoredAdminAuthRecord {
   adminId: string;
@@ -89,11 +90,29 @@ export class GithubGatewayStore {
     this.localRootDir =
       options?.localRootDir ??
       path.resolve(process.cwd(), '.private-data-local');
-    this.sessionSecret =
-      (options?.sessionSecret ?? process.env.GATEWAY_SESSION_SECRET ?? '').trim() ||
-      crypto.randomBytes(32).toString('hex');
+    const envSecret = (options?.sessionSecret ?? process.env.GATEWAY_SESSION_SECRET ?? '').trim();
+    this.sessionSecret = envSecret || this.resolveOrPersistLocalSessionSecret(!options?.localRootDir);
     this.enableFirestoreAuthFallback =
       options?.enableFirestoreAuthFallback ?? !options?.localRootDir;
+  }
+
+  private resolveOrPersistLocalSessionSecret(allowDiskPersistence: boolean): string {
+    if (allowDiskPersistence) {
+      const secretFile = path.join(this.localRootDir, '.gateway-session-secret');
+      try {
+        if (fs.existsSync(secretFile)) {
+          const existing = fs.readFileSync(secretFile, 'utf8').trim();
+          if (existing.length >= 32) return existing;
+        }
+        const generated = crypto.randomBytes(32).toString('hex');
+        fs.mkdirSync(this.localRootDir, { recursive: true });
+        fs.writeFileSync(secretFile, generated, { encoding: 'utf8', mode: 0o600 });
+        return generated;
+      } catch {
+        // Fall through to ephemeral in-memory secret if filesystem is read-only
+      }
+    }
+    return crypto.randomBytes(32).toString('hex');
   }
 
   getStorageBackendKind(): RepositoryBackendKind {
@@ -476,37 +495,48 @@ export class GithubGatewayStore {
           inv.loginId?.trim().toLowerCase() === params.loginId.trim().toLowerCase()
       );
 
-    let matchedInvite: StoredStudentInviteAuthRecord | null = localInvite ?? null;
-    if (!matchedInvite && this.enableFirestoreAuthFallback) {
-      const remoteInv = await this.fetchFirestoreDocRest(`vipInvites/${params.uid}`);
-      if (
-        remoteInv &&
-        typeof remoteInv.loginId === 'string' &&
-        typeof remoteInv.passwordHash === 'string'
-      ) {
-        matchedInvite = {
-          id: params.uid,
-          loginId: remoteInv.loginId,
-          passwordHash: remoteInv.passwordHash,
-          active: remoteInv.active !== false,
-        };
+    const isValidMatchedInvite = async (
+      candidate: StoredStudentInviteAuthRecord | null
+    ): Promise<boolean> =>
+      Boolean(
+        candidate &&
+          candidate.active &&
+          candidate.loginId.trim().toLowerCase() === params.loginId.trim().toLowerCase() &&
+          (await verifyPasswordHash('vip', password, candidate.passwordHash))
+      );
+
+    if (await isValidMatchedInvite(localInvite ?? null)) {
+      return { ok: true, statusCode: 200 };
+    }
+
+    if (this.enableFirestoreAuthFallback) {
+      const candidateKeys = Array.from(new Set([params.uid, loginIdToKey(params.loginId)]));
+      for (const docKey of candidateKeys) {
+        if (!docKey || docKey === 'invalid_id') continue;
+        const remoteInv = await this.fetchFirestoreDocRest(`vipInvites/${docKey}`);
+        if (
+          remoteInv &&
+          typeof remoteInv.loginId === 'string' &&
+          typeof remoteInv.passwordHash === 'string'
+        ) {
+          const remoteCandidate: StoredStudentInviteAuthRecord = {
+            id: docKey,
+            loginId: remoteInv.loginId,
+            passwordHash: remoteInv.passwordHash,
+            active: remoteInv.active !== false,
+          };
+          if (await isValidMatchedInvite(remoteCandidate)) {
+            return { ok: true, statusCode: 200 };
+          }
+        }
       }
     }
 
-    if (
-      !matchedInvite ||
-      !matchedInvite.active ||
-      matchedInvite.loginId.trim().toLowerCase() !== params.loginId.trim().toLowerCase() ||
-      !(await verifyPasswordHash('vip', password, matchedInvite.passwordHash))
-    ) {
-      return {
-        ok: false,
-        statusCode: 401,
-        error: 'Invalid or inactive student credentials.',
-      };
-    }
-
-    return { ok: true, statusCode: 200 };
+    return {
+      ok: false,
+      statusCode: 401,
+      error: 'Invalid or inactive student credentials.',
+    };
   }
 
   revokeSessionToken(token: string | undefined | null): void {

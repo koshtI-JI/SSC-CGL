@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -12,11 +12,11 @@ import {
   X,
 } from 'lucide-react';
 import {
-  aiGenerateExactMicroTopicQuestions,
   aiGenerateTopicQuickRevision,
   type TopicQuickRevisionSummary,
 } from '../lib/aiClient';
-import { addQuestionsBatchWithIds, createMockTest } from '../lib/firestoreService';
+import { createMockTest, saveDynamicQuestionsBatch } from '../lib/firestoreService';
+import { getHybridQuestions } from '../lib/questionService';
 import type { MockTestDoc, QuestionDoc, RevisionItemDoc, ScoringConfig, StudentProfile } from '../types/exam';
 import {
   computeMicroTopicBadge,
@@ -227,47 +227,55 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (viewMode === 'reader' && activeNotes.length === 0 && !aiRevision && !aiRevisionLoading) {
+      void handleLoadAiQuickRevision();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewMode, activeSubTopic?.subTopicId, topic.microTopicId]);
+
   const handleGenerateShortfallPractice = async () => {
     if (genBusy || exactPool.shortfallCount <= 0) return;
     setGenBusy(true);
     setStatusMessage(null);
     try {
-      const needed = Math.min(exactPool.shortfallCount, 10);
-      const res = await aiGenerateExactMicroTopicQuestions({
-        examSubjectKey: topic.examSubjectKey,
-        subjectId: topic.subjectId,
-        subSectionId: topic.subSectionId,
+      const activeTier = student.selectedTier === 'tier2' ? 'tier2' : 'tier1';
+      const existingIds = new Set(exactPool.exactQuestions.map((q) => q.id));
+      const res = await getHybridQuestions({
+        tier: activeTier,
+        subject: topic.examSubjectKey,
+        topic: topic.titleEn,
         microTopicId: topic.microTopicId,
-        titleEn: topic.titleEn,
-        titleHi: topic.titleHi,
         subTopicId: activeSubTopic?.subTopicId,
         subTopicTitle: activeSubTopic?.titleEn,
-        count: needed,
-        existingStems: exactPool.exactQuestions.map((q) => q.questionEn),
+        count: Math.min(exactPool.shortfallCount, 15),
+        allowAi: true,
+        firestoreQuestions: combinedQuestions,
+        excludeIds: existingIds,
+        onSaveDynamicQuestions: (inputs) => saveDynamicQuestionsBatch(inputs, student.uid),
       });
-      if (!res.ok || res.questions.length === 0) {
+
+      const freshDocs = res.questions.filter((q) => !existingIds.has(q.id));
+      if (freshDocs.length === 0) {
         setStatusMessage({
           type: 'err',
           text:
-            res.error ||
-            'AI generation unavailable. You can launch a shorter exact-topic test with available verified questions.',
+            res.fallbackMessage ||
+            `Is topic ke questions abhi generate nahi ho sakte, abhi sirf ${exactPool.availableCount} questions available hain.`,
         });
         return;
       }
-      const createdBatch = await addQuestionsBatchWithIds(res.questions, `ai_practice_${student.uid}`);
-      const newDocs: QuestionDoc[] = res.questions.map((q, idx) => ({
-        ...q,
-        id: createdBatch.ids[idx] || `ai_mt_${Date.now()}_${idx}`,
-        createdBy: `ai_practice_${student.uid}`,
-      }));
-      setLocalGeneratedQs((prev) => [...prev, ...newDocs]);
+
+      setLocalGeneratedQs((prev) => [...prev, ...freshDocs]);
       setIncludeAiPractice(true);
       onQuestionsAdded?.();
       setStatusMessage({
         type: 'ok',
-        text: activeSubTopic
-          ? `Generated ${newDocs.length} AI Practice MCQs strictly focused on subtopic "${activeSubTopic.titleEn}" inside ${topic.titleEn} (Unverified AI Practice).`
-          : `Generated ${newDocs.length} AI Practice MCQs strictly tagged to ${topic.titleEn} (marked Unverified AI Practice).`,
+        text: res.fallbackMessage
+          ? `${freshDocs.length} questions added to bank. ${res.fallbackMessage}`
+          : activeSubTopic
+            ? `Loaded & saved ${freshDocs.length} practice MCQs focused on "${activeSubTopic.titleEn}" inside ${topic.titleEn}.`
+            : `Loaded & saved ${freshDocs.length} practice MCQs tagged to ${topic.titleEn}.`,
       });
     } catch (err) {
       setStatusMessage({
@@ -587,7 +595,7 @@ export const TopicActionModal: React.FC<TopicActionModalProps> = ({
                   </span>
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     {isRead && progress?.lastReadAtMs
-                      ? `Marked read on ${new Date(progress.lastReadAtMs).toLocaleString()}. Reading marks progress as Read — earn Mastery by scoring 80%+ on an exact topic test.`
+                      ? `Marked read on ${new Date(progress.lastReadAtMs).toLocaleString()}. Reading marks progress as Read — earn Mastery by scoring 60%+ correct on an exact topic test.`
                       : 'Check once you finish revising this chapter. Opening the reader alone will never silently mark it as read.'}
                   </p>
                 </div>

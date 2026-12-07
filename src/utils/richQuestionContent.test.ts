@@ -27,8 +27,8 @@ test('parseInlineRichQuestionMarkup extracts passage and DI JSON cleanly without
 });
 
 test('RICH_PASSAGE_DI_QUESTIONS and RICH_STIMULUS_GROUPS are valid, bilingual, and mathematically exact', () => {
-  assert.equal(RICH_STIMULUS_GROUPS.length, 4);
-  assert.equal(RICH_PASSAGE_DI_QUESTIONS.length, 18);
+  assert.equal(RICH_STIMULUS_GROUPS.length, 6);
+  assert.equal(RICH_PASSAGE_DI_QUESTIONS.length, 26);
 
   const pieGroup = RICH_STIMULUS_GROUPS.find((g) => g.groupId === 'di_pie_budget');
   assert.ok(pieGroup?.visual?.kind === 'pie_chart');

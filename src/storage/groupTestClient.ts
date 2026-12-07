@@ -12,19 +12,38 @@ function getGatewayBaseUrl(): string {
   return envBase.replace(/\/+$/, '');
 }
 
-function resolveActiveGroupToken(tokenOverride?: string | null): string | null {
+export function resolveActiveGroupToken(
+  tokenOverride?: string | null,
+  allowGuestFallback = false
+): string | null {
   if (tokenOverride && tokenOverride.trim()) return tokenOverride.trim();
   const primary = getStoredGatewaySessionToken();
   if (primary) return primary;
+  if (!allowGuestFallback) return null;
   const guest = loadOneTimeGuestSession();
   return guest?.token ?? null;
 }
 
-function buildAuthHeaders(tokenOverride?: string | null): Record<string, string> {
+function buildAuthHeaders(
+  tokenOverride?: string | null,
+  allowGuestFallback = false
+): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  const token = resolveActiveGroupToken(tokenOverride);
+  const token = resolveActiveGroupToken(tokenOverride, allowGuestFallback);
   if (token) headers.Authorization = `Bearer ${token}`;
   return headers;
+}
+
+export function isGatewayFallbackStatus(statusCode?: number): boolean {
+  return (
+    statusCode === undefined ||
+    statusCode === 0 ||
+    statusCode === 401 ||
+    statusCode === 403 ||
+    statusCode === 404 ||
+    statusCode === 405 ||
+    statusCode >= 500
+  );
 }
 
 export interface GroupWsEvent {
@@ -37,26 +56,35 @@ export async function listMyGroupRooms(tokenOverride?: string | null): Promise<{
   ok: boolean;
   rooms: GroupRoomDoc[];
   serverNowMs: number;
+  statusCode?: number;
   error?: string;
 }> {
   try {
     const res = await fetch(`${getGatewayBaseUrl()}/api/groups`, {
-      headers: buildAuthHeaders(tokenOverride),
+      headers: buildAuthHeaders(tokenOverride, false),
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
-      return { ok: false, rooms: [], serverNowMs: Date.now(), error: json.error || `HTTP ${res.status}` };
+      return {
+        ok: false,
+        rooms: [],
+        serverNowMs: Date.now(),
+        statusCode: res.status,
+        error: json.error || `HTTP ${res.status}`,
+      };
     }
     return {
       ok: true,
       rooms: Array.isArray(json.rooms) ? (json.rooms as GroupRoomDoc[]) : [],
       serverNowMs: typeof json.serverNowMs === 'number' ? json.serverNowMs : Date.now(),
+      statusCode: res.status,
     };
   } catch (err) {
     return {
       ok: false,
       rooms: [],
       serverNowMs: Date.now(),
+      statusCode: 0,
       error: err instanceof Error ? err.message : 'Group gateway unreachable.',
     };
   }
@@ -66,26 +94,35 @@ export async function listAdminGroupRoomsRemote(tokenOverride?: string | null): 
   ok: boolean;
   rooms: GroupRoomDoc[];
   serverNowMs: number;
+  statusCode?: number;
   error?: string;
 }> {
   try {
     const res = await fetch(`${getGatewayBaseUrl()}/api/admin/groups`, {
-      headers: buildAuthHeaders(tokenOverride),
+      headers: buildAuthHeaders(tokenOverride, false),
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
-      return { ok: false, rooms: [], serverNowMs: Date.now(), error: json.error || `HTTP ${res.status}` };
+      return {
+        ok: false,
+        rooms: [],
+        serverNowMs: Date.now(),
+        statusCode: res.status,
+        error: json.error || `HTTP ${res.status}`,
+      };
     }
     return {
       ok: true,
       rooms: Array.isArray(json.rooms) ? (json.rooms as GroupRoomDoc[]) : [],
       serverNowMs: typeof json.serverNowMs === 'number' ? json.serverNowMs : Date.now(),
+      statusCode: res.status,
     };
   } catch (err) {
     return {
       ok: false,
       rooms: [],
       serverNowMs: Date.now(),
+      statusCode: 0,
       error: err instanceof Error ? err.message : 'Admin group history gateway unreachable.',
     };
   }
@@ -95,39 +132,47 @@ export async function createGroupRoomRemote(params: {
   config: GroupRoomConfig;
   lockedQuestions: QuestionDoc[];
   expiryMinutes?: number;
-}): Promise<{ ok: boolean; room?: GroupRoomDoc; serverNowMs?: number; error?: string }> {
+}): Promise<{ ok: boolean; room?: GroupRoomDoc; serverNowMs?: number; statusCode?: number; error?: string }> {
   try {
     const res = await fetch(`${getGatewayBaseUrl()}/api/groups`, {
       method: 'POST',
-      headers: buildAuthHeaders(),
+      headers: buildAuthHeaders(undefined, false),
       body: JSON.stringify(params),
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
-      return { ok: false, error: json.error || `Failed to create group room (${res.status}).` };
+      return {
+        ok: false,
+        statusCode: res.status,
+        error: json.error || `Failed to create group room (${res.status}).`,
+      };
     }
-    return { ok: true, room: json.room as GroupRoomDoc, serverNowMs: json.serverNowMs };
+    return { ok: true, room: json.room as GroupRoomDoc, serverNowMs: json.serverNowMs, statusCode: res.status };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Network error creating room.' };
+    return { ok: false, statusCode: 0, error: err instanceof Error ? err.message : 'Network error creating room.' };
   }
 }
 
 export async function joinGroupRoomByCodeRemote(
   roomCode: string
-): Promise<{ ok: boolean; room?: GroupRoomDoc; serverNowMs?: number; error?: string }> {
+): Promise<{ ok: boolean; room?: GroupRoomDoc; serverNowMs?: number; statusCode?: number; error?: string }> {
   try {
     const res = await fetch(`${getGatewayBaseUrl()}/api/groups/join`, {
       method: 'POST',
-      headers: buildAuthHeaders(),
+      headers: buildAuthHeaders(undefined, false),
       body: JSON.stringify({ roomCode }),
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
-      return { ok: false, error: json.error || `Could not join room (${res.status}).` };
+      return {
+        ok: false,
+        statusCode: res.status,
+        error: json.error || `Could not join room (${res.status}).`,
+      };
     }
-    return { ok: true, room: json.room as GroupRoomDoc, serverNowMs: json.serverNowMs };
+    return { ok: true, room: json.room as GroupRoomDoc, serverNowMs: json.serverNowMs, statusCode: res.status };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Network error joining room.' };
+    return { ok: false, statusCode: 0, error: err instanceof Error ? err.message : 'Network error joining room.' };
   }
 }
 
@@ -141,6 +186,7 @@ export async function joinGroupRoomAsGuestRemote(
   guestUid?: string;
   displayName?: string;
   serverNowMs?: number;
+  statusCode?: number;
   error?: string;
 }> {
   try {
@@ -151,7 +197,11 @@ export async function joinGroupRoomAsGuestRemote(
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
-      return { ok: false, error: json.error || `Could not join room as guest (${res.status}).` };
+      return {
+        ok: false,
+        statusCode: res.status,
+        error: json.error || `Could not join room as guest (${res.status}).`,
+      };
     }
     return {
       ok: true,
@@ -160,9 +210,14 @@ export async function joinGroupRoomAsGuestRemote(
       guestUid: String(json.guestUid || ''),
       displayName: String(json.displayName || displayName),
       serverNowMs: typeof json.serverNowMs === 'number' ? json.serverNowMs : Date.now(),
+      statusCode: res.status,
     };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Network error joining room as guest.' };
+    return {
+      ok: false,
+      statusCode: 0,
+      error: err instanceof Error ? err.message : 'Network error joining room as guest.',
+    };
   }
 }
 
@@ -184,18 +239,22 @@ export async function revokeGuestGatewayToken(token: string | null | undefined):
 export async function fetchGroupRoomRemote(
   roomId: string,
   tokenOverride?: string | null
-): Promise<{ ok: boolean; room?: GroupRoomDoc; serverNowMs?: number; error?: string }> {
+): Promise<{ ok: boolean; room?: GroupRoomDoc; serverNowMs?: number; statusCode?: number; error?: string }> {
   try {
     const res = await fetch(`${getGatewayBaseUrl()}/api/groups/${encodeURIComponent(roomId)}`, {
-      headers: buildAuthHeaders(tokenOverride),
+      headers: buildAuthHeaders(tokenOverride, true),
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
-      return { ok: false, error: json.error || `Could not load room (${res.status}).` };
+      return {
+        ok: false,
+        statusCode: res.status,
+        error: json.error || `Could not load room (${res.status}).`,
+      };
     }
-    return { ok: true, room: json.room as GroupRoomDoc, serverNowMs: json.serverNowMs };
+    return { ok: true, room: json.room as GroupRoomDoc, serverNowMs: json.serverNowMs, statusCode: res.status };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Network error loading room.' };
+    return { ok: false, statusCode: 0, error: err instanceof Error ? err.message : 'Network error loading room.' };
   }
 }
 
@@ -203,41 +262,45 @@ export async function setGroupReadyRemote(
   roomId: string,
   ready: boolean,
   tokenOverride?: string | null
-): Promise<{ ok: boolean; room?: GroupRoomDoc; error?: string }> {
+): Promise<{ ok: boolean; room?: GroupRoomDoc; statusCode?: number; error?: string }> {
   try {
     const res = await fetch(
       `${getGatewayBaseUrl()}/api/groups/${encodeURIComponent(roomId)}/ready`,
       {
         method: 'POST',
-        headers: buildAuthHeaders(tokenOverride),
+        headers: buildAuthHeaders(tokenOverride, true),
         body: JSON.stringify({ ready }),
       }
     );
     const json = await res.json().catch(() => ({}));
-    if (!res.ok) return { ok: false, error: json.error || `Ready toggle failed (${res.status}).` };
-    return { ok: true, room: json.room as GroupRoomDoc };
+    if (!res.ok) {
+      return { ok: false, statusCode: res.status, error: json.error || `Ready toggle failed (${res.status}).` };
+    }
+    return { ok: true, room: json.room as GroupRoomDoc, statusCode: res.status };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Network error.' };
+    return { ok: false, statusCode: 0, error: err instanceof Error ? err.message : 'Network error.' };
   }
 }
 
 export async function startGroupRoomRemote(
   roomId: string,
   tokenOverride?: string | null
-): Promise<{ ok: boolean; room?: GroupRoomDoc; serverNowMs?: number; error?: string }> {
+): Promise<{ ok: boolean; room?: GroupRoomDoc; serverNowMs?: number; statusCode?: number; error?: string }> {
   try {
     const res = await fetch(
       `${getGatewayBaseUrl()}/api/groups/${encodeURIComponent(roomId)}/start`,
       {
         method: 'POST',
-        headers: buildAuthHeaders(tokenOverride),
+        headers: buildAuthHeaders(tokenOverride, false),
       }
     );
     const json = await res.json().catch(() => ({}));
-    if (!res.ok) return { ok: false, error: json.error || `Start room failed (${res.status}).` };
-    return { ok: true, room: json.room as GroupRoomDoc, serverNowMs: json.serverNowMs };
+    if (!res.ok) {
+      return { ok: false, statusCode: res.status, error: json.error || `Start room failed (${res.status}).` };
+    }
+    return { ok: true, room: json.room as GroupRoomDoc, serverNowMs: json.serverNowMs, statusCode: res.status };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Network error.' };
+    return { ok: false, statusCode: 0, error: err instanceof Error ? err.message : 'Network error.' };
   }
 }
 
@@ -248,13 +311,13 @@ export async function submitGroupAttemptRemote(params: {
   scoringConfig: ScoringConfig;
   autoSubmitted?: boolean;
   tokenOverride?: string | null;
-}): Promise<{ ok: boolean; room?: GroupRoomDoc; error?: string }> {
+}): Promise<{ ok: boolean; room?: GroupRoomDoc; statusCode?: number; error?: string }> {
   try {
     const res = await fetch(
       `${getGatewayBaseUrl()}/api/groups/${encodeURIComponent(params.roomId)}/submit`,
       {
         method: 'POST',
-        headers: buildAuthHeaders(params.tokenOverride),
+        headers: buildAuthHeaders(params.tokenOverride, true),
         body: JSON.stringify({
           responses: params.responses,
           totalTimeSec: params.totalTimeSec,
@@ -264,30 +327,34 @@ export async function submitGroupAttemptRemote(params: {
       }
     );
     const json = await res.json().catch(() => ({}));
-    if (!res.ok) return { ok: false, error: json.error || `Submission failed (${res.status}).` };
-    return { ok: true, room: json.room as GroupRoomDoc };
+    if (!res.ok) {
+      return { ok: false, statusCode: res.status, error: json.error || `Submission failed (${res.status}).` };
+    }
+    return { ok: true, room: json.room as GroupRoomDoc, statusCode: res.status };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Network error.' };
+    return { ok: false, statusCode: 0, error: err instanceof Error ? err.message : 'Network error.' };
   }
 }
 
 export async function cancelGroupRoomRemote(
   roomId: string,
   tokenOverride?: string | null
-): Promise<{ ok: boolean; room?: GroupRoomDoc; error?: string }> {
+): Promise<{ ok: boolean; room?: GroupRoomDoc; statusCode?: number; error?: string }> {
   try {
     const res = await fetch(
       `${getGatewayBaseUrl()}/api/groups/${encodeURIComponent(roomId)}/cancel`,
       {
         method: 'POST',
-        headers: buildAuthHeaders(tokenOverride),
+        headers: buildAuthHeaders(tokenOverride, false),
       }
     );
     const json = await res.json().catch(() => ({}));
-    if (!res.ok) return { ok: false, error: json.error || `Cancel failed (${res.status}).` };
-    return { ok: true, room: json.room as GroupRoomDoc };
+    if (!res.ok) {
+      return { ok: false, statusCode: res.status, error: json.error || `Cancel failed (${res.status}).` };
+    }
+    return { ok: true, room: json.room as GroupRoomDoc, statusCode: res.status };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : 'Network error.' };
+    return { ok: false, statusCode: 0, error: err instanceof Error ? err.message : 'Network error.' };
   }
 }
 
@@ -305,7 +372,7 @@ export function connectGroupRoomWebSocket(
   if (typeof window === 'undefined' || typeof WebSocket === 'undefined') {
     return () => {};
   }
-  const token = resolveActiveGroupToken(callbacks.tokenOverride);
+  const token = resolveActiveGroupToken(callbacks.tokenOverride, true);
   if (!token) {
     callbacks.onConnectionChange?.('disconnected');
     return () => {};
