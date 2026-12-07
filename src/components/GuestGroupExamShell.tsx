@@ -9,6 +9,7 @@ import {
   Wifi,
   WifiOff,
 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 import {
   DEFAULT_SCORING_CONFIG,
   type MockTestDoc,
@@ -293,12 +294,7 @@ export const GuestGroupExamShell: React.FC<GuestGroupExamShellProps> = ({
       <header className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E1629] px-4 py-3.5 sm:px-6">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="font-display text-base font-bold text-slate-900 dark:text-white">
-              Path to CGL
-            </span>
-            <span className="rounded bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 text-[11px] font-bold text-amber-900 dark:text-amber-200">
-              One-Time Guest Room
-            </span>
+            <BrandLogo size="sm" subtitle="One-Time Guest Room" />
           </div>
           <div className="flex items-center gap-3">
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">

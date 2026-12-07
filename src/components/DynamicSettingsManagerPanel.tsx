@@ -23,6 +23,7 @@ import {
   type PlatformConfig,
 } from '../utils/platformConfig';
 import { Plus, Trash2 } from 'lucide-react';
+import { AdminAiKeyPoolPanel } from './AdminAiKeyPoolPanel';
 
 interface DynamicSettingsManagerPanelProps {
   onNotify?: (type: 'ok' | 'err', text: string) => void;
@@ -163,6 +164,8 @@ export const DynamicSettingsManagerPanel: React.FC<DynamicSettingsManagerPanelPr
           <span>{statusMsg.text}</span>
         </div>
       )}
+
+      <AdminAiKeyPoolPanel onNotify={report} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Platform Feature Flags & Runtime Policy */}

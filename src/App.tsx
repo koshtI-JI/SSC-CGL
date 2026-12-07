@@ -14,7 +14,7 @@ import {
   useStudentProctorPublisher,
 } from './hooks/useStudentProctorPublisher';
 import { bootstrapLocalDbFromIndexedDb } from './utils/localFallbackStore';
-import { clearRuntimeAiConfig, refreshServerAiStatus } from './lib/aiClient';
+import { refreshServerAiStatus } from './lib/aiClient';
 
 const AdminControlCenter = lazy(() =>
   import('./components/AdminControlCenter').then((m) => ({ default: m.AdminControlCenter }))
@@ -172,7 +172,6 @@ function AppSessionHost() {
   const [sessionIssuedAtMs, setSessionIssuedAtMs] = useState<number>(0);
 
   useEffect(() => {
-    clearRuntimeAiConfig();
     void bootstrapLocalDbFromIndexedDb().then(() => runClientStorageHardCleanup());
     void refreshServerAiStatus();
   }, []);

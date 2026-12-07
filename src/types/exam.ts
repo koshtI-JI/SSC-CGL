@@ -478,7 +478,16 @@ export interface SupportTicketDoc {
   updatedAt?: unknown;
 }
 
-export type AiProviderPreset = 'groq' | 'openai' | 'gemini' | 'openrouter' | 'together' | 'custom';
+export type AiProviderPreset =
+  | 'groq'
+  | 'openai'
+  | 'gemini'
+  | 'openrouter'
+  | 'anthropic'
+  | 'xai'
+  | 'cerebras'
+  | 'together'
+  | 'custom';
 
 export interface AiProviderConfig {
   provider: AiProviderPreset;

@@ -103,8 +103,8 @@ const CONTENT_RULES = [
   {
     ruleId: 'content-ai-provider-key',
     category: 'secret_api_key_or_token',
-    regex: /\b(sk-proj-[A-Za-z0-9_-]{20,}|sk-or-v1-[A-Za-z0-9]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|gsk_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{32,})\b/,
-    message: 'Secret AI provider API key (OpenAI/Groq/OpenRouter/Anthropic) detected.',
+    regex: /\b(sk-proj-[A-Za-z0-9_-]{20,}|sk-or-v1-[A-Za-z0-9_-]{16,}|sk-ant-[A-Za-z0-9_-]{16,}|gsk_[A-Za-z0-9_-]{16,}|xai-[A-Za-z0-9_-]{16,}|csk-[A-Za-z0-9_-]{16,}|sk-[A-Za-z0-9]{32,})\b/,
+    message: 'Secret AI provider API key (OpenRouter/Groq/OpenAI/Anthropic/xAI/Cerebras) detected.',
   },
   {
     ruleId: 'content-non-firebase-google-api-key',

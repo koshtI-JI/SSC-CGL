@@ -1,38 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
   <defs>
-    <linearGradient id="ptcBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0F172A" />
-      <stop offset="52%" stop-color="#1E3A8A" />
-      <stop offset="100%" stop-color="#2563EB" />
-    </linearGradient>
-    <linearGradient id="ptcApexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FDE68A" />
-      <stop offset="100%" stop-color="#F59E0B" />
-    </linearGradient>
-    <linearGradient id="ptcPathGrad" x1="20%" y1="80%" x2="80%" y2="20%">
-      <stop offset="0%" stop-color="#93C5FD" />
-      <stop offset="100%" stop-color="#FFFFFF" />
+    <radialGradient id="ashokaBg" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#1E3A8A" />
+      <stop offset="100%" stop-color="#0F1D40" />
+    </radialGradient>
+    <linearGradient id="ashokaGold" x1="20%" y1="10%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#FEF08A" />
+      <stop offset="50%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#D97706" />
     </linearGradient>
   </defs>
 
-  <rect x="0" y="0" width="100" height="100" rx="24" fill="url(#ptcBgGrad)" />
-  <rect x="4" y="4" width="92" height="92" rx="20" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2" />
+  <!-- Deep Royal Navy Medallion -->
+  <circle cx="50" cy="50" r="49" fill="url(#ashokaBg)" />
+  <circle cx="50" cy="50" r="44.5" fill="none" stroke="url(#ashokaGold)" stroke-width="2" />
 
+  <!-- Lion Capital of Ashoka (Ashoka Stambh) Vector Crest -->
+  <!-- Left Lion -->
   <path
-    d="M22 72 L50 24 L78 72"
-    fill="none"
-    stroke="url(#ptcPathGrad)"
-    stroke-width="8.5"
-    stroke-linecap="round"
-    stroke-linejoin="round"
+    d="M36 52 L31 52 L29 41 C26 39 24 35 25 30 C25 27 28 24 31 24 C34 24 37 26 39 29 L39 52 Z"
+    fill="url(#ashokaGold)"
   />
+  <!-- Right Lion -->
   <path
-    d="M37 72 L50 48 L63 72"
-    fill="none"
-    stroke="#FFFFFF"
-    stroke-width="7"
-    stroke-linecap="round"
-    stroke-linejoin="round"
+    d="M64 52 L69 52 L71 41 C74 39 76 35 75 30 C75 27 72 24 69 24 C66 24 63 26 61 29 L61 52 Z"
+    fill="url(#ashokaGold)"
   />
-  <circle cx="50" cy="24" r="7" fill="url(#ptcApexGrad)" />
+  <!-- Center Front-Facing Lion -->
+  <path
+    d="M41 52 L41 32 C39 29 39 24 41 20 C43 16 46 14 50 14 C54 14 57 16 59 20 C61 24 61 29 59 32 L59 52 Z"
+    fill="url(#ashokaGold)"
+    stroke="#0F1D40"
+    stroke-width="1.2"
+  />
+  <!-- Center Lion Facial Accent -->
+  <circle cx="47.2" cy="23.5" r="1.1" fill="#0F1D40" />
+  <circle cx="52.8" cy="23.5" r="1.1" fill="#0F1D40" />
+  <path d="M48 27 L50 29 L52 27" stroke="#0F1D40" stroke-width="1.2" fill="none" stroke-linecap="round" />
+
+  <!-- Abacus Drum with Centered Ashoka Chakra -->
+  <rect x="27" y="53" width="46" height="14" rx="5" fill="url(#ashokaGold)" />
+  <circle cx="50" cy="60" r="5.6" fill="#0F1D40" stroke="#FEF08A" stroke-width="1.2" />
+  <circle cx="50" cy="60" r="1.4" fill="#FEF08A" />
+  <!-- Ashoka Chakra Spokes -->
+  <g stroke="#FEF08A" stroke-width="0.9">
+    <line x1="50" y1="54.8" x2="50" y2="65.2" />
+    <line x1="44.8" y1="60" x2="55.2" y2="60" />
+    <line x1="46.3" y1="56.3" x2="53.7" y2="63.7" />
+    <line x1="53.7" y1="56.3" x2="46.3" y2="63.7" />
+  </g>
+  <!-- Flanking Bull & Horse Relief Dots -->
+  <circle cx="35.5" cy="60" r="2.6" fill="#0F1D40" opacity="0.55" />
+  <circle cx="64.5" cy="60" r="2.6" fill="#0F1D40" opacity="0.55" />
+
+  <!-- Inverted Bell-Shaped Lotus Pedestal -->
+  <path
+    d="M35 69 L65 69 C66 75 68 80 70 83 L30 83 C32 80 34 75 35 69 Z"
+    fill="url(#ashokaGold)"
+  />
+  <path d="M42 69 L40 83 M50 69 L50 83 M58 69 L60 83" stroke="#0F1D40" stroke-width="1.2" opacity="0.55" />
+  <rect x="28" y="83" width="44" height="3.2" rx="1.5" fill="#FEF08A" />
 </svg>

@@ -20,6 +20,14 @@ import {
   buildSscExamRulesBrief,
   buildSscSyllabusPromptContext,
 } from '../utils/syllabusTaxonomy';
+import {
+  detectProviderFromKey,
+  parseRawKeyList,
+  UniversalAiKeyPool,
+  type KeyProbeResult,
+  type PoolStatusSummary,
+  type UniversalAiProvider,
+} from './universalKeyPool';
 
 export interface AiSessionTelemetry {
   callsCount: number;
@@ -57,6 +65,8 @@ export function getAiSessionTelemetry(): AiSessionTelemetry {
 }
 
 export interface AiClientEnvLike {
+  VITE_AI_PROXY_URL?: unknown;
+  VITE_GATEWAY_BASE_URL?: unknown;
   VITE_GROQ_API_KEY?: unknown;
   VITE_GEMINI_API_KEY?: unknown;
   VITE_GOOGLE_API_KEY?: unknown;
@@ -74,26 +84,44 @@ export const AI_PROVIDER_PRESETS: Record<
   groq: {
     label: 'Groq Cloud (Fast Inference)',
     baseUrl: 'https://api.groq.com/openai/v1/chat/completions',
-    defaultModel: 'openai/gpt-oss-120b',
+    defaultModel: 'llama-3.3-70b-versatile',
     placeholderKey: 'gsk_... (Groq API key)',
   },
   openai: {
     label: 'OpenAI (GPT-4o / o-series)',
     baseUrl: 'https://api.openai.com/v1/chat/completions',
     defaultModel: 'gpt-4o-mini',
-    placeholderKey: 'sk-... (OpenAI API key)',
+    placeholderKey: 'sk-proj-... or sk-... (OpenAI API key)',
   },
   gemini: {
     label: 'Google Gemini',
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
-    defaultModel: 'gemini-3.5-flash-lite',
-    placeholderKey: 'AIza... or AQ.... (Gemini API key)',
+    defaultModel: 'gemini-2.5-flash',
+    placeholderKey: 'AIza... (Gemini API key)',
   },
   openrouter: {
     label: 'OpenRouter (Multi-Model Gateway)',
     baseUrl: 'https://openrouter.ai/api/v1/chat/completions',
-    defaultModel: 'openai/gpt-4o-mini',
+    defaultModel: 'openrouter/free',
     placeholderKey: 'sk-or-v1-... (OpenRouter key)',
+  },
+  anthropic: {
+    label: 'Anthropic Claude',
+    baseUrl: 'https://api.anthropic.com/v1/messages',
+    defaultModel: 'claude-3-5-haiku-latest',
+    placeholderKey: 'sk-ant-... (Anthropic key)',
+  },
+  xai: {
+    label: 'xAI (Grok)',
+    baseUrl: 'https://api.x.ai/v1/chat/completions',
+    defaultModel: 'grok-3-mini',
+    placeholderKey: 'xai-... (xAI API key)',
+  },
+  cerebras: {
+    label: 'Cerebras',
+    baseUrl: 'https://api.cerebras.ai/v1/chat/completions',
+    defaultModel: 'llama-3.3-70b',
+    placeholderKey: 'csk-... (Cerebras key)',
   },
   together: {
     label: 'Together AI',
@@ -104,8 +132,8 @@ export const AI_PROVIDER_PRESETS: Record<
   custom: {
     label: 'Custom OpenAI-Compatible Endpoint',
     baseUrl: 'https://api.groq.com/openai/v1/chat/completions',
-    defaultModel: 'openai/gpt-oss-120b',
-    placeholderKey: 'Bearer token / API key',
+    defaultModel: 'llama-3.3-70b-versatile',
+    placeholderKey: 'custom|baseUrl|model|apiKey',
   },
 };
 
@@ -137,6 +165,7 @@ export const GEMINI_MODELS = [
 const AI_CACHE_STORAGE_KEY = 'getcgl_ai_cache_v1';
 export const RUNTIME_GROQ_KEY_STORAGE_KEY = 'getcgl_runtime_groq_key_v1';
 export const RUNTIME_AI_CONFIG_STORAGE_KEY = 'getcgl_runtime_ai_config_v1';
+export const RUNTIME_AI_KEY_POOL_STORAGE_KEY = 'getcgl_runtime_ai_keys_v1';
 const MAX_AI_CACHE_ENTRIES = 100;
 const AI_EXPLAIN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const AI_FORMULA_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -158,6 +187,9 @@ export interface AiEngineStatus {
   cacheEntries: number;
   serverProxyConfigured?: boolean;
   serverProxyModel?: string | null;
+  proxyUrl?: string | null;
+  serverPoolStatus?: PoolStatusSummary | null;
+  localPoolCount?: number;
 }
 
 type AiStatusListener = (status: AiEngineStatus) => void;
@@ -168,9 +200,12 @@ let lastAiErrorMessage: string | null = null;
 let lastUsedAiModel: string | null = null;
 let memoryRuntimeGroqKey: string | null = null;
 let memoryRuntimeAiConfig: Partial<AiProviderConfig> | null = null;
+let memoryRuntimeRawKeys: string[] | null = null;
+let runtimeLocalKeyPool: UniversalAiKeyPool | null = null;
 let serverProxyConfigured = false;
 let serverProxyModel: string | null = null;
-let serverProxyProvider: AiProviderPreset = 'groq';
+let serverProxyProvider: AiProviderPreset = 'openrouter';
+let serverProxyPoolStatus: PoolStatusSummary | null = null;
 
 interface CachedAiEntry {
   value: unknown;
@@ -262,14 +297,18 @@ export function clearAiCacheForTests(): void {
   lastUsedAiModel = null;
   memoryRuntimeGroqKey = null;
   memoryRuntimeAiConfig = null;
+  memoryRuntimeRawKeys = null;
+  runtimeLocalKeyPool = null;
   serverProxyConfigured = false;
   serverProxyModel = null;
-  serverProxyProvider = 'groq';
+  serverProxyProvider = 'openrouter';
+  serverProxyPoolStatus = null;
   if (typeof localStorage !== 'undefined') {
     try {
       localStorage.removeItem(AI_CACHE_STORAGE_KEY);
       localStorage.removeItem(RUNTIME_GROQ_KEY_STORAGE_KEY);
       localStorage.removeItem(RUNTIME_AI_CONFIG_STORAGE_KEY);
+      localStorage.removeItem(RUNTIME_AI_KEY_POOL_STORAGE_KEY);
     } catch {
       // Ignore
     }
@@ -306,22 +345,23 @@ function inferProviderPreset(baseUrl: string): AiProviderPreset {
   if (low.includes('api.openai.com')) return 'openai';
   if (low.includes('generativelanguage.googleapis.com')) return 'gemini';
   if (low.includes('openrouter.ai')) return 'openrouter';
+  if (low.includes('api.anthropic.com')) return 'anthropic';
+  if (low.includes('api.x.ai')) return 'xai';
+  if (low.includes('api.cerebras.ai')) return 'cerebras';
   if (low.includes('api.together.xyz')) return 'together';
   return 'custom';
 }
 
 /**
  * Infers the most likely AI provider directly from an API key prefix so pasting
- * a single key (`gsk_...`, `AIza...`, `sk-or-v1-...`, `sk-...`) automatically
- * configures the right endpoint and default model without manual trial and error.
+ * a single key (`gsk_...`, `AIza...`, `sk-or-v1-...`, `sk-ant-...`, `xai-...`, `csk-...`, `sk-...`)
+ * automatically configures the right endpoint and default model without manual trial and error.
  */
 export function inferProviderPresetFromKey(rawKey: unknown): AiProviderPreset | null {
   const key = sanitizeKeyString(rawKey);
   if (!key) return null;
-  if (/^(?:AIza[0-9A-Za-z_-]{10,}|AQ\.[0-9A-Za-z._-]{10,})/.test(key)) return 'gemini';
-  if (/^gsk_[0-9A-Za-z_-]{10,}/.test(key)) return 'groq';
-  if (/^sk-or-(?:v1-)?[0-9A-Za-z_-]{10,}/.test(key)) return 'openrouter';
-  if (/^sk-(?:proj-)?[0-9A-Za-z_-]{10,}/.test(key) && !key.startsWith('sk-ant-')) return 'openai';
+  const detected = detectProviderFromKey(key);
+  if (detected) return detected.provider;
   return null;
 }
 
@@ -518,29 +558,152 @@ export function maskApiKey(key: string | null): string | null {
   return `${key.slice(0, 6)}••••••${key.slice(-4)}`;
 }
 
+function readRuntimeRawKeyList(): string[] {
+  if (memoryRuntimeRawKeys !== null) {
+    return memoryRuntimeRawKeys;
+  }
+  if (typeof localStorage !== 'undefined') {
+    try {
+      const raw = localStorage.getItem(RUNTIME_AI_KEY_POOL_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as unknown;
+        if (Array.isArray(parsed)) {
+          memoryRuntimeRawKeys = parsed.filter(
+            (item): item is string => typeof item === 'string' && item.trim().length >= 8
+          );
+          return memoryRuntimeRawKeys;
+        }
+      }
+    } catch {
+      // Ignore malformed local key pool
+    }
+  }
+  memoryRuntimeRawKeys = [];
+  return memoryRuntimeRawKeys;
+}
+
+function persistRuntimeRawKeyList(rawKeys: string[]): void {
+  memoryRuntimeRawKeys = rawKeys;
+  const entries = parseRawKeyList(rawKeys);
+  runtimeLocalKeyPool = entries.length > 0 ? new UniversalAiKeyPool(entries) : null;
+  if (typeof localStorage !== 'undefined') {
+    try {
+      if (rawKeys.length === 0) {
+        localStorage.removeItem(RUNTIME_AI_KEY_POOL_STORAGE_KEY);
+      } else {
+        localStorage.setItem(RUNTIME_AI_KEY_POOL_STORAGE_KEY, JSON.stringify(rawKeys));
+      }
+    } catch {
+      // Ignore quota errors
+    }
+  }
+  notifyAiStatusListeners();
+}
+
+function getOrCreateRuntimeLocalKeyPool(): UniversalAiKeyPool | null {
+  if (runtimeLocalKeyPool) return runtimeLocalKeyPool;
+  const rawKeys = readRuntimeRawKeyList();
+  if (rawKeys.length === 0) return null;
+  const entries = parseRawKeyList(rawKeys);
+  if (entries.length === 0) return null;
+  runtimeLocalKeyPool = new UniversalAiKeyPool(entries);
+  return runtimeLocalKeyPool;
+}
+
 /**
- * Strictly reads `import.meta.env.VITE_AI_API_KEY`, `VITE_GROQ_API_KEY`,
- * `VITE_GEMINI_API_KEY`, or `VITE_GOOGLE_API_KEY` (or injected env) for deterministic tests.
+ * Returns safe masked status of the optional Admin local-browser multi-key override pool.
+ * Raw keys are NEVER synced to Firestore or committed to public repos.
+ */
+export function getRuntimeAiKeyPoolSummary(): PoolStatusSummary {
+  const pool = getOrCreateRuntimeLocalKeyPool();
+  if (!pool) {
+    return {
+      totalKeys: 0,
+      healthyKeys: 0,
+      cooldownKeys: 0,
+      unhealthyKeys: 0,
+      providers: [],
+      defaultModel: null,
+      keys: [],
+    };
+  }
+  return pool.getPoolStatus();
+}
+
+export function addRuntimeAiKeys(rawInput: string): {
+  addedCount: number;
+  invalidCount: number;
+  pool: PoolStatusSummary;
+} {
+  const tokens = rawInput
+    .split(/[\n,;]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const existingRaw = readRuntimeRawKeyList();
+  const existingSet = new Set(existingRaw);
+  const nextRaw = [...existingRaw];
+  let addedCount = 0;
+  let invalidCount = 0;
+
+  for (const token of tokens) {
+    const parsed = detectProviderFromKey(token);
+    if (!parsed) {
+      invalidCount += 1;
+      continue;
+    }
+    if (!existingSet.has(token)) {
+      existingSet.add(token);
+      nextRaw.push(token);
+      addedCount += 1;
+    }
+  }
+
+  persistRuntimeRawKeyList(nextRaw);
+  return {
+    addedCount,
+    invalidCount,
+    pool: getRuntimeAiKeyPoolSummary(),
+  };
+}
+
+export function removeRuntimeAiKeyAt(index: number): PoolStatusSummary {
+  const existingRaw = readRuntimeRawKeyList();
+  const nextRaw = existingRaw.filter((_, i) => i !== index);
+  persistRuntimeRawKeyList(nextRaw);
+  return getRuntimeAiKeyPoolSummary();
+}
+
+export function clearRuntimeAiKeyPool(): void {
+  persistRuntimeRawKeyList([]);
+}
+
+/**
+ * Zero-leak guard: in browser builds, NEVER reads AI provider secrets from `import.meta.env`.
+ * Only accepts an explicit `env` argument (deterministic unit tests) or Node test-runner env.
  */
 export function resolveViteGroqApiKey(env?: AiClientEnvLike): string | null {
-  const source =
-    env ??
-    (typeof import.meta !== 'undefined' && import.meta.env
-      ? (import.meta.env as AiClientEnvLike)
-      : undefined);
+  let source: AiClientEnvLike | undefined = env;
+  if (
+    !source &&
+    typeof process !== 'undefined' &&
+    Boolean((process.env as Record<string, string | undefined>)?.NODE_TEST_CONTEXT) &&
+    typeof import.meta !== 'undefined' &&
+    import.meta.env
+  ) {
+    source = import.meta.env as AiClientEnvLike;
+  }
+  if (!source) return null;
   return (
-    sanitizeKeyString(source?.VITE_AI_API_KEY) ??
-    sanitizeKeyString(source?.VITE_GROQ_API_KEY) ??
-    sanitizeKeyString(source?.VITE_GEMINI_API_KEY) ??
-    sanitizeKeyString(source?.VITE_GOOGLE_API_KEY)
+    sanitizeKeyString(source.VITE_AI_API_KEY) ??
+    sanitizeKeyString(source.VITE_GROQ_API_KEY) ??
+    sanitizeKeyString(source.VITE_GEMINI_API_KEY) ??
+    sanitizeKeyString(source.VITE_GOOGLE_API_KEY)
   );
 }
 
 /**
- * Resolves the active API key strictly from `.env` first:
- * 1) Explicit env override (unit tests),
- * 2) `.env` (`VITE_AI_API_KEY` / `VITE_GROQ_API_KEY` / `VITE_GEMINI_API_KEY`),
- * 3) Internal test-only runtime fallback when no `.env` key is set.
+ * Resolves the active client-side API key override (explicit test env or Admin local-browser pool).
+ * Production AI calls route through `VITE_AI_PROXY_URL` or `/api/ai/chat` with zero keys in the bundle.
  */
 export function resolveEffectiveGroqApiKey(env?: AiClientEnvLike): {
   key: string | null;
@@ -550,8 +713,8 @@ export function resolveEffectiveGroqApiKey(env?: AiClientEnvLike): {
     const k = resolveViteGroqApiKey(env);
     if (k) return { key: k, source: 'env' };
   }
-  const envKey = resolveViteGroqApiKey();
-  if (envKey) return { key: envKey, source: 'env' };
+  const testEnvKey = resolveViteGroqApiKey();
+  if (testEnvKey) return { key: testEnvKey, source: 'env' };
   const uiKey = getRuntimeGroqApiKey();
   if (uiKey) return { key: uiKey, source: 'ui' };
   return { key: null, source: 'none' };
@@ -565,13 +728,8 @@ export function resolveEffectiveAiConfig(env?: AiClientEnvLike): {
   source: 'ui' | 'env' | 'none';
 } {
   const keyInfo = resolveEffectiveGroqApiKey(env);
-  const envSource =
-    env ??
-    (typeof import.meta !== 'undefined' && import.meta.env
-      ? (import.meta.env as AiClientEnvLike)
-      : undefined);
   const runtimeCfg = env ? null : getRuntimeAiConfig();
-  const envUrl = sanitizeBaseUrl(envSource?.VITE_AI_API_URL);
+  const envUrl = sanitizeBaseUrl(env?.VITE_AI_API_URL);
   const uiUrl = sanitizeBaseUrl(runtimeCfg?.baseUrl);
   const keyPreset = inferProviderPresetFromKey(keyInfo.key);
   const inferredUrlFromKey = keyPreset ? AI_PROVIDER_PRESETS[keyPreset].baseUrl : null;
@@ -583,7 +741,7 @@ export function resolveEffectiveAiConfig(env?: AiClientEnvLike): {
         ? keyPreset
         : inferProviderPreset(baseUrl);
   const uiModel = typeof runtimeCfg?.model === 'string' && runtimeCfg.model.trim() ? runtimeCfg.model.trim() : null;
-  const envModel = typeof envSource?.VITE_AI_MODEL === 'string' && envSource.VITE_AI_MODEL.trim() ? envSource.VITE_AI_MODEL.trim() : null;
+  const envModel = typeof env?.VITE_AI_MODEL === 'string' && env.VITE_AI_MODEL.trim() ? env.VITE_AI_MODEL.trim() : null;
   const model = uiModel ?? envModel ?? AI_PROVIDER_PRESETS[provider].defaultModel ?? GROQ_MODELS[0];
 
   return {
@@ -595,7 +753,57 @@ export function resolveEffectiveAiConfig(env?: AiClientEnvLike): {
   };
 }
 
-function getGatewayBaseUrlForAi(): string {
+export function resolveConfiguredAiProxyUrl(env?: AiClientEnvLike): string | null {
+  const explicit = sanitizeBaseUrl(env?.VITE_AI_PROXY_URL);
+  if (explicit) return explicit.replace(/\/+$/, '');
+  try {
+    const viteVal =
+      typeof import.meta !== 'undefined' && import.meta.env
+        ? sanitizeBaseUrl((import.meta.env as Record<string, unknown>).VITE_AI_PROXY_URL)
+        : null;
+    if (viteVal) return viteVal.replace(/\/+$/, '');
+  } catch {
+    // Ignore env read errors
+  }
+  return null;
+}
+
+function deriveProxyEndpoints(proxyUrl: string): {
+  chatUrl: string;
+  statusUrl: string;
+  testAllUrl: string;
+  healthUrl: string;
+} {
+  const clean = proxyUrl.replace(/\/+$/, '');
+  if (/\/api\/ai\/chat$/i.test(clean)) {
+    const root = clean.replace(/\/api\/ai\/chat$/i, '');
+    return {
+      chatUrl: clean,
+      statusUrl: `${root}/api/ai/status`,
+      testAllUrl: `${root}/api/ai/test-all`,
+      healthUrl: `${root}/api/health`,
+    };
+  }
+  if (/\/api\/ai$/i.test(clean)) {
+    const root = clean.replace(/\/api\/ai$/i, '');
+    return {
+      chatUrl: clean,
+      statusUrl: `${root}/api/ai/status`,
+      testAllUrl: `${root}/api/ai/test-all`,
+      healthUrl: `${root}/api/health`,
+    };
+  }
+  return {
+    chatUrl: `${clean}/api/ai`,
+    statusUrl: `${clean}/api/ai/status`,
+    testAllUrl: `${clean}/api/ai/test-all`,
+    healthUrl: `${clean}/api/health`,
+  };
+}
+
+function getGatewayBaseUrlForAi(env?: AiClientEnvLike): string {
+  const explicit = typeof env?.VITE_GATEWAY_BASE_URL === 'string' ? env.VITE_GATEWAY_BASE_URL : '';
+  if (explicit.trim()) return explicit.trim().replace(/\/+$/, '');
   try {
     const envBase =
       (typeof import.meta !== 'undefined' &&
@@ -623,16 +831,49 @@ function getGatewayAuthTokenForAi(): string | null {
 }
 
 function canAttemptAiCall(env?: AiClientEnvLike): boolean {
+  if (resolveConfiguredAiProxyUrl(env)) return true;
   if (resolveEffectiveGroqApiKey(env).key) return true;
+  if (!env && (getOrCreateRuntimeLocalKeyPool()?.size ?? 0) > 0) return true;
   if (env || typeof window === 'undefined') return false;
   return serverProxyConfigured || Boolean(getGatewayAuthTokenForAi());
 }
 
-export async function refreshServerAiStatus(): Promise<boolean> {
-  if (typeof window === 'undefined') return false;
-  const baseUrl = getGatewayBaseUrlForAi();
+export async function refreshServerAiStatus(env?: AiClientEnvLike): Promise<boolean> {
+  if (typeof window === 'undefined' && !env?.VITE_AI_PROXY_URL) return false;
+  const externalProxy = resolveConfiguredAiProxyUrl(env);
+  if (externalProxy) {
+    const endpoints = deriveProxyEndpoints(externalProxy);
+    try {
+      const res = await fetch(endpoints.statusUrl, { cache: 'no-store' });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          configured?: boolean;
+          model?: string;
+          providers?: UniversalAiProvider[];
+          pool?: PoolStatusSummary;
+        };
+        serverProxyConfigured = Boolean(data.configured);
+        serverProxyModel =
+          typeof data.model === 'string' && data.model.trim() && data.model !== 'unconfigured'
+            ? data.model.trim()
+            : null;
+        if (data.providers?.[0]) {
+          serverProxyProvider = data.providers[0];
+        }
+        serverProxyPoolStatus = data.pool ?? null;
+        notifyAiStatusListeners();
+        return serverProxyConfigured;
+      }
+    } catch {
+      // Ignore unreachable external proxy
+    }
+    return serverProxyConfigured;
+  }
+
+  const baseUrl = getGatewayBaseUrlForAi(env);
   const isStaticGitHubPagesHost =
     !baseUrl &&
+    typeof window !== 'undefined' &&
     typeof window.location?.hostname === 'string' &&
     window.location.hostname.toLowerCase().endsWith('.github.io');
   if (isStaticGitHubPagesHost) {
@@ -649,12 +890,20 @@ export async function refreshServerAiStatus(): Promise<boolean> {
           configured?: boolean;
           model?: string;
           apiUrl?: string;
+          providers?: UniversalAiProvider[];
+          pool?: PoolStatusSummary;
         };
         serverProxyConfigured = Boolean(data.configured);
-        serverProxyModel = typeof data.model === 'string' && data.model.trim() ? data.model.trim() : null;
-        if (typeof data.apiUrl === 'string' && data.apiUrl.trim()) {
+        serverProxyModel =
+          typeof data.model === 'string' && data.model.trim() && data.model !== 'unconfigured'
+            ? data.model.trim()
+            : null;
+        if (data.providers?.[0]) {
+          serverProxyProvider = data.providers[0];
+        } else if (typeof data.apiUrl === 'string' && data.apiUrl.trim()) {
           serverProxyProvider = inferProviderPreset(data.apiUrl);
         }
+        serverProxyPoolStatus = data.pool ?? null;
         notifyAiStatusListeners();
         return serverProxyConfigured;
       }
@@ -674,25 +923,44 @@ export async function refreshServerAiStatus(): Promise<boolean> {
 
 export function getAiEngineStatus(env?: AiClientEnvLike): AiEngineStatus {
   const resolved = resolveEffectiveAiConfig(env);
-  const usingServerProxy = !env && resolved.source === 'none' && serverProxyConfigured;
+  const proxyUrl = resolveConfiguredAiProxyUrl(env);
+  const localPool = env ? null : getOrCreateRuntimeLocalKeyPool();
+  const localPoolSummary = localPool ? localPool.getPoolStatus() : null;
+  const usingServerProxy =
+    Boolean(proxyUrl) || (!env && resolved.source === 'none' && !localPool && serverProxyConfigured);
+  const usingLocalPool = !env && !proxyUrl && Boolean(localPool && localPool.size > 0);
   const now = Date.now();
   const rateLimitedUntilMs =
     globalRateLimitedUntilMs && globalRateLimitedUntilMs > now ? globalRateLimitedUntilMs : null;
   const cacheMap = readAiCacheMap();
   return {
-    hasKey: Boolean(resolved.key) || usingServerProxy,
-    keySource: usingServerProxy ? 'server' : resolved.source,
-    maskedKey: maskApiKey(resolved.key),
-    provider: usingServerProxy ? serverProxyProvider : resolved.provider,
-    baseUrl: resolved.baseUrl,
-    configuredModel: usingServerProxy && serverProxyModel ? serverProxyModel : resolved.model,
+    hasKey: Boolean(resolved.key) || usingServerProxy || usingLocalPool,
+    keySource: usingServerProxy ? 'server' : usingLocalPool ? 'ui' : resolved.source,
+    maskedKey: usingLocalPool
+      ? localPoolSummary?.keys[0]?.maskedKey ?? null
+      : maskApiKey(resolved.key),
+    provider: usingServerProxy
+      ? serverProxyProvider
+      : usingLocalPool && localPoolSummary?.providers[0]
+        ? localPoolSummary.providers[0]
+        : resolved.provider,
+    baseUrl: proxyUrl || resolved.baseUrl,
+    configuredModel:
+      usingServerProxy && serverProxyModel
+        ? serverProxyModel
+        : usingLocalPool && localPoolSummary?.defaultModel
+          ? localPoolSummary.defaultModel
+          : resolved.model,
     rateLimitedUntilMs,
     rateLimitRemainingSec: rateLimitedUntilMs ? Math.max(1, Math.ceil((rateLimitedUntilMs - now) / 1000)) : 0,
     lastError: lastAiErrorMessage,
     lastUsedModel: lastUsedAiModel,
     cacheEntries: Object.keys(cacheMap).length,
-    serverProxyConfigured,
+    serverProxyConfigured: Boolean(proxyUrl) || serverProxyConfigured,
     serverProxyModel,
+    proxyUrl,
+    serverPoolStatus: serverProxyPoolStatus,
+    localPoolCount: localPoolSummary?.totalKeys ?? 0,
   };
 }
 
@@ -716,7 +984,7 @@ export function subscribeAiEngineStatus(listener: AiStatusListener): () => void 
 }
 
 export function getMissingGroqKeyMessage(): string {
-  return 'AI service is running in Offline Diagnostic mode because VITE_GROQ_API_KEY / GROQ_API_KEY is not configured in .env.';
+  return 'AI service is running in Offline Diagnostic mode because AI_API_KEYS / VITE_AI_PROXY_URL (or legacy VITE_GROQ_API_KEY / GROQ_API_KEY) is not configured in .env.';
 }
 
 interface GroqChatMessage {
@@ -734,27 +1002,83 @@ function parseRetryAfterMs(res: Response): number {
   return DEFAULT_RATE_LIMIT_COOLDOWN_MS;
 }
 
+function recordUsageTelemetry(params: {
+  feature: string;
+  model: string;
+  provider?: string;
+  promptChars: number;
+  completionChars: number;
+  usage?: { promptTokens?: number; completionTokens?: number; totalTokens?: number };
+}): void {
+  const promptTokens =
+    typeof params.usage?.promptTokens === 'number' && params.usage.promptTokens > 0
+      ? params.usage.promptTokens
+      : Math.max(1, Math.ceil(params.promptChars / 4));
+  const completionTokens =
+    typeof params.usage?.completionTokens === 'number' && params.usage.completionTokens > 0
+      ? params.usage.completionTokens
+      : Math.max(1, Math.ceil(params.completionChars / 4));
+  const totalTokens =
+    typeof params.usage?.totalTokens === 'number' && params.usage.totalTokens > 0
+      ? params.usage.totalTokens
+      : promptTokens + completionTokens;
+
+  aiSessionTelemetry.callsCount += 1;
+  aiSessionTelemetry.estimatedPromptChars += params.promptChars;
+  aiSessionTelemetry.estimatedCompletionChars += params.completionChars;
+  aiSessionTelemetry.reportedTotalTokens += totalTokens;
+  aiSessionTelemetry.lastCallAtMs = Date.now();
+
+  const modelLabel =
+    params.provider && !params.model.toLowerCase().startsWith(`${params.provider.toLowerCase()}/`)
+      ? `${params.provider}/${params.model}`
+      : params.model;
+
+  if (registeredAiUsageReporter) {
+    try {
+      registeredAiUsageReporter({
+        feature: params.feature,
+        model: modelLabel,
+        promptTokens,
+        completionTokens,
+        totalTokens,
+      });
+    } catch {
+      // Ignore telemetry hook errors
+    }
+  }
+}
+
 /**
- * Shared OpenAI-compatible chat completion call supporting Groq, OpenAI, OpenRouter,
- * Together AI, or any custom OpenAI-compatible endpoint. Returns trimmed assistant
- * content and honors per-model 429 cooldowns.
+ * Routes AI completions through the zero-leak Serverless Proxy (`VITE_AI_PROXY_URL`)
+ * or the local `server.ts` `/api/ai/chat` gateway. Raw API keys never reach the browser.
  */
 async function tryServerAiProxy(params: {
   messages: GroqChatMessage[];
   temperature?: number;
   maxTokens?: number;
   jsonMode?: boolean;
+  featureTag?: string;
+  env?: AiClientEnvLike;
 }): Promise<{ content: string | null; error?: string; notConfigured?: boolean }> {
-  const token = getGatewayAuthTokenForAi();
-  if (!token) return { content: null, notConfigured: true };
-  const baseUrl = getGatewayBaseUrlForAi();
+  const externalProxy = resolveConfiguredAiProxyUrl(params.env);
+  let targetUrl: string;
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+
+  if (externalProxy) {
+    targetUrl = deriveProxyEndpoints(externalProxy).chatUrl;
+  } else {
+    const token = getGatewayAuthTokenForAi();
+    if (!token) return { content: null, notConfigured: true };
+    const baseUrl = getGatewayBaseUrlForAi(params.env);
+    targetUrl = `${baseUrl}/api/ai/chat`;
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   try {
-    const res = await fetch(`${baseUrl}/api/ai/chat`, {
+    const res = await fetch(targetUrl, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
+      headers,
       body: JSON.stringify({
         messages: params.messages,
         temperature: params.temperature ?? 0.35,
@@ -769,7 +1093,7 @@ async function tryServerAiProxy(params: {
     }
     if (!res.ok) {
       const errBody = (await res.json().catch(() => ({}))) as { error?: string };
-      const msg = errBody?.error || `Server .env AI proxy returned HTTP ${res.status}.`;
+      const msg = errBody?.error || `AI proxy returned HTTP ${res.status}.`;
       lastAiErrorMessage = msg;
       notifyAiStatusListeners();
       return { content: null, error: msg };
@@ -778,6 +1102,8 @@ async function tryServerAiProxy(params: {
       ok?: boolean;
       content?: string;
       model?: string;
+      provider?: UniversalAiProvider;
+      providerLabel?: string;
       usage?: { promptTokens?: number; completionTokens?: number; totalTokens?: number };
     };
     if (data?.ok && typeof data.content === 'string' && data.content.trim()) {
@@ -788,46 +1114,105 @@ async function tryServerAiProxy(params: {
         lastUsedAiModel = data.model;
         serverProxyModel = data.model;
       }
-      const promptChars = params.messages.reduce((s, m) => s + (m.content?.length ?? 0), 0);
-      const promptTokens =
-        typeof data.usage?.promptTokens === 'number' && data.usage.promptTokens > 0
-          ? data.usage.promptTokens
-          : Math.max(1, Math.ceil(promptChars / 4));
-      const completionTokens =
-        typeof data.usage?.completionTokens === 'number' && data.usage.completionTokens > 0
-          ? data.usage.completionTokens
-          : Math.max(1, Math.ceil(trimmedContent.length / 4));
-      const totalTokens =
-        typeof data.usage?.totalTokens === 'number' && data.usage.totalTokens > 0
-          ? data.usage.totalTokens
-          : promptTokens + completionTokens;
-
-      aiSessionTelemetry.callsCount += 1;
-      aiSessionTelemetry.estimatedPromptChars += promptChars;
-      aiSessionTelemetry.estimatedCompletionChars += trimmedContent.length;
-      aiSessionTelemetry.reportedTotalTokens += totalTokens;
-      aiSessionTelemetry.lastCallAtMs = Date.now();
-      if (registeredAiUsageReporter) {
-        try {
-          registeredAiUsageReporter({
-            feature: 'ai_proxy_call',
-            model: usedModel,
-            promptTokens,
-            completionTokens,
-            totalTokens,
-          });
-        } catch {
-          // Ignore telemetry hook errors
-        }
+      if (data.provider) {
+        serverProxyProvider = data.provider;
       }
+      const promptChars = params.messages.reduce((s, m) => s + (m.content?.length ?? 0), 0);
+      recordUsageTelemetry({
+        feature: params.featureTag || 'ai_proxy_call',
+        model: usedModel,
+        provider: data.provider,
+        promptChars,
+        completionChars: trimmedContent.length,
+        usage: data.usage,
+      });
       lastAiErrorMessage = null;
       notifyAiStatusListeners();
       return { content: trimmedContent };
     }
-    return { content: null, error: 'Server .env AI proxy returned an empty completion.' };
+    return { content: null, error: 'AI proxy returned an empty completion.' };
   } catch {
     return { content: null, notConfigured: true };
   }
+}
+
+export async function testAllConfiguredAiKeys(env?: AiClientEnvLike): Promise<{
+  source: 'proxy' | 'local' | 'both' | 'none';
+  proxyResults: KeyProbeResult[];
+  localResults: KeyProbeResult[];
+  proxyPool: PoolStatusSummary | null;
+  localPool: PoolStatusSummary;
+}> {
+  let proxyResults: KeyProbeResult[] = [];
+  let proxyPool: PoolStatusSummary | null = null;
+
+  const externalProxy = resolveConfiguredAiProxyUrl(env);
+  if (externalProxy) {
+    try {
+      const res = await fetch(deriveProxyEndpoints(externalProxy).testAllUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          results?: KeyProbeResult[];
+          pool?: PoolStatusSummary;
+        };
+        proxyResults = Array.isArray(data.results) ? data.results : [];
+        proxyPool = data.pool ?? null;
+        if (proxyPool) {
+          serverProxyPoolStatus = proxyPool;
+          serverProxyConfigured = proxyPool.totalKeys > 0;
+          notifyAiStatusListeners();
+        }
+      }
+    } catch {
+      // Ignore unreachable external proxy
+    }
+  } else {
+    const token = getGatewayAuthTokenForAi();
+    const baseUrl = getGatewayBaseUrlForAi(env);
+    const isStaticHost =
+      !baseUrl &&
+      typeof window !== 'undefined' &&
+      window.location?.hostname?.toLowerCase().endsWith('.github.io');
+    if (token && !isStaticHost) {
+      try {
+        const res = await fetch(`${baseUrl}/api/ai/test-all`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        if (res.ok) {
+          const data = (await res.json()) as {
+            results?: KeyProbeResult[];
+            pool?: PoolStatusSummary;
+          };
+          proxyResults = Array.isArray(data.results) ? data.results : [];
+          proxyPool = data.pool ?? null;
+          if (proxyPool) {
+            serverProxyPoolStatus = proxyPool;
+            serverProxyConfigured = proxyPool.totalKeys > 0;
+            notifyAiStatusListeners();
+          }
+        }
+      } catch {
+        // Ignore unreachable local server
+      }
+    }
+  }
+
+  const localPoolInstance = getOrCreateRuntimeLocalKeyPool();
+  const localResults = localPoolInstance ? await localPoolInstance.testAllKeys() : [];
+  const localPool = getRuntimeAiKeyPoolSummary();
+  notifyAiStatusListeners();
+
+  const hasProxy = proxyResults.length > 0;
+  const hasLocal = localResults.length > 0;
+  const source = hasProxy && hasLocal ? 'both' : hasProxy ? 'proxy' : hasLocal ? 'local' : 'none';
+  return { source, proxyResults, localResults, proxyPool, localPool };
 }
 
 async function callGroqChat(params: {
@@ -841,16 +1226,72 @@ async function callGroqChat(params: {
   overrideBaseUrl?: string;
   overrideModel?: string;
 }): Promise<string> {
+  const hasExplicitDirectOverride = Boolean(
+    params.overrideApiKey || params.overrideBaseUrl || params.overrideModel
+  );
+  const externalProxyUrl = resolveConfiguredAiProxyUrl(params.env);
+
+  // 1) Zero-leak priority: when VITE_AI_PROXY_URL is configured (e.g. Cloudflare Worker on GitHub Pages)
+  // and no explicit override is forced, always route through the serverless proxy first.
+  if (externalProxyUrl && !hasExplicitDirectOverride && !resolveViteGroqApiKey(params.env)) {
+    const proxied = await tryServerAiProxy({
+      messages: params.messages,
+      temperature: params.temperature,
+      maxTokens: params.maxTokens,
+      jsonMode: params.jsonMode,
+      featureTag: params.featureTag,
+      env: params.env,
+    });
+    if (proxied.content) return proxied.content;
+    if (proxied.error && !proxied.notConfigured) {
+      throw new Error(proxied.error);
+    }
+  }
+
+  // 2) Optional Admin local-browser multi-key rotation pool (strictly localStorage/memory)
+  if (!hasExplicitDirectOverride && !params.env) {
+    const localPool = getOrCreateRuntimeLocalKeyPool();
+    if (localPool && localPool.size > 0) {
+      const poolRes = await localPool.executeChatCompletion({
+        messages: params.messages,
+        temperature: params.temperature ?? 0.4,
+        maxTokens: params.maxTokens ?? 4096,
+        jsonMode: Boolean(params.jsonMode),
+      });
+      if (poolRes.ok) {
+        lastUsedAiModel = poolRes.model;
+        lastAiErrorMessage = null;
+        globalRateLimitedUntilMs = null;
+        const promptChars = params.messages.reduce((sum, m) => sum + (m.content?.length ?? 0), 0);
+        recordUsageTelemetry({
+          feature: params.featureTag || 'ai_local_pool_call',
+          model: poolRes.model,
+          provider: poolRes.provider,
+          promptChars,
+          completionChars: poolRes.content.length,
+          usage: poolRes.usage,
+        });
+        notifyAiStatusListeners();
+        return poolRes.content;
+      }
+      lastAiErrorMessage = poolRes.error;
+      notifyAiStatusListeners();
+      throw new Error(poolRes.error);
+    }
+  }
+
   const effectiveCfg = resolveEffectiveAiConfig(params.env);
   const apiKey = sanitizeKeyString(params.overrideApiKey) ?? effectiveCfg.key;
 
-  // Use server-side .env AI proxy whenever no client-side env key override is active
+  // 3) Local server.ts proxy fallback when no client override is active
   if (!apiKey) {
     const proxied = await tryServerAiProxy({
       messages: params.messages,
       temperature: params.temperature,
       maxTokens: params.maxTokens,
       jsonMode: params.jsonMode,
+      featureTag: params.featureTag,
+      env: params.env,
     });
     if (proxied.content) return proxied.content;
     if (proxied.error && !proxied.notConfigured) {
@@ -1026,14 +1467,59 @@ export async function testAiConnection(candidate?: {
   apiKey?: string;
   baseUrl?: string;
   model?: string;
+  env?: AiClientEnvLike;
 }): Promise<{
   ok: boolean;
   model?: string;
   message: string;
 }> {
-  const effective = resolveEffectiveAiConfig();
+  const effective = resolveEffectiveAiConfig(candidate?.env);
   const keyToTest = sanitizeKeyString(candidate?.apiKey) ?? effective.key;
   if (!keyToTest) {
+    const externalProxy = resolveConfiguredAiProxyUrl(candidate?.env);
+    if (!sanitizeKeyString(candidate?.apiKey) && externalProxy) {
+      const proxied = await tryServerAiProxy({
+        messages: [{ role: 'user', content: 'Reply with single word: OK' }],
+        maxTokens: 16,
+        temperature: 0,
+        featureTag: 'test_ai_connection',
+        env: candidate?.env,
+      });
+      if (proxied.content) {
+        return {
+          ok: true,
+          model: lastUsedAiModel ?? serverProxyModel ?? effective.model,
+          message: `Connected cleanly via Zero-Leak AI Proxy (${lastUsedAiModel ?? serverProxyModel ?? effective.model}).`,
+        };
+      }
+      return {
+        ok: false,
+        message: proxied.error || 'External AI proxy connection failed.',
+      };
+    }
+
+    const localPool = candidate?.env ? null : getOrCreateRuntimeLocalKeyPool();
+    if (!sanitizeKeyString(candidate?.apiKey) && localPool && localPool.size > 0) {
+      const poolRes = await localPool.executeChatCompletion({
+        messages: [{ role: 'user', content: 'Reply with single word: OK' }],
+        maxTokens: 16,
+        temperature: 0,
+        timeoutMs: 15_000,
+      });
+      if (poolRes.ok) {
+        lastUsedAiModel = `${poolRes.provider}/${poolRes.model}`;
+        return {
+          ok: true,
+          model: lastUsedAiModel,
+          message: `Connected cleanly via local pool (${poolRes.providerLabel} · ${poolRes.model}).`,
+        };
+      }
+      return {
+        ok: false,
+        message: poolRes.error,
+      };
+    }
+
     if (!sanitizeKeyString(candidate?.apiKey) && (serverProxyConfigured || Boolean(getGatewayAuthTokenForAi()))) {
       const proxied = await tryServerAiProxy({
         messages: [{ role: 'user', content: 'Reply with single word: OK' }],
@@ -1050,7 +1536,7 @@ export async function testAiConnection(candidate?: {
     }
     return {
       ok: false,
-      message: 'No API key provided. Enter an API key or configure GROQ_API_KEY / AI_API_KEY in .env.',
+      message: 'No API key or AI proxy configured. Set VITE_AI_PROXY_URL or add AI_API_KEYS in .env.',
     };
   }
   const baseUrl = sanitizeBaseUrl(candidate?.baseUrl) ?? effective.baseUrl;

@@ -1,0 +1,31 @@
+# Cloudflare Worker configuration for Path to CGL Zero-Leak AI Proxy
+#
+# Quick Deploy (100,000 requests/day free):
+#   npx wrangler login
+#   npx wrangler secret put AI_API_KEYS
+#   npx wrangler secret put AI_CUSTOM_ENDPOINTS   # optional
+#   npx wrangler deploy --config cloudflare-worker/wrangler.toml
+#
+# After deploy, set your Worker URL in `.env` and GitHub Repository Variables:
+#   VITE_AI_PROXY_URL=https://path-to-cgl-ai.<your-subdomain>.workers.dev/api/ai
+
+name = "path-to-cgl-ai"
+main = "ai-proxy.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Comma-separated browser origins allowed to call this AI proxy (never use * in production)
+ALLOWED_ORIGIN = "https://koshti-ji.github.io,http://localhost:3000"
+
+# Optional default model overrides (leave defaults or customize here)
+AI_OPENROUTER_MODEL = "openrouter/free"
+AI_GROQ_MODEL = "llama-3.3-70b-versatile"
+AI_GEMINI_MODEL = "gemini-2.5-flash"
+AI_OPENAI_MODEL = "gpt-4o-mini"
+AI_ANTHROPIC_MODEL = "claude-3-5-haiku-latest"
+AI_XAI_MODEL = "grok-3-mini"
+AI_CEREBRAS_MODEL = "llama-3.3-70b"
+
+# NEVER put raw API keys in this file! Add them as encrypted Cloudflare Secrets:
+#   npx wrangler secret put AI_API_KEYS --config cloudflare-worker/wrangler.toml
+#   npx wrangler secret put AI_CUSTOM_ENDPOINTS --config cloudflare-worker/wrangler.toml

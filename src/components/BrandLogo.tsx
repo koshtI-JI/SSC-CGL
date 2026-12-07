@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import ashokaEmblemLogo from '../assets/images/ashoka_emblem_logo_1796634814866.jpg';
 
 interface BrandLogoProps {
   size?: 'sm' | 'md' | 'lg';
@@ -13,8 +14,10 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   subtitle,
   className = '',
 }) => {
+  const [imgFailed, setImgFailed] = useState(false);
+
   const iconDim =
-    size === 'sm' ? 'h-7 w-7' : size === 'lg' ? 'h-10 w-10' : 'h-8 w-8';
+    size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-12 w-12' : 'h-9 w-9';
   const textClass =
     size === 'sm'
       ? 'text-[15px] sm:text-[17px]'
@@ -25,35 +28,34 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   return (
     <span className={`inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 group ${className}`}>
       <span
-        aria-hidden="true"
-        className={`relative flex ${iconDim} shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0f172a] via-[#1e3a8a] to-[#2563eb] text-white shadow-[0_6px_18px_-6px_rgba(37,99,235,0.55)] ring-1 ring-slate-900/15 dark:ring-blue-400/35 transition-transform duration-200 group-hover:scale-[1.04]`}
+        className={`relative flex ${iconDim} shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#112554] shadow-[0_6px_18px_-6px_rgba(30,58,138,0.65)] ring-1 ring-amber-400/60 dark:ring-amber-300/50 transition-transform duration-200 group-hover:scale-[1.05]`}
       >
-        <svg viewBox="0 0 32 32" className="h-[68%] w-[68%]" fill="none">
-          {/* Outer tactical chevron / apex path */}
-          <path
-            d="M6 22.5L16 6.5L26 22.5"
-            stroke="url(#ptc_path_grad)"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+        {!imgFailed ? (
+          <img
+            src={ashokaEmblemLogo}
+            alt="Ashoka Emblem — Path to CGL"
+            referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-cover scale-[1.06]"
           />
-          {/* Inner precision tier step */}
-          <path
-            d="M11.5 22.5L16 14.5L20.5 22.5"
-            stroke="#ffffff"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {/* Target summit beacon */}
-          <circle cx="16" cy="6.5" r="2.6" fill="#fbbf24" />
-          <defs>
-            <linearGradient id="ptc_path_grad" x1="6" y1="22.5" x2="26" y2="6.5" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#93c5fd" />
-              <stop offset="100%" stopColor="#ffffff" />
-            </linearGradient>
-          </defs>
-        </svg>
+        ) : (
+          <svg
+            viewBox="0 0 64 64"
+            className="h-[82%] w-[82%]"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle cx="32" cy="32" r="29" stroke="#FBBF24" strokeWidth="2" />
+            {/* Stylized Ashoka Stambh silhouette + Ashoka Chakra fallback */}
+            <path
+              d="M22 33 C22 25 25 21 28 21 L28 16 C28 13 30 11 32 11 C34 11 36 13 36 16 L36 21 C39 21 42 25 42 33 Z"
+              fill="#FDE68A"
+            />
+            <rect x="20" y="34" width="24" height="8" rx="3" fill="#F59E0B" />
+            <circle cx="32" cy="38" r="3" stroke="#112554" strokeWidth="1.4" />
+            <path d="M23 44 C24 50 26 53 32 53 C38 53 40 50 41 44 Z" fill="#FDE68A" />
+          </svg>
+        )}
       </span>
       {showText && (
         <span className="inline-flex items-baseline gap-2">

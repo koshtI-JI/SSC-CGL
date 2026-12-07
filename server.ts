@@ -9,6 +9,11 @@ import { GithubGatewayStore, type SignedSessionPayload } from './server/githubGa
 import { GroupRoomHub } from './server/groupRoomHub';
 import type { RepositoryActor } from './src/storage/repositorySchemas';
 import { validateGuestDisplayName } from './src/utils/guestSession';
+import {
+  parseKeyPoolFromEnv,
+  UniversalAiKeyPool,
+  type ServerKeyPoolEnv,
+} from './src/lib/universalKeyPool';
 
 // Load local .env automatically when running standalone via tsx/node
 const envFilePath = path.resolve(process.cwd(), '.env');
@@ -32,7 +37,8 @@ export function createPathToCglServer(options?: {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '6mb' }));
   const allowedCorsOrigins = new Set(
-    (process.env.CORS_ALLOWED_ORIGINS || '')
+    [process.env.CORS_ALLOWED_ORIGINS || '', process.env.ALLOWED_ORIGIN || '']
+      .join(',')
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean)
@@ -159,82 +165,21 @@ export function createPathToCglServer(options?: {
     return verified;
   }
 
-  function resolveServerAiConfig(): {
-    apiKey: string;
-    apiUrl: string;
-    modelCandidates: string[];
-    defaultModel: string;
-  } {
-    const rawCandidates = [
-      process.env.AI_API_KEY,
-      process.env.GROQ_API_KEY,
-      process.env.GEMINI_API_KEY,
-      process.env.GOOGLE_API_KEY,
-      process.env.VITE_AI_API_KEY,
-      process.env.VITE_GROQ_API_KEY,
-      process.env.VITE_GEMINI_API_KEY,
-    ];
-    let apiKey = '';
-    for (const raw of rawCandidates) {
-      const clean = (raw || '').trim();
-      if (clean && clean !== 'MY_GROQ_API_KEY') {
-        apiKey = clean;
-        break;
-      }
-    }
-
-    const explicitUrl = (process.env.AI_API_URL || '').trim();
-    const explicitModel = (process.env.AI_MODEL || '').trim();
-
-    let inferredUrl = 'https://api.groq.com/openai/v1/chat/completions';
-    let inferredModel = 'llama-3.3-70b-versatile';
-    let fallbackList = [
-      'openai/gpt-oss-120b',
-      'llama-3.3-70b-versatile',
-      'llama-3.1-8b-instant',
-    ];
-
-    if (/^(?:AIza[0-9A-Za-z_-]{10,}|AQ\.[0-9A-Za-z._-]{10,})/.test(apiKey)) {
-      inferredUrl = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
-      inferredModel = 'gemini-3.5-flash-lite';
-      fallbackList = [
-        'gemini-3.5-flash-lite',
-        'gemini-flash-latest',
-        'gemini-flash-lite-latest',
-        'gemini-3-flash-preview',
-        'gemini-3.1-flash-lite',
-        'gemini-2.5-flash-lite',
-      ];
-    } else if (/^sk-or-(?:v1-)?[0-9A-Za-z_-]{10,}/.test(apiKey)) {
-      inferredUrl = 'https://openrouter.ai/api/v1/chat/completions';
-      inferredModel = 'openai/gpt-4o-mini';
-      fallbackList = ['openai/gpt-4o-mini'];
-    } else if (/^sk-(?:proj-)?[0-9A-Za-z_-]{10,}/.test(apiKey) && !apiKey.startsWith('sk-ant-')) {
-      inferredUrl = 'https://api.openai.com/v1/chat/completions';
-      inferredModel = 'gpt-4o-mini';
-      fallbackList = ['gpt-4o-mini'];
-    }
-
-    const apiUrl = explicitUrl || inferredUrl;
-    const defaultModel = explicitModel || inferredModel;
-    const isKnownMultiModel =
-      apiUrl.includes('api.groq.com') || apiUrl.includes('generativelanguage.googleapis.com');
-    const modelCandidates = isKnownMultiModel
-      ? Array.from(new Set([defaultModel, ...fallbackList]))
-      : [defaultModel];
-
-    return { apiKey, apiUrl, modelCandidates, defaultModel };
-  }
+  const aiKeyPool = new UniversalAiKeyPool(
+    parseKeyPoolFromEnv(process.env as ServerKeyPoolEnv)
+  );
 
   // ---- Health ----
   app.get('/api/health', (_req, res) => {
-    const aiCfg = resolveServerAiConfig();
+    const poolStatus = aiKeyPool.getPoolStatus();
     res.json({
       ok: true,
       version: '2.6.0',
       storageBackend: store.getStorageBackendKind(),
       realtimeTransport: 'websocket',
-      serverAiConfigured: Boolean(aiCfg.apiKey),
+      serverAiConfigured: poolStatus.totalKeys > 0,
+      aiPoolSize: poolStatus.totalKeys,
+      aiHealthyKeys: poolStatus.healthyKeys,
       serverNowMs: Date.now(),
     });
   });
@@ -316,7 +261,7 @@ export function createPathToCglServer(options?: {
     });
   });
 
-  // ---- Server-Side AI Proxy (keeps provider keys strictly server-side) ----
+  // ---- Server-Side AI Proxy (keeps provider keys strictly server-side with universal rotation) ----
   app.get('/api/ai/status', (req, res) => {
     const actor = requireAuth(req, res);
     if (!actor) return;
@@ -324,16 +269,40 @@ export function createPathToCglServer(options?: {
       res.status(403).json({ error: 'Temporary guest sessions cannot access AI tutor endpoints.' });
       return;
     }
-    const { apiKey, apiUrl, defaultModel } = resolveServerAiConfig();
+    const poolStatus = aiKeyPool.getPoolStatus();
     res.json({
       ok: true,
-      configured: Boolean(apiKey),
-      model: defaultModel,
-      apiUrl,
+      configured: poolStatus.totalKeys > 0,
+      model: poolStatus.defaultModel || 'unconfigured',
+      providers: poolStatus.providers,
+      pool: poolStatus,
     });
   });
 
-  app.post('/api/ai/chat', async (req, res) => {
+  app.post('/api/ai/test-all', async (req, res) => {
+    const actor = requireAuth(req, res);
+    if (!actor) return;
+    if (actor.role !== 'admin') {
+      res.status(403).json({ error: 'Only Super Admin can run full AI pool health probes.' });
+      return;
+    }
+    if (aiKeyPool.size === 0) {
+      res.json({
+        ok: true,
+        results: [],
+        pool: aiKeyPool.getPoolStatus(),
+      });
+      return;
+    }
+    const results = await aiKeyPool.testAllKeys();
+    res.json({
+      ok: true,
+      results,
+      pool: aiKeyPool.getPoolStatus(),
+    });
+  });
+
+  const handleServerAiChat = async (req: Request, res: Response) => {
     const actor = requireAuth(req, res);
     if (!actor) return;
     if (actor.role === 'guest') {
@@ -361,10 +330,9 @@ export function createPathToCglServer(options?: {
       res.status(400).json({ error: 'System prompt is restricted to the initial message slot.' });
       return;
     }
-    const { apiKey, apiUrl, modelCandidates } = resolveServerAiConfig();
-    if (!apiKey) {
+    if (aiKeyPool.size === 0) {
       res.status(503).json({
-        error: 'Server AI proxy is not configured (set GROQ_API_KEY, GEMINI_API_KEY, or AI_API_KEY in server environment).',
+        error: 'Server AI proxy is not configured (set AI_API_KEYS or AI_CUSTOM_ENDPOINTS in server .env).',
       });
       return;
     }
@@ -398,166 +366,40 @@ export function createPathToCglServer(options?: {
         : 1200;
     const jsonMode = req.body?.jsonMode === true;
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 45_000);
-    let lastStatus = 502;
-    const isGoogleKey = /^(?:AIza[0-9A-Za-z_-]{10,}|AQ\.[0-9A-Za-z._-]{10,})/.test(apiKey);
+    const result = await aiKeyPool.executeChatCompletion({
+      messages,
+      temperature,
+      maxTokens,
+      jsonMode,
+      timeoutMs: 45_000,
+    });
 
-    const tryGoogleNativeEndpoint = async (
-      endpointTemplate: 'vertex_express' | 'ai_studio',
-      candidateModel: string,
-      withJsonMime: boolean
-    ): Promise<{
-      ok: boolean;
-      status: number;
-      content?: string;
-      usage?: { promptTokens: number; completionTokens: number; totalTokens: number };
-    }> => {
-      const systemMsgs = messages.filter((m) => m.role === 'system').map((m) => m.content);
-      const chatContents = messages
-        .filter((m) => m.role !== 'system')
-        .map((m) => ({
-          role: m.role === 'assistant' ? 'model' : 'user',
-          parts: [{ text: m.content }],
-        }));
-      if (chatContents.length === 0 && systemMsgs.length > 0) {
-        chatContents.push({ role: 'user', parts: [{ text: systemMsgs.join('\n') }] });
-      }
-      const nativeBody: Record<string, unknown> = {
-        contents: chatContents,
-        generationConfig: {
-          temperature,
-          maxOutputTokens: maxTokens,
-          ...(withJsonMime ? { responseMimeType: 'application/json' } : {}),
-        },
-      };
-      if (systemMsgs.length > 0) {
-        nativeBody.systemInstruction = { parts: [{ text: systemMsgs.join('\n\n') }] };
-      }
-
-      const targetUrl =
-        endpointTemplate === 'vertex_express'
-          ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(candidateModel)}:generateContent?key=${encodeURIComponent(apiKey)}`
-          : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(candidateModel)}:generateContent`;
-
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (endpointTemplate === 'ai_studio') {
-        headers['x-goog-api-key'] = apiKey;
-      }
-
-      const resp = await fetch(targetUrl, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(nativeBody),
-        signal: controller.signal,
+    if (result.ok) {
+      res.json({
+        ok: true,
+        content: result.content,
+        model: result.model,
+        provider: result.provider,
+        providerLabel: result.providerLabel,
+        keyIndex: result.keyIndex,
+        maskedKey: result.maskedKey,
+        usage: result.usage,
+        attemptsCount: result.attemptsCount,
+        poolSummary: result.poolSummary,
       });
-      if (!resp.ok) {
-        return { ok: false, status: resp.status };
-      }
-      const json = (await resp.json()) as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
-        usageMetadata?: {
-          promptTokenCount?: number;
-          candidatesTokenCount?: number;
-          totalTokenCount?: number;
-        };
-      };
-      const text =
-        json?.candidates?.[0]?.content?.parts
-          ?.filter((p) => p?.thought !== true && typeof p?.text === 'string')
-          .map((p) => p.text as string)
-          .join('')
-          .trim() || '';
-      const promptTokens = Number(json?.usageMetadata?.promptTokenCount) || 0;
-      const completionTokens = Number(json?.usageMetadata?.candidatesTokenCount) || 0;
-      const totalTokens = Number(json?.usageMetadata?.totalTokenCount) || promptTokens + completionTokens;
-      return text
-        ? {
-            ok: true,
-            status: 200,
-            content: text,
-            usage: { promptTokens, completionTokens, totalTokens },
-          }
-        : { ok: false, status: 502 };
-    };
-
-    try {
-      for (const candidateModel of modelCandidates) {
-        if (isGoogleKey) {
-          // Try AI Studio native REST first (supports both AQ.* and AIza* keys directly),
-          // then Vertex AI Express as fallback if AI Studio denies access.
-          for (const target of ['ai_studio', 'vertex_express'] as const) {
-            let nativeRes = await tryGoogleNativeEndpoint(target, candidateModel, jsonMode);
-            if (!nativeRes.ok && nativeRes.status === 400 && jsonMode) {
-              nativeRes = await tryGoogleNativeEndpoint(target, candidateModel, false);
-            }
-            if (nativeRes.ok && nativeRes.content) {
-              res.json({
-                ok: true,
-                content: nativeRes.content,
-                model: candidateModel,
-                ...(nativeRes.usage ? { usage: nativeRes.usage } : {}),
-              });
-              return;
-            }
-            lastStatus = nativeRes.status;
-          }
-        }
-
-        const sendAttempt = async (withJsonMode: boolean) => {
-          const chatPayload: Record<string, unknown> = {
-            model: candidateModel,
-            messages,
-            temperature,
-            max_tokens: maxTokens,
-          };
-          if (withJsonMode) {
-            chatPayload.response_format = { type: 'json_object' };
-          }
-          return fetch(apiUrl, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${apiKey}`,
-            },
-            body: JSON.stringify(chatPayload),
-            signal: controller.signal,
-          });
-        };
-
-        let upstream = await sendAttempt(jsonMode);
-        if (upstream.status === 400 && jsonMode) {
-          upstream = await sendAttempt(false);
-        }
-        if (!upstream.ok) {
-          lastStatus = upstream.status;
-          if (!isGoogleKey && (upstream.status === 401 || upstream.status === 403)) break;
-          continue;
-        }
-        const data = (await upstream.json()) as {
-          choices?: Array<{ message?: { content?: string } }>;
-          usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
-        };
-        const content = data?.choices?.[0]?.message?.content?.trim() || '';
-        if (!content) continue;
-        const promptTokens = Number(data?.usage?.prompt_tokens) || 0;
-        const completionTokens = Number(data?.usage?.completion_tokens) || 0;
-        const totalTokens = Number(data?.usage?.total_tokens) || promptTokens + completionTokens;
-        res.json({
-          ok: true,
-          content,
-          model: candidateModel,
-          usage: { promptTokens, completionTokens, totalTokens },
-        });
-        return;
-      }
-      res.status(502).json({ error: `Upstream AI provider error (${lastStatus}).` });
-    } catch {
-      res.status(504).json({ error: 'Upstream AI provider request timed out or failed.' });
-    } finally {
-      clearTimeout(timer);
+      return;
     }
-  });
+
+    res.status(result.statusCode).json({
+      ok: false,
+      error: result.error,
+      attemptsCount: result.attemptsCount,
+      poolSummary: result.poolSummary,
+    });
+  };
+
+  app.post('/api/ai/chat', handleServerAiChat);
+  app.post('/api/ai', handleServerAiChat);
 
   app.post('/api/auth/logout', (req, res) => {
     store.revokeSessionToken(extractBearerToken(req));
